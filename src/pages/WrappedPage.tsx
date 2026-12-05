@@ -151,7 +151,7 @@ function Experience({ data }: { data: WrappedData }) {
   return (
     <WrappedContext.Provider value={{ data, tones }}>
       <div className="app" style={themeStyle(data.theme)} {...nav.swipe}>
-        <div className="viewport" aria-live="polite">
+        <div className="viewport" aria-live="polite" {...nav.tap}>
           <AnimatePresence initial={false} custom={nav.direction}>
             <motion.div
               key={slide.id}

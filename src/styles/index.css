@@ -394,6 +394,13 @@ code {
   position: absolute;
   inset: 0;
 }
+/* Tap zones: left half goes back, right half goes forward (set in useSlideNavigation). */
+.viewport[data-tap="prev"] {
+  cursor: w-resize;
+}
+.viewport[data-tap="next"] {
+  cursor: e-resize;
+}
 
 .viewport__slide {
   position: absolute;

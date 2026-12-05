@@ -1,7 +1,19 @@
-import { useCallback, useEffect, useRef, useState, type TouchEvent as ReactTouchEvent } from "react";
+import {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  type MouseEvent as ReactMouseEvent,
+  type PointerEvent as ReactPointerEvent,
+  type TouchEvent as ReactTouchEvent,
+} from "react";
+
+/** Controls inside a slide that handle their own clicks; taps on them never change slide. */
+const INTERACTIVE = "[data-ui], a, button, input, textarea, select, label, [role=button], [role=tab]";
 
 /**
- * Current-slide state, keyboard shortcuts and swipe gestures.
+ * Current-slide state, keyboard shortcuts, swipe gestures and tap zones
+ * (tap the left half of a slide to go back, the right half to go forward).
  * `direction` (+1 / -1) drives the slide transition.
  */
 export function useSlideNavigation(count: number, enabled = true) {
@@ -78,5 +90,49 @@ export function useSlideNavigation(count: number, enabled = true) {
     },
   };
 
-  return { index, direction, go, next, prev, replay, swipe };
+  // Tap zones: attach the returned handlers to the slide viewport.
+  // Movement is measured from press to release, not to the click: on touch
+  // screens the browser moves the click toward the nearest text ("touch
+  // adjustment"), which would make a still tap look like a small drag.
+  const press = useRef<{ x: number; y: number; t: number } | null>(null);
+  const tapAt = useRef<number | null>(null);
+  const half = (clientX: number, el: Element) => {
+    const r = el.getBoundingClientRect();
+    return clientX - r.left < r.width / 2 ? "prev" : "next";
+  };
+  const tap = {
+    onPointerDown: (e: ReactPointerEvent<HTMLElement>) => {
+      press.current = { x: e.clientX, y: e.clientY, t: Date.now() };
+      tapAt.current = null;
+    },
+    onPointerUp: (e: ReactPointerEvent<HTMLElement>) => {
+      const p = press.current;
+      press.current = null;
+      // Only a quick, still tap counts: not a swipe, drag or long press.
+      const still = p && Math.hypot(e.clientX - p.x, e.clientY - p.y) <= 10 && Date.now() - p.t <= 600;
+      tapAt.current = still ? p.x : null;
+    },
+    onClick: (e: ReactMouseEvent<HTMLElement>) => {
+      const x = tapAt.current;
+      tapAt.current = null;
+      if (!enabled || x === null) return;
+      if ((e.target as Element).closest(INTERACTIVE)) return;
+      if (window.getSelection()?.toString()) return;
+      half(x, e.currentTarget) === "prev" ? prev() : next();
+    },
+    // Desktop hint: the cursor shows which way a click goes (none at either end).
+    onPointerMove: (e: ReactPointerEvent<HTMLElement>) => {
+      if (e.pointerType !== "mouse") return;
+      const el = e.currentTarget;
+      const dir = half(e.clientX, el);
+      const onControl = Boolean((e.target as Element).closest(INTERACTIVE));
+      const possible = dir === "prev" ? index > 0 : index < count - 1;
+      el.dataset.tap = enabled && possible && !onControl ? dir : "";
+    },
+    onPointerLeave: (e: ReactPointerEvent<HTMLElement>) => {
+      e.currentTarget.dataset.tap = "";
+    },
+  };
+
+  return { index, direction, go, next, prev, replay, swipe, tap };
 }
