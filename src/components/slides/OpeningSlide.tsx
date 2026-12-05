@@ -8,11 +8,11 @@ import type { SlideProps } from "./types";
 export function OpeningSlide({ slide, onNext }: SlideProps) {
   const { data } = useWrapped();
   const name = data.achiever.nickname;
-  const intro = data.intro ?? "Here is how your semester went.";
+  const intro = data.intro ?? "Your semester, in full color.";
   const tape = Array.from({ length: 8 }, () => `Semester Wrapped ✺ `).join("");
 
   return (
-    <SlideFrame tone={slide.tone} shapes={0}>
+    <SlideFrame tone={slide.tone} acid={0}>
       <div className="open">
         <Reveal className="kicker" delay={0.1}>
           Semester Wrapped · {data.semester ?? data.year}
@@ -25,7 +25,7 @@ export function OpeningSlide({ slide, onNext }: SlideProps) {
             <Words text={name} delay={0.2} />
           </h1>
         </div>
-        <Reveal className="serif open__intro" delay={0.8}>
+        <Reveal className="lede open__intro" delay={0.8}>
           {intro}
         </Reveal>
         <Reveal className="tape" rotate={-3} x={-120} y={0} delay={0.55}>
@@ -33,8 +33,11 @@ export function OpeningSlide({ slide, onNext }: SlideProps) {
         </Reveal>
         {onNext && (
           <Reveal delay={1.1} className="open__cta">
-            <button type="button" data-ui className="btn btn--hl btn--lg btn--pulse" onClick={onNext}>
-              Unwrap your semester <ArrowRight size={22} aria-hidden="true" />
+            <button type="button" data-ui className="btn btn--primary btn--lg btn--pulse" onClick={onNext}>
+              Unwrap your semester
+              <span className="btn__well">
+                <ArrowRight size={20} aria-hidden="true" />
+              </span>
             </button>
           </Reveal>
         )}

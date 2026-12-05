@@ -1,6 +1,6 @@
 import { useContext, useState, type CSSProperties, type ReactNode } from "react";
 import { ImageMapContext, StaticContext, useWrapped } from "./context";
-import { Shapes } from "./Shapes";
+import { AcidField } from "./AcidField";
 import { toneStyle, type Tone } from "../../utils/theme";
 import { resolveAsset } from "../../utils/assets";
 import { BRAND_LOGO } from "../../brand";
@@ -22,18 +22,18 @@ function BrandMark() {
 
 interface Props {
   tone: Tone;
-  /** Which shape composition to use (see Shapes.tsx). */
-  shapes: number;
+  /** Which acid composition to use (see AcidField.tsx). */
+  acid: number;
   children: ReactNode;
   className?: string;
 }
 
 /**
- * The shared canvas every slide is built on: tone colours, decorative shapes,
+ * The shared canvas every slide is built on: tone colours, acid background art,
  * and the small brand header. Sized by its container, so it fills the viewport
  * live and exactly 1080×1350 when exported.
  */
-export function SlideFrame({ tone, shapes, children, className = "" }: Props) {
+export function SlideFrame({ tone, acid, children, className = "" }: Props) {
   const { data, tones } = useWrapped();
   const isStatic = useContext(StaticContext);
   const yy = String(data.year).slice(-2);
@@ -43,7 +43,7 @@ export function SlideFrame({ tone, shapes, children, className = "" }: Props) {
       style={toneStyle(tones[tone])}
       data-tone={tone}
     >
-      <Shapes variant={shapes} />
+      <AcidField variant={acid} />
       <header className="stage__brand">
         <BrandMark />
         <span>Wrapped ’{yy}</span>

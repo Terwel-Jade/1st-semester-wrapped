@@ -2,6 +2,7 @@ import { Link2, RotateCcw } from "lucide-react";
 import { SlideFrame, fitStyle } from "../common/SlideFrame";
 import { Confetti, Reveal, Words } from "../common/motion";
 import { SafeImage } from "../common/SafeImage";
+import { AcidField } from "../common/AcidField";
 import { useWrapped } from "../common/context";
 import { longestWord } from "../../utils/format";
 import type { SlideProps } from "./types";
@@ -40,12 +41,13 @@ export function ClosingSlide({ slide, onReplay, onShareWrapped }: SlideProps) {
   ];
 
   return (
-    <SlideFrame tone={slide.tone} shapes={8}>
+    <SlideFrame tone={slide.tone} acid={8}>
       <div className={`closing${song ? "" : " closing--nosong"}`}>
         <Confetti />
         <Reveal className="kicker closing__kicker">{song ? "Song of the semester" : "Your semester, in short"}</Reveal>
 
         <div className="closing__hero">
+          <AcidField variant="halo" className="acid--bleed" />
           <Reveal y={40} rotate={-3} delay={0.1} className="closing__stack">
             <span className="closing__card closing__card--a" aria-hidden="true" />
             <span className="closing__card closing__card--b" aria-hidden="true" />
@@ -93,7 +95,7 @@ export function ClosingSlide({ slide, onReplay, onShareWrapped }: SlideProps) {
             </ol>
           )}
 
-          <Reveal delay={0.8 + rows.length * 0.12} className="serif closing__message">
+          <Reveal delay={0.8 + rows.length * 0.12} className="lede closing__message">
             {closing}
           </Reveal>
 
@@ -105,8 +107,11 @@ export function ClosingSlide({ slide, onReplay, onShareWrapped }: SlideProps) {
                 </button>
               )}
               {onShareWrapped && (
-                <button type="button" data-ui className="btn btn--hl" onClick={onShareWrapped}>
-                  <Link2 size={18} aria-hidden="true" /> Share your Wrapped
+                <button type="button" data-ui className="btn btn--primary" onClick={onShareWrapped}>
+                  Share your Wrapped
+                  <span className="btn__well">
+                    <Link2 size={17} aria-hidden="true" />
+                  </span>
                 </button>
               )}
             </Reveal>

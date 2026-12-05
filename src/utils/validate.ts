@@ -15,10 +15,11 @@ import {
 
 /** Fallback palettes, used when a profile has no `theme` (or only part of one). One per standing. */
 export const DEFAULT_THEMES: Record<StandingType, Theme> = {
-  "university-scholar": { primary: "#7B1113", secondary: "#0B6B3A", accent: "#FFC845", background: "#14090A", text: "#FFF7E6" },
-  "college-scholar": { primary: "#0B6B3A", secondary: "#7B1113", accent: "#F3E37C", background: "#0C1712", text: "#F4FFF8" },
-  "honor-roll": { primary: "#2563EB", secondary: "#EC4899", accent: "#FDE047", background: "#0F172A", text: "#FFFFFF" },
-  "semester-survivor": { primary: "#FF4D8D", secondary: "#14B8A6", accent: "#C6F432", background: "#1A1030", text: "#FFFFFF" },
+  // Acid-spectrum pairings from the design guide. Slides always sit on ink with paper text.
+  "university-scholar": { primary: "#FF807B", secondary: "#FFE55B", accent: "#B8F45C", background: "#0E0E0E", text: "#F5F1E8" },
+  "college-scholar": { primary: "#B8F45C", secondary: "#9C95FF", accent: "#FF807B", background: "#0E0E0E", text: "#F5F1E8" },
+  "honor-roll": { primary: "#9C95FF", secondary: "#5DD8FF", accent: "#B8F45C", background: "#0E0E0E", text: "#F5F1E8" },
+  "semester-survivor": { primary: "#5DD8FF", secondary: "#FF807B", accent: "#9C95FF", background: "#0E0E0E", text: "#F5F1E8" },
 };
 
 /** Neutral palette for pages outside a profile (landing page). */

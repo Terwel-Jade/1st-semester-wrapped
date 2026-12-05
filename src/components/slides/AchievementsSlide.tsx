@@ -13,7 +13,7 @@ export function AchievementsSlide({ slide }: SlideProps) {
   const density = items.length <= 3 ? "roomy" : items.length <= 5 ? "mid" : "tight";
 
   return (
-    <SlideFrame tone={slide.tone} shapes={4}>
+    <SlideFrame tone={slide.tone} acid={4}>
       <div className={`achv achv--${density}`}>
         <div className="achv__head">
           <Reveal className="kicker">Additional achievements</Reveal>

@@ -117,7 +117,7 @@ Only `achiever.nickname` and `standing.type` are required. Everything else is op
 | `standing.photo` | Shown on the standing slide and the closing slide. |
 | `funFacts` | Up to 4 are shown. `title` is optional. |
 | `song` | Only `title` is needed; the slide is skipped if there's no song. |
-| `theme` | Optional. Each standing has its own default palette (maroon/green for University Scholar, green/maroon for College Scholar, blue/pink for Honor Roll, pink/teal for Semester Survivor). Any colour you leave out falls back to that default. |
+| `theme` | Optional. Slides always sit on near-black ink with paper text; `primary`, `secondary` and `accent` become the acid glow colours (dominant, support, accent). A colour too dark to glow on black is swapped for the nearest acid colour by hue (e.g. maroon becomes coral). `background` and `text` are accepted but no longer change the slides. Each standing has its own default acid pairing (coral/yellow for University Scholar, lime/violet for College Scholar, violet/blue for Honor Roll, blue/coral for Semester Survivor). |
 | `hiddenSlides` | Any of `profile`, `standing`, `quote`, `achievements`, `funFacts`, `song`. |
 
 Slide order: opening, meet the achiever, academic standing, yap of the semester, extra credit, fun facts (one slide each), song, closing summary.

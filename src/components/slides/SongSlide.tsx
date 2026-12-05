@@ -12,7 +12,7 @@ export function SongSlide({ slide }: SlideProps) {
   const byline = [song.artist, song.album].filter(Boolean).join(" · ");
 
   return (
-    <SlideFrame tone={slide.tone} shapes={3}>
+    <SlideFrame tone={slide.tone} acid={3}>
       <div className="song">
         <Reveal className="kicker">Song for the semester</Reveal>
         <div className="song__stage">
@@ -39,7 +39,7 @@ export function SongSlide({ slide }: SlideProps) {
             </Reveal>
           )}
           {song.note && (
-            <Reveal delay={0.8} className="serif song__note">
+            <Reveal delay={0.8} className="lede song__note">
               “{song.note}”
             </Reveal>
           )}

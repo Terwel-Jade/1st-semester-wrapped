@@ -5,7 +5,7 @@ import { ImageMapContext, StaticContext, WrappedContext } from "../common/contex
 import { SlideRenderer } from "../slides/SlideRenderer";
 import { resolveAsset } from "../../utils/assets";
 import { BRAND_LOGO } from "../../brand";
-import { buildTones, themeStyle } from "../../utils/theme";
+import { INK, buildTones, themeStyle } from "../../utils/theme";
 import type { SlideDef } from "../../utils/buildSlides";
 import type { WrappedData } from "../../types/wrapped";
 
@@ -157,7 +157,7 @@ export async function renderSlidePng(data: WrappedData, slide: SlideDef): Promis
       width: EXPORT_WIDTH,
       height: EXPORT_HEIGHT,
       pixelRatio: 1,
-      backgroundColor: data.theme.background,
+      backgroundColor: INK,
     };
 
     // Safari often renders images/fonts blank on the first pass; a throwaway pass warms it up.

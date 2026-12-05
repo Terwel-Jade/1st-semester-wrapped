@@ -13,7 +13,7 @@ import { renderSlidePng } from "../components/sharing/exportSlide";
 import { Toast, type ToastMessage } from "../components/common/Toast";
 import { canCopyImage, copyImage, copyText, downloadBlob, shareImageFile, shareLink } from "../services/share";
 import { buildSlides } from "../utils/buildSlides";
-import { buildTones, themeStyle } from "../utils/theme";
+import { INK, buildTones, themeStyle } from "../utils/theme";
 import { slugify } from "../utils/format";
 import { homeUrl, personShareUrl } from "../utils/url";
 import type { WrappedData } from "../types/wrapped";
@@ -73,7 +73,7 @@ function Experience({ data }: { data: WrappedData }) {
     document.title = `${data.achiever.nickname}'s Semester Wrapped`;
     const meta = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
     const prevColor = meta?.content;
-    if (meta) meta.content = data.theme.background;
+    if (meta) meta.content = INK;
     return () => {
       document.title = previous;
       if (meta && prevColor) meta.content = prevColor;

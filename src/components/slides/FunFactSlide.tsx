@@ -14,7 +14,7 @@ export function FunFactSlide({ slide }: SlideProps) {
   const size = len <= 36 ? 11.5 : len <= 80 ? 8.6 : len <= 140 ? 6.6 : len <= 220 ? 5.4 : 4.6;
 
   return (
-    <SlideFrame tone={slide.tone} shapes={6}>
+    <SlideFrame tone={slide.tone} acid={6}>
       <div className="fact">
         <Reveal className="kicker">
           Fun fact {pad2((slide.index ?? 0) + 1)}

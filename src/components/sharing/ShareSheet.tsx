@@ -36,15 +36,18 @@ export function ShareSheet({ previewUrl, filename, shareUrl, canCopyImage, onDow
         </button>
         <img className="sheet__preview" src={previewUrl} alt="Preview of the slide image" />
         <div className="sheet__actions">
-          <button type="button" className="btn btn--hl" onClick={onDownload}>
-            <Download size={18} aria-hidden="true" /> Download PNG
+          <button type="button" className="btn btn--primary" onClick={onDownload}>
+            Download PNG
+            <span className="btn__well">
+              <Download size={17} aria-hidden="true" />
+            </span>
           </button>
           {canCopyImage && (
-            <button type="button" className="btn btn--ghost-dark" onClick={onCopyImage}>
+            <button type="button" className="btn btn--ghost" onClick={onCopyImage}>
               <Copy size={18} aria-hidden="true" /> Copy image
             </button>
           )}
-          <button type="button" className="btn btn--ghost-dark" onClick={onCopyLink}>
+          <button type="button" className="btn btn--ghost" onClick={onCopyLink}>
             <Link2 size={18} aria-hidden="true" /> Copy link
           </button>
         </div>

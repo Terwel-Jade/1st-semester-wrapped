@@ -11,7 +11,7 @@ export function StandingSlide({ slide }: SlideProps) {
   const nick = data.achiever.nickname;
 
   return (
-    <SlideFrame tone={slide.tone} shapes={1}>
+    <SlideFrame tone={slide.tone} acid={1}>
       <div className="standing">
         <div className="standing__visual">
           <Reveal y={60} className="standing__imgwrap">
@@ -48,7 +48,7 @@ export function StandingSlide({ slide }: SlideProps) {
           {s.award && (
             <Reveal delay={0.9} className="standing__stat">
               <small>Title award</small>
-              <span className="serif standing__award">“{s.award}”</span>
+              <span className="lede standing__award">“{s.award}”</span>
             </Reveal>
           )}
         </div>
