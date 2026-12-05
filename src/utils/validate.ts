@@ -4,6 +4,7 @@ import {
   STANDING_TYPES,
   type Achievement,
   type FunFact,
+  type Moment,
   type PersonEntry,
   type SemesterSong,
   type SlideKey,
@@ -24,6 +25,9 @@ export const DEFAULT_THEMES: Record<StandingType, Theme> = {
 
 /** Neutral palette for pages outside a profile (landing page). */
 export const DEFAULT_THEME: Theme = DEFAULT_THEMES["university-scholar"];
+
+/** Most photos shown on the "Best Moments with CeeBee" slide. */
+export const MAX_MOMENTS = 10;
 
 /** Only these slugs may be requested. Blocks "../", slashes, dots, etc. */
 export const SLUG_PATTERN = /^[a-z0-9][a-z0-9_-]{0,63}$/;
@@ -224,6 +228,21 @@ export function validateWrapped(raw: unknown, requestedSlug?: string): Validatio
   });
   if (funFacts.length > 4) c.warn("funFacts", `${funFacts.length} given; only the first 4 are shown`);
 
+  // Best moments: image paths, or { image, caption }
+  const moments: Moment[] = [];
+  list(raw.moments, c, "moments").forEach((item, i) => {
+    const path = `moments[${i}]`;
+    if (typeof item === "string") {
+      const img = image(item, c, path);
+      return img ? void moments.push({ image: img }) : c.warn(path, "no usable image, skipped");
+    }
+    if (!isObj(item)) return c.warn(path, "not text or an object, skipped");
+    const img = image(item.image, c, `${path}.image`);
+    if (!img) return c.warn(path, 'missing or unusable "image", skipped');
+    moments.push({ image: img, caption: text(item.caption, c, `${path}.caption`) });
+  });
+  if (moments.length > MAX_MOMENTS) c.warn("moments", `${moments.length} given; only the first ${MAX_MOMENTS} are shown`);
+
   // Song for the semester
   let song: SemesterSong | undefined;
   if (raw.song !== undefined && raw.song !== null) {
@@ -262,6 +281,7 @@ export function validateWrapped(raw: unknown, requestedSlug?: string): Validatio
     standing,
     achievements,
     funFacts: funFacts.slice(0, 4),
+    moments: moments.slice(0, MAX_MOMENTS),
     song,
     hiddenSlides,
   };

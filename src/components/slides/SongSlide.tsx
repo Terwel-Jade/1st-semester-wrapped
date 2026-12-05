@@ -29,7 +29,7 @@ export function SongSlide({ slide }: SlideProps) {
           </Reveal>
         </div>
         <div className="song__text">
-          <h2 className="mega song__title" style={fitStyle(longestWord(song.title), 15)}>
+          <h2 className="mega song__title" style={fitStyle(longestWord(song.title))}>
             <Words text={song.title} delay={0.25} />
           </h2>
           {byline && (
@@ -39,7 +39,7 @@ export function SongSlide({ slide }: SlideProps) {
             </Reveal>
           )}
           {song.note && (
-            <Reveal delay={0.8} className="lede song__note">
+            <Reveal delay={0.8} className="lede hang song__note">
               “{song.note}”
             </Reveal>
           )}

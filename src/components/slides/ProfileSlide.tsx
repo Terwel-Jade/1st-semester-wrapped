@@ -23,11 +23,11 @@ export function ProfileSlide({ slide }: SlideProps) {
           </Pop>
         </div>
         <div className="who__name">
-          <h2 className="mega who__nick" style={fitStyle(longestWord(a.nickname), 22, 0.7)}>
+          <h2 className="mega who__nick" style={fitStyle(longestWord(a.nickname), 0.7)}>
             <Words text={a.nickname} delay={0.15} />
           </h2>
           {a.surname && (
-            <div className="mega outline who__sur" style={fitStyle(longestWord(a.surname), 14, 0.7)}>
+            <div className="mega outline who__sur" style={fitStyle(longestWord(a.surname), 0.7)}>
               <Words text={a.surname} delay={0.35} />
             </div>
           )}

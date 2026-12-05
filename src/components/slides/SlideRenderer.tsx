@@ -4,6 +4,7 @@ import { StandingSlide } from "./StandingSlide";
 import { QuoteSlide } from "./QuoteSlide";
 import { AchievementsSlide } from "./AchievementsSlide";
 import { FunFactSlide } from "./FunFactSlide";
+import { MomentsSlide } from "./MomentsSlide";
 import { SongSlide } from "./SongSlide";
 import { ClosingSlide } from "./ClosingSlide";
 import type { SlideProps } from "./types";
@@ -23,6 +24,8 @@ export function SlideRenderer(props: SlideProps) {
       return <AchievementsSlide {...props} />;
     case "funFact":
       return <FunFactSlide {...props} />;
+    case "moments":
+      return <MomentsSlide {...props} />;
     case "song":
       return <SongSlide {...props} />;
     case "closing":

@@ -31,7 +31,7 @@ export function StandingSlide({ slide }: SlideProps) {
           <Reveal className="kicker" delay={0.1}>
             Your academic standing
           </Reveal>
-          <h2 className="mega standing__label" style={fitStyle(longestWord(s.label), 15, 0.7)}>
+          <h2 className="mega standing__label" style={fitStyle(longestWord(s.label), 0.7)}>
             <Words text={s.label} delay={0.25} />
           </h2>
           {s.gwa !== undefined && (
@@ -48,7 +48,7 @@ export function StandingSlide({ slide }: SlideProps) {
           {s.award && (
             <Reveal delay={0.9} className="standing__stat">
               <small>Title award</small>
-              <span className="lede standing__award">“{s.award}”</span>
+              <span className="lede hang standing__award">“{s.award}”</span>
             </Reveal>
           )}
         </div>

@@ -4,6 +4,8 @@ import { loadPeople } from "../services/dataService";
 import { useAsync } from "../hooks/useAsync";
 import { SafeImage } from "../components/common/SafeImage";
 import { AcidField } from "../components/common/AcidField";
+import { LandingMusic } from "../components/common/LandingMusic";
+import { LANDING_MUSIC } from "../brand";
 import { personHref } from "../utils/url";
 import { hash, pad2 } from "../utils/format";
 import { DEFAULT_THEME } from "../utils/validate";
@@ -37,26 +39,25 @@ export function LandingPage() {
     <main className="landing" style={themeStyle(DEFAULT_THEME)}>
       <div className="landing__inner">
         <header className="landing__bar">
-          <span>
-            <span className="landing__dot" aria-hidden="true" /> Semester Wrapped
+          <span>CBI-UPLB Semester Wrapped </span>
+          <span className="landing__bar-end">
+            <LandingMusic src={LANDING_MUSIC} />
           </span>
-          <span>AY {year}</span>
         </header>
 
         <section className="landing__hero">
           <div className="landing__copy">
-            <p className="kicker">Your year, unwrapped · {year}</p>
             <h1 className="display">
-              Your
+              CEEBEE
               <br />
-              semester,
+              1ST SEMESTER
               <br />
-              <span className="display-outline">in full</span>
+              <span className="display-outline">WRAPPED</span>
               <br />
-              <span className="display-acid">color.</span>
+              <span className="display-acid">2026-2027</span>
             </h1>
             <p className="landing__lede">
-              Grades, honors, hot takes, fun facts and the song that got you through. One term. Every version of you.
+              Congrats to our fellow Ceebees who made it this far! Padayon, Ceebee!
             </p>
             <a className="btn btn--primary" href="#lineup">
               Find your story
@@ -68,8 +69,8 @@ export function LandingPage() {
 
           <div className="landing__art" style={LANDING_ACID} aria-hidden="true">
             <AcidField variant="landing" className="acid--bleed" />
-            <span className="sticker landing__sticker">Now playing: you</span>
-            <span className="landing__caption">Fig. 01 · The semester, refracted</span>
+            <span className="sticker landing__sticker">Now playing: Ilagak Ang Pag-asa Sa Biyayang Darating</span>
+            <span className="landing__caption">Fig. 01. The semester, refracted</span>
           </div>
         </section>
 
@@ -110,7 +111,7 @@ export function LandingPage() {
         </section>
 
         <footer className="landing__foot">
-          <span>Made with love, caffeine and JSON.</span>
+          <span>Secretariat Committee</span>
           <span>© {year}</span>
         </footer>
       </div>

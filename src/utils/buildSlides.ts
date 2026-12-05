@@ -1,7 +1,7 @@
 import type { WrappedData } from "../types/wrapped";
 import type { Tone } from "./theme";
 
-export type SlideKind = "opening" | "profile" | "standing" | "quote" | "achievements" | "funFact" | "song" | "closing";
+export type SlideKind = "opening" | "profile" | "standing" | "quote" | "achievements" | "funFact" | "moments" | "song" | "closing";
 
 export interface SlideDef {
   id: string;
@@ -42,6 +42,9 @@ export function buildSlides(d: WrappedData): SlideDef[] {
       slides.push({ id: `fun-fact-${i + 1}`, kind: "funFact", label: `Fun fact ${i + 1}`, index: i, total: d.funFacts.length }),
     );
   }
+  if (!hidden.has("moments") && d.moments.length > 0) {
+    slides.push({ id: "moments", kind: "moments", label: "Best moments" });
+  }
   if (!hidden.has("song") && d.song) {
     slides.push({ id: "song", kind: "song", label: "Song" });
   }
@@ -53,6 +56,7 @@ export function buildSlides(d: WrappedData): SlideDef[] {
     standing: "primary",
     quote: "secondary",
     achievements: "ink",
+    moments: "secondary",
     song: "primary",
     closing: "ink",
   };

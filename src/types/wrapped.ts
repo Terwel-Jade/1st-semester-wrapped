@@ -80,10 +80,16 @@ export interface SemesterSong {
   note?: string;
 }
 
-/** Slide kinds that can be switched off with `hiddenSlides`. */
-export type SlideKey = "profile" | "standing" | "quote" | "achievements" | "funFacts" | "song";
+/** A photo for the "Best Moments with CeeBee" slide. */
+export interface Moment {
+  image: string;
+  caption?: string;
+}
 
-export const SLIDE_KEYS: readonly SlideKey[] = ["profile", "standing", "quote", "achievements", "funFacts", "song"];
+/** Slide kinds that can be switched off with `hiddenSlides`. */
+export type SlideKey = "profile" | "standing" | "quote" | "achievements" | "funFacts" | "moments" | "song";
+
+export const SLIDE_KEYS: readonly SlideKey[] = ["profile", "standing", "quote", "achievements", "funFacts", "moments", "song"];
 
 export interface WrappedData {
   slug: string;
@@ -98,6 +104,8 @@ export interface WrappedData {
   standing: Standing;
   achievements: Achievement[];
   funFacts: FunFact[];
+  /** Photos for the swipeable "Best Moments with CeeBee" slide. */
+  moments: Moment[];
   song?: SemesterSong;
   hiddenSlides: SlideKey[];
 }

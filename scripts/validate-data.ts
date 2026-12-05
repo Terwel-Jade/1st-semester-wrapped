@@ -51,7 +51,7 @@ for (const file of files) {
   if (!data) continue;
   slugs.add(slug);
 
-  const images = [data.standing.photo, data.song?.image].filter((v): v is string => Boolean(v));
+  const images = [data.standing.photo, data.song?.image, ...data.moments.map((m) => m.image)].filter((v): v is string => Boolean(v));
   images.filter((p) => !localImageExists(p)).forEach((p) => console.warn(`  ! image not found in public/: ${p} (fallback art will be used)`));
 }
 

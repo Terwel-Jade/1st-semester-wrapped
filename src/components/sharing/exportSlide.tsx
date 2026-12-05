@@ -16,7 +16,7 @@ export const EXPORT_HEIGHT = 1350;
 const imageMapCache = new Map<string, Map<string, string | null>>();
 
 function imageUrls(data: WrappedData): string[] {
-  const all = [data.standing.photo, data.song?.image, BRAND_LOGO];
+  const all = [data.standing.photo, data.song?.image, ...data.moments.map((m) => m.image), BRAND_LOGO];
   return [...new Set(all.map((p) => resolveAsset(p)).filter((u): u is string => Boolean(u)))];
 }
 
@@ -34,13 +34,13 @@ function blobToDataUrl(blob: Blob): Promise<string | null> {
  * Returns null when the host blocks cross-origin requests; the slide then
  * shows its generated fallback art instead of a broken or tainted image.
  */
-async function toDataUrl(url: string): Promise<string | null> {
+async function toDataUrl(url: string, accept = "image/"): Promise<string | null> {
   if (url.startsWith("data:")) return url;
   try {
     const res = await fetch(url, { mode: "cors", credentials: "omit", referrerPolicy: "no-referrer" });
     if (!res.ok) return null;
     const blob = await res.blob();
-    if (!blob.type.startsWith("image/")) return null;
+    if (!blob.type.startsWith(accept)) return null;
     return await blobToDataUrl(blob);
   } catch {
     return null;
@@ -68,6 +68,54 @@ class ExportBoundary extends Component<{ onError: (error: unknown) => void; chil
   }
   render() {
     return this.state.failed ? null : this.props.children;
+  }
+}
+
+/** Font subsets to embed. Latin Extended covers accented names (e.g. ñ, ā). */
+const FONT_SUBSETS = new Set(["latin", "latin-ext"]);
+let fontCssPromise: Promise<string | undefined> | null = null;
+
+/**
+ * @font-face CSS with the font files inlined, for html-to-image's fontEmbedCSS.
+ *
+ * html-to-image cannot read the cross-origin Google Fonts stylesheet, so on its
+ * own it renders the export in fallback fonts, which are wider: giant type
+ * overflows its masks and words get clipped. Google Fonts serves both the CSS
+ * and the files with CORS, so fetch them here, keep only the subsets we need,
+ * and inline each file as a data URL. A success is cached for the session; a
+ * failure is retried once, then on the next export. Undefined means the
+ * library falls back to its default behaviour.
+ */
+function getFontEmbedCSS(): Promise<string | undefined> {
+  fontCssPromise ??= loadFontEmbedCSS()
+    .then((css) => css ?? loadFontEmbedCSS()) // one retry for a flaky network
+    .then((css) => {
+      if (!css) fontCssPromise = null; // don't cache a failure; try again next export
+      return css;
+    });
+  return fontCssPromise;
+}
+
+async function loadFontEmbedCSS(): Promise<string | undefined> {
+  const link = document.querySelector<HTMLLinkElement>('link[rel="stylesheet"][href*="fonts.googleapis.com"]');
+  if (!link) return undefined;
+  try {
+    const css = await (await fetch(link.href, { mode: "cors", credentials: "omit" })).text();
+    // Google labels each block with its subset: "/* latin */ @font-face { ... }".
+    const labelled = [...css.matchAll(/\/\*\s*([\w-]+)\s*\*\/\s*(@font-face\s*\{[^}]*\})/g)];
+    const faces = labelled.length
+      ? labelled.filter((m) => FONT_SUBSETS.has(m[1])).map((m) => m[2])
+      : css.match(/@font-face\s*\{[^}]*\}/g) ?? [];
+    let out = faces.join("\n");
+    const urls = [...new Set(out.match(/https:\/\/[^)'"\s]+/g) ?? [])];
+    const inlined = await Promise.all(urls.map(async (u) => [u, await toDataUrl(u, "font/")] as const));
+    for (const [u, data] of inlined) {
+      if (!data) return undefined;
+      out = out.split(u).join(data);
+    }
+    return out || undefined;
+  } catch {
+    return undefined;
   }
 }
 
@@ -129,7 +177,7 @@ const isSafari = () => /^((?!chrome|android|crios|fxios).)*safari/i.test(navigat
  * the slide is rendered in its own detached tree.
  */
 export async function renderSlidePng(data: WrappedData, slide: SlideDef): Promise<Blob> {
-  const images = await getImageMap(data);
+  const [images, fontEmbedCSS] = await Promise.all([getImageMap(data), getFontEmbedCSS()]);
 
   const host = document.createElement("div");
   host.className = "export-host";
@@ -158,6 +206,7 @@ export async function renderSlidePng(data: WrappedData, slide: SlideDef): Promis
       height: EXPORT_HEIGHT,
       pixelRatio: 1,
       backgroundColor: INK,
+      ...(fontEmbedCSS ? { fontEmbedCSS } : {}),
     };
 
     // Safari often renders images/fonts blank on the first pass; a throwaway pass warms it up.

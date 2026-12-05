@@ -15,13 +15,13 @@ export function OpeningSlide({ slide, onNext }: SlideProps) {
     <SlideFrame tone={slide.tone} acid={0}>
       <div className="open">
         <Reveal className="kicker" delay={0.1}>
-          Semester Wrapped · {data.semester ?? data.year}
+          {data.semester ?? data.year}
         </Reveal>
         <div className="open__stack">
           <Reveal className="open__year" x={-60} y={0} delay={0.05}>
             <span aria-hidden="true">{data.year}</span>
           </Reveal>
-          <h1 className="mega open__name" style={fitStyle(longestWord(name), 30, 0.7)}>
+          <h1 className="mega open__name" style={fitStyle(longestWord(name), 0.7)}>
             <Words text={name} delay={0.2} />
           </h1>
         </div>

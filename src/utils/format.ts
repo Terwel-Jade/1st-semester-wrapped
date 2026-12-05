@@ -43,3 +43,8 @@ export const slugify = (s: string): string =>
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/^-+|-+$/g, "") || "slide";
+
+/** True when text opens with a quotation mark, so it can hang in the margin (see .hang). */
+export function startsWithQuote(text: string): boolean {
+  return /^["'“‘«]/.test(text.trim());
+}

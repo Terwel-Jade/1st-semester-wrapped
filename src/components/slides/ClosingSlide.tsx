@@ -66,7 +66,7 @@ export function ClosingSlide({ slide, onReplay, onShareWrapped }: SlideProps) {
 
         <div className="closing__body">
           <div className="closing__head">
-            <h2 className="mega closing__title" style={fitStyle(longestWord(heroTitle), 9, 0.7)}>
+            <h2 className="mega closing__title" style={fitStyle(longestWord(heroTitle), 0.7)}>
               <Words text={heroTitle} delay={0.35} />
             </h2>
             {byline && (
@@ -76,46 +76,48 @@ export function ClosingSlide({ slide, onReplay, onShareWrapped }: SlideProps) {
             )}
           </div>
 
-          {rows.length > 0 && (
-            <ol className="closing__list">
-              {rows.map((r, i) => (
-                <li key={r.key}>
-                  <Reveal delay={0.7 + i * 0.12} y={20} className="closing__row">
-                    <span className="closing__num" aria-hidden="true">
-                      {i + 1}
-                    </span>
-                    <span className="closing__rowtext">
-                      <small>{r.label}</small>
-                      <strong>{r.value}</strong>
-                      {r.sub && <em>{r.sub}</em>}
-                    </span>
-                  </Reveal>
-                </li>
-              ))}
-            </ol>
-          )}
+          <div className="closing__recap">
+            {rows.length > 0 && (
+              <ol className="closing__list">
+                {rows.map((r, i) => (
+                  <li key={r.key}>
+                    <Reveal delay={0.7 + i * 0.12} y={20} className="closing__row">
+                      <span className="closing__num" aria-hidden="true">
+                        {i + 1}
+                      </span>
+                      <span className="closing__rowtext">
+                        <small>{r.label}</small>
+                        <strong>{r.value}</strong>
+                        {r.sub && <em>{r.sub}</em>}
+                      </span>
+                    </Reveal>
+                  </li>
+                ))}
+              </ol>
+            )}
 
-          <Reveal delay={0.8 + rows.length * 0.12} className="lede closing__message">
-            {closing}
-          </Reveal>
-
-          {(onReplay || onShareWrapped) && (
-            <Reveal delay={1 + rows.length * 0.12} className="closing__actions">
-              {onReplay && (
-                <button type="button" data-ui className="btn btn--ghost" onClick={onReplay}>
-                  <RotateCcw size={18} aria-hidden="true" /> Replay
-                </button>
-              )}
-              {onShareWrapped && (
-                <button type="button" data-ui className="btn btn--primary" onClick={onShareWrapped}>
-                  Share your Wrapped
-                  <span className="btn__well">
-                    <Link2 size={17} aria-hidden="true" />
-                  </span>
-                </button>
-              )}
+            <Reveal delay={0.8 + rows.length * 0.12} className="lede closing__message">
+              {closing}
             </Reveal>
-          )}
+
+            {(onReplay || onShareWrapped) && (
+              <Reveal delay={1 + rows.length * 0.12} className="closing__actions">
+                {onReplay && (
+                  <button type="button" data-ui className="btn btn--ghost" onClick={onReplay}>
+                    <RotateCcw size={18} aria-hidden="true" /> Replay
+                  </button>
+                )}
+                {onShareWrapped && (
+                  <button type="button" data-ui className="btn btn--primary" onClick={onShareWrapped}>
+                    Share your Wrapped
+                    <span className="btn__well">
+                      <Link2 size={17} aria-hidden="true" />
+                    </span>
+                  </button>
+                )}
+              </Reveal>
+            )}
+          </div>
         </div>
       </div>
     </SlideFrame>

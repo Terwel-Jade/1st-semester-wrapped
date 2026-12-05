@@ -57,7 +57,7 @@ Direct links and refreshes work because the app uses a **query parameter** (`?pe
 No code changes needed.
 
 1. **Create** `public/data/maria.json` (copy `migs.json` or `jana.json` and edit it). The file name is the slug: lowercase letters, numbers, `-` and `_` only.
-2. **Add photos** (optional) under `public/images/achievers/` and song covers under `public/images/songs/`, then point to them with paths like `"images/achievers/maria.jpg"`. Missing photos fall back to generated initials art.
+2. **Add photos** (optional) under `public/images/achievers/` and song covers under `public/images/songs/`, best-moments photos under `public/images/moments/`, then point to them with paths like `"images/achievers/maria.jpg"`. Missing photos fall back to generated initials art.
 3. **Register** the profile in `public/data/people.json` so it appears on the landing page:
 
 ```json
@@ -101,6 +101,10 @@ Only `achiever.nickname` and `standing.type` are required. Everything else is op
     "Plain string works",
     { "title": "Optional label", "text": "Fun fact #2" }
   ],
+  "moments": [
+    { "image": "images/moments/photo-1.jpg", "caption": "Optional caption" },
+    "images/moments/photo-2.jpg"
+  ],
   "song": { "title": "Song name", "artist": "Artist", "album": "Album", "image": "images/songs/cover.jpg", "note": "Why this song?" },
   "closingMessage": "See you next semester.",
   "theme": { "background": "#111", "primary": "#B1121B", "secondary": "#0B7A3E", "accent": "#FFC93C", "text": "#FFF" },
@@ -116,11 +120,12 @@ Only `achiever.nickname` and `standing.type` are required. Everything else is op
 | `standing.quote` | The yap, motto, quote, joke or pun about the semester. |
 | `standing.photo` | Shown on the standing slide and the closing slide. |
 | `funFacts` | Up to 4 are shown. `title` is optional. |
+| `moments` | Photos for the swipeable **Best Moments with CeeBee** slide. Each entry is an image path, or `{ "image", "caption" }`. Up to 10 are shown; the slide is skipped if there are none. Put the files in `public/images/moments/`. Exported images show the first photo. |
 | `song` | Only `title` is needed; the slide is skipped if there's no song. |
 | `theme` | Optional. Slides always sit on near-black ink with paper text; `primary`, `secondary` and `accent` become the acid glow colours (dominant, support, accent). A colour too dark to glow on black is swapped for the nearest acid colour by hue (e.g. maroon becomes coral). `background` and `text` are accepted but no longer change the slides. Each standing has its own default acid pairing (coral/yellow for University Scholar, lime/violet for College Scholar, violet/blue for Honor Roll, blue/coral for Semester Survivor). |
-| `hiddenSlides` | Any of `profile`, `standing`, `quote`, `achievements`, `funFacts`, `song`. |
+| `hiddenSlides` | Any of `profile`, `standing`, `quote`, `achievements`, `funFacts`, `moments`, `song`. |
 
-Slide order: opening, meet the achiever, academic standing, yap of the semester, extra credit, fun facts (one slide each), song, closing summary.
+Slide order: opening, meet the achiever, academic standing, yap of the semester, extra credit, fun facts (one slide each), best moments with CeeBee, song, closing summary.
 
 ### What counts as public
 
@@ -128,9 +133,13 @@ Everything in `public/` is served to anyone who has the link. Don't put anything
 
 ---
 
-## 7. Images
+## 7. Images and music
 
 Use JPG, PNG or WebP, ideally square and under about 500 KB. Paths are relative to `public/` (no leading slash). Remote `https://` URLs also work, but exporting a slide to PNG needs the host to allow cross-origin loading, so local files are more reliable. Anything that fails to load is replaced by initials art.
+
+### Landing-page music
+
+Put an MP3 in `public/audio/` named `landing.mp3`, or set `LANDING_MUSIC` in `src/brand.ts` to your file's path (for example `"audio/padayon.mp3"`). It loops on the landing page, and a **Music on / off** button sits in the top bar. Browsers only allow sound after the visitor's first click, tap or key press, so if autoplay is blocked the music starts then. Once a visitor turns it off, it stays off. With no file, nothing plays and the button is hidden. Only use music you have the rights to publish.
 
 ---
 
@@ -154,7 +163,8 @@ Next/previous buttons, clickable progress segments, **← / →** (also Page Up/
 ```
 public/
   data/            people.json + one <slug>.json per person   <- you edit these
-  images/          achievers/ songs/
+  images/          achievers/ songs/ moments/
+  audio/           landing.mp3 (landing-page music)
 src/
   components/
     slides/        one component per slide + SlideRenderer

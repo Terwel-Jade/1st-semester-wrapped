@@ -10,14 +10,13 @@ export function AchievementsSlide({ slide }: SlideProps) {
   const { data } = useWrapped();
   const items = data.achievements.slice(0, MAX_SHOWN);
   if (items.length === 0) return null;
-  const density = items.length <= 3 ? "roomy" : items.length <= 5 ? "mid" : "tight";
 
   return (
     <SlideFrame tone={slide.tone} acid={4}>
-      <div className={`achv achv--${density}`}>
+      <div className="achv">
         <div className="achv__head">
           <Reveal className="kicker">Additional achievements</Reveal>
-          <h2 className="mega achv__title" style={fitStyle(6, 12, 0.7)}>
+          <h2 className="mega achv__title" style={fitStyle(6, 0.7)}>
             <Words text="Extra credit" delay={0.15} />
           </h2>
         </div>

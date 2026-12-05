@@ -47,7 +47,6 @@ export function SlideFrame({ tone, acid, children, className = "" }: Props) {
       <header className="stage__brand">
         <BrandMark />
         <span>Wrapped ’{yy}</span>
-        <span className="stage__brand-name">{data.achiever.nickname}</span>
       </header>
       <div className="stage__content">{children}</div>
     </section>
@@ -55,15 +54,16 @@ export function SlideFrame({ tone, acid, children, className = "" }: Props) {
 }
 
 /**
- * Style that sizes giant type so the longest word always fits its column.
+ * Headers use the one large size (--fs-lg). This only steps it down when the
+ * longest word would otherwise overflow its column, so a word never breaks.
  * The column width comes from `--fitw` (set per element in CSS, with a wider
  * default for portrait and narrower values for landscape layouts).
  * `charEm` is the widest plausible average character width in em; it is
  * deliberately generous so a word never breaks mid-way.
  */
-export function fitStyle(longestWordLength: number, maxCqmin: number, charEm = 0.72) {
+export function fitStyle(longestWordLength: number, charEm = 0.72) {
   return {
     "--n": longestWordLength,
-    fontSize: `min(${maxCqmin}cqmin, calc(var(--fitw, 88cqw) / (${longestWordLength} * ${charEm})))`,
+    fontSize: `min(var(--fs-lg), calc(var(--fitw, 88cqw) / (${longestWordLength} * ${charEm})))`,
   } as CSSProperties;
 }

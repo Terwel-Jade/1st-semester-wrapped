@@ -38,6 +38,12 @@
     { "text": "Learned the definition of \"deadline\" only after missing three." }
   ],
 
+  "moments": [
+    { "image": "images/moments/jana-1.jpg", "caption": "First org meeting, first free pizza." },
+    { "image": "images/moments/jana-2.jpg", "caption": "Survived the CeeBee general assembly." },
+    "images/moments/jana-3.jpg"
+  ],
+
   "song": {
     "title": "Umbrella Weather",
     "artist": "Odette Marlowe",
