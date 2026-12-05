@@ -1,0 +1,46 @@
+{
+  "slug": "jana",
+  "year": 2026,
+  "semester": "1st Semester, AY 2026–2027",
+  "intro": "You made it. Barely. Beautifully.",
+  "closingMessage": "Rest well. Round two starts soon.",
+
+  "theme": {
+    "primary": "#E63946",
+    "secondary": "#1D8A7F",
+    "accent": "#FFB703",
+    "background": "#F4EBDD",
+    "text": "#1B1B1B"
+  },
+
+  "achiever": {
+    "nickname": "Jana",
+    "surname": "Santos",
+    "batch": "2028",
+    "college": "College of Engineering",
+    "degreeProgram": "BS Civil Engineering"
+  },
+
+  "standing": {
+    "type": "semester-survivor",
+    "award": "Most Likely to Submit at 11:59 PM",
+    "quote": "Passing is a state of mind. Also a state of grades."
+  },
+
+  "achievements": [
+    "Finished every lab report (eventually)",
+    { "title": "Survived the 7 AM class", "description": "Attended in spirit." }
+  ],
+
+  "funFacts": [
+    { "title": "Naps taken between classes", "text": "At least one per day. Sometimes in a stairwell." },
+    { "title": "Most-played study playlist", "text": "Lo-fi rain sounds, with exactly zero effect on my focus." },
+    { "text": "Learned the definition of \"deadline\" only after missing three." }
+  ],
+
+  "song": {
+    "title": "Umbrella Weather",
+    "artist": "Odette Marlowe",
+    "note": "Because it rained on every exam day."
+  }
+}

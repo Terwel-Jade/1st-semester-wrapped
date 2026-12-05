@@ -1,0 +1,42 @@
+{
+  "slug": "migs",
+  "year": 2026,
+  "semester": "1st Semester, AY 2026–2027",
+  "intro": "Here is how your semester went.",
+  "closingMessage": "See you next semester. Same time, same library seat.",
+
+  "achiever": {
+    "nickname": "Migs",
+    "surname": "Dela Cruz",
+    "batch": "2027",
+    "college": "College of Arts and Sciences",
+    "degreeProgram": "BS Computer Science"
+  },
+
+  "standing": {
+    "type": "university-scholar",
+    "gwa": 1.1234,
+    "quote": "I did not wake up for this semester. The semester woke up for me."
+  },
+
+  "achievements": [
+    { "title": "Dean's Lister, three semesters running", "description": "Consistency is a love language." },
+    { "title": "1st place, Intercollegiate Hackathon" },
+    "Peer tutor for CMSC 22",
+    { "title": "Thesis proposal approved on the first defense" }
+  ],
+
+  "funFacts": [
+    { "title": "Cups of coffee survived", "text": "Roughly 112, and I regret none of them." },
+    { "title": "Most-used excuse", "text": "\"Sir, my laptop restarted for updates.\" It never did." },
+    { "title": "Favorite study spot", "text": "The third-floor library corner with the working outlet." },
+    { "title": "Semester plot twist", "text": "Finished the final project at 4:47 AM and submitted at 4:59." }
+  ],
+
+  "song": {
+    "title": "Glass Hours",
+    "artist": "Neon Harbor",
+    "album": "Static Bloom",
+    "note": "On repeat through every all-nighter. We do not talk about the lyrics."
+  }
+}

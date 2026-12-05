@@ -1,0 +1,5 @@
+{
+  "slug": "sample",
+  "achiever": { "nickname": "Sample" },
+  "standing": { "type": "honor-roll", "gwa": 1.75 }
+}

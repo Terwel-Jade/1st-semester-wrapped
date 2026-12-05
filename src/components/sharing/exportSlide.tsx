@@ -1,0 +1,179 @@
+import { Component, useEffect, useMemo, useRef, type ReactNode } from "react";
+import { createRoot } from "react-dom/client";
+import { toBlob } from "html-to-image";
+import { ImageMapContext, StaticContext, WrappedContext } from "../common/context";
+import { SlideRenderer } from "../slides/SlideRenderer";
+import { resolveAsset } from "../../utils/assets";
+import { BRAND_LOGO } from "../../brand";
+import { buildTones, themeStyle } from "../../utils/theme";
+import type { SlideDef } from "../../utils/buildSlides";
+import type { WrappedData } from "../../types/wrapped";
+
+/** Social-media portrait format. */
+export const EXPORT_WIDTH = 1080;
+export const EXPORT_HEIGHT = 1350;
+
+const imageMapCache = new Map<string, Map<string, string | null>>();
+
+function imageUrls(data: WrappedData): string[] {
+  const all = [data.standing.photo, data.song?.image, BRAND_LOGO];
+  return [...new Set(all.map((p) => resolveAsset(p)).filter((u): u is string => Boolean(u)))];
+}
+
+function blobToDataUrl(blob: Blob): Promise<string | null> {
+  return new Promise((resolve) => {
+    const reader = new FileReader();
+    reader.onloadend = () => resolve(typeof reader.result === "string" ? reader.result : null);
+    reader.onerror = () => resolve(null);
+    reader.readAsDataURL(blob);
+  });
+}
+
+/**
+ * Fetches an image as a data URL so it can be baked into the export.
+ * Returns null when the host blocks cross-origin requests; the slide then
+ * shows its generated fallback art instead of a broken or tainted image.
+ */
+async function toDataUrl(url: string): Promise<string | null> {
+  if (url.startsWith("data:")) return url;
+  try {
+    const res = await fetch(url, { mode: "cors", credentials: "omit", referrerPolicy: "no-referrer" });
+    if (!res.ok) return null;
+    const blob = await res.blob();
+    if (!blob.type.startsWith("image/")) return null;
+    return await blobToDataUrl(blob);
+  } catch {
+    return null;
+  }
+}
+
+async function getImageMap(data: WrappedData): Promise<Map<string, string | null>> {
+  const cached = imageMapCache.get(data.slug);
+  if (cached) return cached;
+  const urls = imageUrls(data);
+  const entries = await Promise.all(urls.map(async (u) => [u, await toDataUrl(u)] as const));
+  const map = new Map(entries);
+  imageMapCache.set(data.slug, map);
+  return map;
+}
+
+/** Reports a render error in the off-screen tree instead of leaving the export waiting forever. */
+class ExportBoundary extends Component<{ onError: (error: unknown) => void; children: ReactNode }, { failed: boolean }> {
+  state = { failed: false };
+  static getDerivedStateFromError() {
+    return { failed: true };
+  }
+  componentDidCatch(error: unknown) {
+    this.props.onError(error);
+  }
+  render() {
+    return this.state.failed ? null : this.props.children;
+  }
+}
+
+/** Upper bound on waiting for fonts, images and the first paint of the export tree. */
+const READY_TIMEOUT_MS = 15000;
+
+interface TreeProps {
+  data: WrappedData;
+  slide: SlideDef;
+  images: Map<string, string | null>;
+  onReady: () => void;
+}
+
+function ExportTree({ data, slide, images, onReady }: TreeProps) {
+  const tones = useMemo(() => buildTones(data.theme), [data.theme]);
+  const ref = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    let alive = true;
+    (async () => {
+      try {
+        await document.fonts?.ready;
+      } catch {
+        /* fonts API unavailable */
+      }
+      const imgs = Array.from(ref.current?.querySelectorAll("img") ?? []);
+      await Promise.all(imgs.map((img) => img.decode().catch(() => undefined)));
+      await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+      if (alive) onReady();
+    })();
+    return () => {
+      alive = false;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  return (
+    <div
+      ref={ref}
+      className="export-root"
+      style={{ ...themeStyle(data.theme), width: EXPORT_WIDTH, height: EXPORT_HEIGHT }}
+    >
+      <WrappedContext.Provider value={{ data, tones }}>
+        <StaticContext.Provider value={true}>
+          <ImageMapContext.Provider value={images}>
+            <SlideRenderer slide={slide} />
+          </ImageMapContext.Provider>
+        </StaticContext.Provider>
+      </WrappedContext.Provider>
+    </div>
+  );
+}
+
+const isSafari = () => /^((?!chrome|android|crios|fxios).)*safari/i.test(navigator.userAgent);
+
+/**
+ * Renders a slide off-screen at 1080×1350 in "static" mode (no animation, final numbers)
+ * and returns it as a PNG. The on-screen controls are never part of the capture because
+ * the slide is rendered in its own detached tree.
+ */
+export async function renderSlidePng(data: WrappedData, slide: SlideDef): Promise<Blob> {
+  const images = await getImageMap(data);
+
+  const host = document.createElement("div");
+  host.className = "export-host";
+  host.setAttribute("aria-hidden", "true");
+  document.body.appendChild(host);
+  const root = createRoot(host);
+
+  try {
+    let timer: number | undefined;
+    try {
+      await new Promise<void>((resolve, reject) => {
+        timer = window.setTimeout(() => reject(new Error("Timed out preparing the slide image.")), READY_TIMEOUT_MS);
+        root.render(
+          <ExportBoundary onError={reject}>
+            <ExportTree data={data} slide={slide} images={images} onReady={resolve} />
+          </ExportBoundary>,
+        );
+      });
+    } finally {
+      window.clearTimeout(timer);
+    }
+    // Capture the child, not the host: the host is positioned off-screen.
+    const node = host.firstElementChild as HTMLElement;
+    const options = {
+      width: EXPORT_WIDTH,
+      height: EXPORT_HEIGHT,
+      pixelRatio: 1,
+      backgroundColor: data.theme.background,
+    };
+
+    // Safari often renders images/fonts blank on the first pass; a throwaway pass warms it up.
+    if (isSafari()) await toBlob(node, options).catch(() => null);
+
+    let blob: Blob | null = null;
+    try {
+      blob = await toBlob(node, options);
+    } catch {
+      // Web-font embedding can fail on strict networks; retry with system fonts.
+      blob = await toBlob(node, { ...options, skipFonts: true });
+    }
+    if (!blob) throw new Error("The image could not be created.");
+    return blob;
+  } finally {
+    root.unmount();
+    host.remove();
+  }
+}

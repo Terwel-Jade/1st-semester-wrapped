@@ -1,0 +1,187 @@
+# Semester Wrapped
+
+One website. Many achievers. One story each.
+
+A Spotify-Wrapped-inspired semester recap (academic standing, achievements, fun facts and a song) that runs entirely on GitHub Pages. There is **no backend, database, login or external API**. Every person is one JSON file, and adding a person is a data-entry task, not a coding task.
+
+Built with React, TypeScript, Vite, Framer Motion, Lucide icons and html-to-image. Styling is custom CSS (no Tailwind).
+
+---
+
+## 1. Install
+
+You need Node.js 18 or newer.
+
+```bash
+npm install
+```
+
+## 2. Run the dev server
+
+```bash
+npm run dev
+```
+
+Open the printed address, then try:
+
+- `http://localhost:5173/` for the landing page
+- `http://localhost:5173/?person=migs` (University Scholar) and `?person=jana` (Semester Survivor)
+- `http://localhost:5173/?person=sample` for the smallest possible profile
+
+## 3. Build
+
+```bash
+npm run build      # validates data, type-checks, then builds into dist/
+npm run preview    # serves the production build locally
+```
+
+`npm run validate` can be run on its own at any time. It checks every file in `public/data/` and exits with an error if one cannot be rendered, so a typo can never ship.
+
+## 4. Deploy to GitHub Pages
+
+1. Create a GitHub repository and push this project to the `main` branch.
+2. In the repository go to **Settings → Pages** and set **Source** to **GitHub Actions**.
+3. Push. The workflow in `.github/workflows/deploy.yml` validates, builds and publishes the site.
+4. Your site is live at `https://<username>.github.io/<repo-name>/`.
+
+The workflow passes `VITE_BASE=/<repo-name>/` to Vite so assets resolve correctly on a project site. Locally the base is relative (`./`), which also works for a user/organisation site served from the root. To pin the base yourself, set `VITE_BASE` before building, for example `VITE_BASE=/personal-wrapped/ npm run build`.
+
+> Tip: run `npm install` once locally and commit the generated `package-lock.json`. Then change the workflow's install step to `npm ci` and add `cache: npm` for faster, reproducible builds.
+
+Direct links and refreshes work because the app uses a **query parameter** (`?person=migs`) instead of path routes, so GitHub Pages never needs a server-side rewrite.
+
+---
+
+## 5. Add another achiever
+
+No code changes needed.
+
+1. **Create** `public/data/maria.json` (copy `migs.json` or `jana.json` and edit it). The file name is the slug: lowercase letters, numbers, `-` and `_` only.
+2. **Add photos** (optional) under `public/images/achievers/` and song covers under `public/images/songs/`, then point to them with paths like `"images/achievers/maria.jpg"`. Missing photos fall back to generated initials art.
+3. **Register** the profile in `public/data/people.json` so it appears on the landing page:
+
+```json
+{ "slug": "maria", "nickname": "Maria", "tagline": "College Scholar, sleeps in lectures", "image": "images/achievers/maria.jpg" }
+```
+
+4. Run `npm run validate`, then push. Visit `?person=maria`.
+
+The landing page shows the **nickname** only. A profile does not have to be listed in `people.json`; unlisted profiles still work by direct link.
+
+---
+
+## 6. JSON reference
+
+Only `achiever.nickname` and `standing.type` are required. Everything else is optional and its slide is skipped when empty.
+
+```json
+{
+  "slug": "maria",
+  "year": 2026,
+  "semester": "1st Semester, AY 2026-2027",
+  "achiever": {
+    "nickname": "Maria",
+    "surname": "Reyes",
+    "batch": "2027",
+    "college": "College of Science",
+    "degreeProgram": "BS Biology"
+  },
+  "intro": "Here is how your semester went.",
+  "standing": {
+    "type": "college-scholar",
+    "gwa": 1.4375,
+    "quote": "Yap Mo / motto / quote / joke / pun about the semester.",
+    "photo": "images/achievers/maria.jpg"
+  },
+  "achievements": [
+    "Plain string works",
+    { "title": "Or title + description", "description": "Optional detail" }
+  ],
+  "funFacts": [
+    "Plain string works",
+    { "title": "Optional label", "text": "Fun fact #2" }
+  ],
+  "song": { "title": "Song name", "artist": "Artist", "album": "Album", "image": "images/songs/cover.jpg", "note": "Why this song?" },
+  "closingMessage": "See you next semester.",
+  "theme": { "background": "#111", "primary": "#B1121B", "secondary": "#0B7A3E", "accent": "#FFC93C", "text": "#FFF" },
+  "hiddenSlides": []
+}
+```
+
+| Field | Notes |
+| --- | --- |
+| `standing.type` | `university-scholar`, `college-scholar`, `honor-roll` or `semester-survivor`. Common spellings such as "University Scholar" or "survivor" are accepted. |
+| `standing.gwa` | For honorific standings. Shown with exactly the decimals you type (`1.10` stays `1.10`). Warns if outside 1 to 5. |
+| `standing.award` | For **semester survivors**: the title award the student chose for themselves. |
+| `standing.quote` | The yap, motto, quote, joke or pun about the semester. |
+| `standing.photo` | Shown on the standing slide and the closing slide. |
+| `funFacts` | Up to 4 are shown. `title` is optional. |
+| `song` | Only `title` is needed; the slide is skipped if there's no song. |
+| `theme` | Optional. Each standing has its own default palette (maroon/green for University Scholar, green/maroon for College Scholar, blue/pink for Honor Roll, pink/teal for Semester Survivor). Any colour you leave out falls back to that default. |
+| `hiddenSlides` | Any of `profile`, `standing`, `quote`, `achievements`, `funFacts`, `song`. |
+
+Slide order: opening, meet the achiever, academic standing, yap of the semester, extra credit, fun facts (one slide each), song, closing summary.
+
+### What counts as public
+
+Everything in `public/` is served to anyone who has the link. Don't put anything in a JSON file or image folder you wouldn't publish, and only use photos and grades with the student's consent.
+
+---
+
+## 7. Images
+
+Use JPG, PNG or WebP, ideally square and under about 500 KB. Paths are relative to `public/` (no leading slash). Remote `https://` URLs also work, but exporting a slide to PNG needs the host to allow cross-origin loading, so local files are more reliable. Anything that fails to load is replaced by initials art.
+
+---
+
+## 8. Sharing and URLs
+
+- **Share URL:** `https://<username>.github.io/<repo-name>/?person=<slug>`. It's built from the address you're actually on, so it is always correct.
+- **Share slide:** each slide has a Share button (top right). It renders that slide off-screen as a **1080 × 1350 PNG** without any controls and opens the native share sheet with the image attached. Where file sharing isn't supported, a dialog offers Download, Copy image and Copy link. If rendering fails, a message offers to share the link instead.
+- **Download slide:** the download button saves the same PNG directly.
+- **Share Wrapped:** shares the person's URL with the Web Share API, falling back to copying it to the clipboard.
+
+## 9. Navigation
+
+Next/previous buttons, clickable progress segments, **← / →** (also Page Up/Down, Home, End) and swipe left/right on touch screens. The closing slide has **Replay**.
+
+`prefers-reduced-motion` is respected: wipes become fades, counters show their final value, and decorative loops stop.
+
+---
+
+## Project structure
+
+```
+public/
+  data/            people.json + one <slug>.json per person   <- you edit these
+  images/          achievers/ songs/
+src/
+  components/
+    slides/        one component per slide + SlideRenderer
+    navigation/    ProgressBar, NavControls
+    sharing/       ActionBar, ShareSheet, exportSlide (PNG rendering)
+    common/        SlideFrame, Shapes, SafeImage, motion helpers, context
+  pages/           LandingPage, WrappedPage, NotFoundPage
+  hooks/           useAsync, useSlideNavigation
+  services/        dataService (fetch + cache), share (Web Share / clipboard / download)
+  types/           TypeScript model of the JSON
+  utils/           validation, slide building, theme/contrast, URL, formatting
+  styles/          index.css (the design system)
+scripts/validate-data.ts
+```
+
+Data (`public/data`), presentation (`components`, `styles`) and application logic (`services`, `hooks`, `utils`) are kept separate. No person-specific text or numbers appear in any component.
+
+## Design system in brief
+
+- **Type:** Bricolage Grotesque for shouting display type, Instrument Serif italic for the editorial voice, Space Mono for labels and credits (loaded from Google Fonts in `index.html`; to self-host, drop font files in `public/fonts/` and add `@font-face` rules).
+- **Colour:** a profile supplies five colours; four "tones" (ink / primary / secondary / accent) are derived, each with a computed readable text colour.
+- **Layout:** slides size themselves from their container (`cqmin`, `cqw`, `cqh`), so the same markup serves phones, desktops and the 1080×1350 export. Landscape screens switch to side-by-side compositions via a container query.
+- **Motion:** one easing curve, text rising out of masks, counters, wipe transitions, drifting shapes.
+
+## Troubleshooting
+
+- **"We couldn't find that Wrapped"**: the slug in the URL doesn't match a file in `public/data/`, or the slug contains characters other than letters, numbers, `-` and `_`.
+- **"This Wrapped needs a fix"**: the JSON is missing `achiever.nickname` or a valid `standing.type`, or isn't an object. Run `npm run validate` for details.
+- **Exported PNG has the wrong font:** web fonts couldn't be embedded (strict network or ad-blocker), so the export fell back to system fonts. Self-hosting the fonts (see above) fixes this.
+- **Exported PNG is blank in Safari:** retry once; Safari sometimes needs a second render. The app already does a warm-up pass.

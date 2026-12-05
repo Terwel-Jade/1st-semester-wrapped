@@ -1,0 +1,119 @@
+/**
+ * Data model for one achiever's Semester Wrapped.
+ *
+ * public/data/<slug>.json is the single source of truth. Only
+ * `achiever.nickname` and `standing.type` are required; every other field is
+ * optional and the app builds just the slides that have data.
+ * `validateWrapped` (src/utils/validate.ts) turns raw JSON into this shape.
+ */
+
+export interface Theme {
+  primary: string;
+  secondary: string;
+  accent: string;
+  background: string;
+  text: string;
+}
+
+export interface Achiever {
+  /** Main name: shown on the landing page and as the big headline. */
+  nickname: string;
+  surname?: string;
+  batch?: string;
+  college?: string;
+  degreeProgram?: string;
+}
+
+export type StandingType = "university-scholar" | "college-scholar" | "honor-roll" | "semester-survivor";
+
+export const STANDING_TYPES: readonly StandingType[] = [
+  "university-scholar",
+  "college-scholar",
+  "honor-roll",
+  "semester-survivor",
+];
+
+export const STANDING_LABELS: Record<StandingType, string> = {
+  "university-scholar": "University Scholar",
+  "college-scholar": "College Scholar",
+  "honor-roll": "Honor Roll",
+  "semester-survivor": "Semester Survivor",
+};
+
+export interface Standing {
+  type: StandingType;
+  /** Display label, derived from `type`. */
+  label: string;
+  /** True for university/college scholars and honor roll. */
+  honorific: boolean;
+  /** Honorific scholars: the GWA. */
+  gwa?: number;
+  /** How many decimals to show (follows what was typed in the JSON, minimum 2). */
+  gwaDecimals: number;
+  /** Semester survivors: the title award the student chose for themselves. */
+  award?: string;
+  /** "Yap mo": motto, quote, joke or pun about the semester. */
+  quote?: string;
+  /** Photo of the achiever. */
+  photo?: string;
+}
+
+export interface Achievement {
+  title: string;
+  description?: string;
+}
+
+export interface FunFact {
+  /** Optional label or prompt, e.g. "Most-used excuse". */
+  title?: string;
+  /** The student's own answer. */
+  text: string;
+}
+
+export interface SemesterSong {
+  title: string;
+  artist?: string;
+  album?: string;
+  /** Cover art. */
+  image?: string;
+  /** Why this song? */
+  note?: string;
+}
+
+/** Slide kinds that can be switched off with `hiddenSlides`. */
+export type SlideKey = "profile" | "standing" | "quote" | "achievements" | "funFacts" | "song";
+
+export const SLIDE_KEYS: readonly SlideKey[] = ["profile", "standing", "quote", "achievements", "funFacts", "song"];
+
+export interface WrappedData {
+  slug: string;
+  year: number;
+  /** e.g. "1st Semester, AY 2026–2027". */
+  semester?: string;
+  theme: Theme;
+  achiever: Achiever;
+  /** Line under the name on the opening slide. */
+  intro?: string;
+  closingMessage?: string;
+  standing: Standing;
+  achievements: Achievement[];
+  funFacts: FunFact[];
+  song?: SemesterSong;
+  hiddenSlides: SlideKey[];
+}
+
+/** One entry of public/data/people.json (the landing-page manifest). */
+export interface PersonEntry {
+  slug: string;
+  nickname: string;
+  image?: string;
+  tagline?: string;
+}
+
+export interface ValidationResult {
+  data?: WrappedData;
+  /** Problems that prevent rendering. */
+  errors: string[];
+  /** Things that were fixed, clamped or dropped. */
+  warnings: string[];
+}

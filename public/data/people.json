@@ -1,0 +1,7 @@
+{
+  "people": [
+    { "slug": "migs", "nickname": "Migs", "tagline": "University Scholar, 4-cup-a-day believer" },
+    { "slug": "jana", "nickname": "Jana", "tagline": "Semester Survivor, certified" },
+    { "slug": "sample", "nickname": "Sample", "tagline": "The smallest possible Wrapped" }
+  ]
+}
