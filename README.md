@@ -118,10 +118,10 @@ Only `achiever.nickname` and `standing.type` are required. Everything else is op
 | `standing.gwa` | For honorific standings. Shown with exactly the decimals you type (`1.10` stays `1.10`). Warns if outside 1 to 5. |
 | `standing.award` | For **semester survivors**: the title award the student chose for themselves. |
 | `standing.quote` | The yap, motto, quote, joke or pun about the semester. |
-| `standing.photo` | Shown on the standing slide and the closing slide. |
+| `standing.photo` | Shown on the standing slide and as the main image on the closing slide. |
 | `funFacts` | Up to 4 are shown. `title` is optional. |
 | `moments` | Photos for the swipeable **Best Moments with CeeBee** slide. Each entry is an image path, or `{ "image", "caption" }`. Up to 10 are shown; the slide is skipped if there are none. Put the files in `public/images/moments/`. Exported images show the first photo. |
-| `song` | Only `title` is needed; the slide is skipped if there's no song. |
+| `song` | Only `title` is needed; the slide is skipped if there's no song. `song.image` (the cover) is also the label of the record beside the photo on the closing slide. |
 | `theme` | Optional. Slides always sit on near-black ink with paper text; `primary`, `secondary` and `accent` become the acid glow colours (dominant, support, accent). A colour too dark to glow on black is swapped for the nearest acid colour by hue (e.g. maroon becomes coral). `background` and `text` are accepted but no longer change the slides. Each standing has its own default acid pairing (coral/yellow for University Scholar, lime/violet for College Scholar, violet/blue for Honor Roll, blue/coral for Semester Survivor). |
 | `hiddenSlides` | Any of `profile`, `standing`, `quote`, `achievements`, `funFacts`, `moments`, `song`. |
 

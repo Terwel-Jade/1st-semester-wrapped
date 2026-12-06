@@ -44,24 +44,31 @@ export function ClosingSlide({ slide, onReplay, onShareWrapped }: SlideProps) {
     <SlideFrame tone={slide.tone} acid={8}>
       <div className={`closing${song ? "" : " closing--nosong"}`}>
         <Confetti />
-        <Reveal className="kicker closing__kicker">{song ? "Song of the semester" : "Your semester, in short"}</Reveal>
 
+        {/* The achiever's photo, and with a song, a record sliding out from
+            behind it (like a record half out of its sleeve) with the song's
+            cover as its label. */}
         <div className="closing__hero">
           <AcidField variant="halo" className="acid--bleed" />
-          <Reveal y={40} rotate={-3} delay={0.1} className="closing__stack">
-            <span className="closing__card closing__card--a" aria-hidden="true" />
-            <span className="closing__card closing__card--b" aria-hidden="true" />
-            {song ? (
-              <SafeImage
-                src={song.image}
-                alt={`${song.title} cover`}
-                seed={song.album ?? song.title}
-                className="closing__cover"
-              />
-            ) : (
-              <SafeImage src={s.photo} alt={`Photo of ${a.nickname}`} seed={a.nickname} className="closing__cover" />
+          <div className={song ? "closing__deck" : "closing__deck closing__deck--solo"}>
+            {song && (
+              <Reveal x={-90} y={0} delay={0.45} className="closing__record-wrap">
+                <span className="closing__record">
+                  <SafeImage
+                    src={song.image}
+                    alt={`${song.title} cover`}
+                    seed={song.album ?? song.title}
+                    className="closing__label"
+                  />
+                </span>
+              </Reveal>
             )}
-          </Reveal>
+            <Reveal y={40} rotate={-3} delay={0.1} className="closing__stack">
+              <span className="closing__card closing__card--a" aria-hidden="true" />
+              <span className="closing__card closing__card--b" aria-hidden="true" />
+              <SafeImage src={s.photo} alt={`Photo of ${a.nickname}`} seed={a.nickname} className="closing__cover" />
+            </Reveal>
+          </div>
         </div>
 
         <div className="closing__body">

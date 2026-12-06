@@ -20,6 +20,31 @@ function BrandMark() {
   );
 }
 
+/**
+ * Logo and "Wrapped ’26". Every slide draws it (exported images need it), but
+ * the live viewer hides those copies and shows one fixed copy in BrandLayer,
+ * so it stays put while slides are dragged or change.
+ */
+export function BrandHeader() {
+  const { data } = useWrapped();
+  return (
+    <header className="stage__brand">
+      <BrandMark />
+      <span>Wrapped ’{String(data.year).slice(-2)}</span>
+    </header>
+  );
+}
+
+/** The fixed brand header for the live viewer, in the current slide's colours. */
+export function BrandLayer({ tone }: { tone: Tone }) {
+  const { tones } = useWrapped();
+  return (
+    <div className="brand-layer" style={toneStyle(tones[tone])}>
+      <BrandHeader />
+    </div>
+  );
+}
+
 interface Props {
   tone: Tone;
   /** Which acid composition to use (see AcidField.tsx). */
@@ -34,9 +59,8 @@ interface Props {
  * live and exactly 1080×1350 when exported.
  */
 export function SlideFrame({ tone, acid, children, className = "" }: Props) {
-  const { data, tones } = useWrapped();
+  const { tones } = useWrapped();
   const isStatic = useContext(StaticContext);
-  const yy = String(data.year).slice(-2);
   return (
     <section
       className={`stage ${isStatic ? "stage--static" : ""} ${className}`}
@@ -44,10 +68,7 @@ export function SlideFrame({ tone, acid, children, className = "" }: Props) {
       data-tone={tone}
     >
       <AcidField variant={acid} />
-      <header className="stage__brand">
-        <BrandMark />
-        <span>Wrapped ’{yy}</span>
-      </header>
+      <BrandHeader />
       <div className="stage__content">{children}</div>
     </section>
   );

@@ -5,20 +5,22 @@ import {
   useState,
   type MouseEvent as ReactMouseEvent,
   type PointerEvent as ReactPointerEvent,
-  type TouchEvent as ReactTouchEvent,
 } from "react";
 
 /** Controls inside a slide that handle their own clicks; taps on them never change slide. */
 const INTERACTIVE = "[data-ui], a, button, input, textarea, select, label, [role=button], [role=tab]";
 
 /**
- * Current-slide state, keyboard shortcuts, swipe gestures and tap zones
- * (tap the left half of a slide to go back, the right half to go forward).
- * `direction` (+1 / -1) drives the slide transition.
+ * Current-slide state, keyboard shortcuts and tap zones (tap the left half of
+ * a slide to go back, the right half to go forward). Dragging between slides
+ * lives in useSlideDrag, which calls `jump` when a drag lands on a slide.
+ * `direction` (+1 / -1) drives the slide transition; `arrival` says whether
+ * the current slide arrived with the animated transition or was dragged in.
  */
 export function useSlideNavigation(count: number, enabled = true) {
   const [index, setIndex] = useState(0);
   const [direction, setDirection] = useState<1 | -1>(1);
+  const [arrival, setArrival] = useState<"animated" | "dragged">("animated");
 
   const go = useCallback(
     (to: number) => {
@@ -27,14 +29,24 @@ export function useSlideNavigation(count: number, enabled = true) {
         if (next !== current) setDirection(next > current ? 1 : -1);
         return next;
       });
+      setArrival("animated");
     },
     [count],
+  );
+  /** Go to a slide that was already dragged fully into view: no transition. */
+  const jump = useCallback(
+    (to: number) => {
+      go(to);
+      setArrival("dragged");
+    },
+    [go],
   );
   const next = useCallback(() => go(index + 1), [go, index]);
   const prev = useCallback(() => go(index - 1), [go, index]);
   const replay = useCallback(() => {
     setDirection(-1);
     setIndex(0);
+    setArrival("animated");
   }, []);
 
   // Keyboard
@@ -68,27 +80,6 @@ export function useSlideNavigation(count: number, enabled = true) {
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, [enabled, next, prev, go, count]);
-
-  // Swipe: attach the returned handlers to the slide viewport.
-  const start = useRef<{ x: number; y: number; t: number } | null>(null);
-  const swipe = {
-    onTouchStart: (e: ReactTouchEvent) => {
-      if ((e.target as HTMLElement).closest("[data-ui]")) return (start.current = null);
-      const t = e.touches[0];
-      start.current = { x: t.clientX, y: t.clientY, t: Date.now() };
-    },
-    onTouchEnd: (e: ReactTouchEvent) => {
-      const s = start.current;
-      start.current = null;
-      if (!s || !enabled) return;
-      const t = e.changedTouches[0];
-      const dx = t.clientX - s.x;
-      const dy = t.clientY - s.y;
-      if (Math.abs(dx) > 48 && Math.abs(dx) > Math.abs(dy) * 1.4 && Date.now() - s.t < 800) {
-        dx < 0 ? next() : prev();
-      }
-    },
-  };
 
   // Tap zones: attach the returned handlers to the slide viewport.
   // Movement is measured from press to release, not to the click: on touch
@@ -134,5 +125,5 @@ export function useSlideNavigation(count: number, enabled = true) {
     },
   };
 
-  return { index, direction, go, next, prev, replay, swipe, tap };
+  return { index, direction, arrival, go, jump, next, prev, replay, tap };
 }

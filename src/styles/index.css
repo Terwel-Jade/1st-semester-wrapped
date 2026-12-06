@@ -162,8 +162,7 @@ code {
   font-family: var(--f-mono);
   font-weight: 500;
   font-size: var(--fs-sm);
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
+  letter-spacing: 0.02em;
   margin: 0;
 }
 
@@ -288,8 +287,7 @@ code {
   font-family: var(--f-mono);
   font-weight: 500;
   font-size: var(--fs-sm);
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
+  letter-spacing: 0.02em;
   padding: var(--sp-1) var(--sp-2);
   border-radius: max(3px, 0.5cqmin);
   box-shadow: max(3px, 0.6cqmin) max(3px, 0.6cqmin) 0 #000;
@@ -394,12 +392,29 @@ code {
   position: absolute;
   inset: 0;
 }
+/* Drag between slides (useSlideDrag): the track moves with the finger and the
+   neighbouring slide sits one screen to its left or right. */
+.viewport__track {
+  position: absolute;
+  inset: 0;
+}
+.viewport__peek {
+  position: absolute;
+  top: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
 /* Tap zones: left half goes back, right half goes forward (set in useSlideNavigation). */
 .viewport[data-tap="prev"] {
   cursor: w-resize;
 }
 .viewport[data-tap="next"] {
   cursor: e-resize;
+}
+.viewport[data-dragging] {
+  cursor: grabbing;
 }
 
 .viewport__slide {
@@ -484,12 +499,34 @@ code {
   font-family: var(--f-mono);
   font-weight: 500;
   font-size: var(--fs-sm);
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
+  letter-spacing: 0.02em;
 }
 
 .stage__brand-name {
   opacity: 0.65;
+}
+
+/* Live viewer: the brand header is drawn once, above the slides, so it stays
+   still while slides are dragged or change (like the action bar). The layer
+   has the same box and container name as a slide, so the header lands in
+   exactly the same place at the same size. Slide copies stay for exports. */
+.brand-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 15;
+  pointer-events: none;
+  container: stage / size;
+  color: var(--fg);
+  font-family: var(--f-display);
+}
+
+.brand-layer>* {
+  --px: max(24px, 8cqmin);
+  --fs-sm: max(12px, 2cqmin);
+}
+
+.viewport .stage__brand {
+  visibility: hidden;
 }
 
 .stage__brand-name::before {
@@ -814,7 +851,8 @@ code {
   position: relative;
   font-family: var(--f-display);
   font-weight: 900;
-  font-size: var(--fs-lg);
+  /* The large size, but never wider than the cover it sits on (cqw = the .art box). */
+  font-size: min(var(--fs-lg), 26cqw);
   line-height: 1;
   letter-spacing: -0.06em;
   padding: 0.18em 0.34em;
@@ -963,8 +1001,7 @@ code {
   font-family: var(--f-mono);
   font-weight: 500;
   font-size: var(--fs-sm);
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
+  letter-spacing: 0.02em;
 }
 
 .facts dd {
@@ -1054,8 +1091,7 @@ code {
   font-family: var(--f-mono);
   font-weight: 500;
   font-size: var(--fs-sm);
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
+  letter-spacing: 0.02em;
   opacity: 0.85;
 }
 
@@ -1227,7 +1263,7 @@ code {
   font-family: var(--f-mono);
   font-weight: 500;
   font-size: var(--fs-sm);
-  letter-spacing: 0.06em;
+  letter-spacing: 0.02em;
 }
 
 .song__note {
@@ -1293,8 +1329,7 @@ code {
   font-family: var(--f-mono);
   font-weight: 500;
   font-size: var(--fs-sm);
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
+  letter-spacing: 0.02em;
 }
 
 /* ---------- Slide: Closing ---------- */
@@ -1368,6 +1403,77 @@ code {
   border-radius: 50%;
 }
 
+/* With a song: the photo on the left and a record sliding out from behind it
+   on the right, its label the song cover. The pair (the deck) is 1.65:1; the
+   photo is 56% of its width, the record 54%, so the whole label stays clear
+   of the (slightly tilted) photo. Sized by the hero (a size container) like the single photo. */
+.closing__deck {
+  position: relative;
+  width: min(92cqw, 120cqh);
+  aspect-ratio: 1.65;
+}
+
+.closing__deck--solo {
+  display: contents;
+}
+
+.closing .closing__deck:not(.closing__deck--solo) .closing__stack {
+  position: absolute;
+  left: 0;
+  top: 3.8%;
+  width: 56%;
+}
+
+.closing__record-wrap {
+  position: absolute;
+  z-index: 0;
+  right: 0;
+  top: 5.4%;
+  width: 54%;
+  aspect-ratio: 1;
+}
+
+.closing__record {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: repeating-radial-gradient(circle, #1c1c1c 0 1.1%, #090909 1.1% 2.2%);
+  box-shadow:
+    0 2cqmin 5cqmin rgb(0 0 0 / 0.45),
+    0 0 6cqmin color-mix(in srgb, var(--alt) 35%, transparent);
+  animation: vinyl-spin 24s linear infinite;
+}
+
+/* Spindle hole through the label. */
+.closing__record::after {
+  content: "";
+  position: absolute;
+  width: 4%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--bg);
+  box-shadow: 0 0 0 0.3cqmin rgb(0 0 0 / 0.5);
+}
+
+/* Light catching the grooves; it stays put while the record turns. */
+.closing__record-wrap::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  pointer-events: none;
+  background: conic-gradient(from 20deg, transparent 0 8%, rgb(255 255 255 / 0.1) 13%, transparent 20% 52%, rgb(255 255 255 / 0.08) 60%, transparent 68%);
+}
+
+.closing__label {
+  width: 46%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+}
+
 .closing__body {
   flex: none;
   display: flex;
@@ -1397,8 +1503,7 @@ code {
 .closing__byline {
   font-family: var(--f-mono);
   font-size: var(--fs-sm);
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  letter-spacing: 0.02em;
   opacity: 0.85;
 }
 
@@ -1439,8 +1544,7 @@ code {
 .closing__rowtext small {
   font-family: var(--f-mono);
   font-size: var(--fs-sm);
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
+  letter-spacing: 0.02em;
   opacity: 0.75;
 }
 
@@ -1944,8 +2048,7 @@ code {
   font-family: var(--f-mono);
   font-weight: 500;
   font-size: var(--fs-sm);
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
+  letter-spacing: 0.02em;
 }
 
 .nav {
@@ -1987,8 +2090,7 @@ code {
   font-family: var(--f-mono);
   font-weight: 500;
   font-size: var(--fs-sm);
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
+  letter-spacing: 0.02em;
   text-decoration: none;
 }
 
@@ -2142,8 +2244,7 @@ code {
   gap: 6px;
   font-family: var(--f-mono);
   font-size: var(--fs-sm);
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
+  letter-spacing: 0.02em;
   color: var(--muted);
 }
 
@@ -2210,6 +2311,80 @@ code {
   transform: none;
 }
 
+/* Closing slide, exported (4:5). The phone layout stacks cover, title, four
+   recap rows and the message in one column, which is taller than the image.
+   Here the cover and title share a band at the top (the cover takes whatever
+   height is left, up to about its own width, so dense profiles still fit and
+   sparse ones stay compact), the recap runs in two columns and the message
+   closes the slide. The whole block is centred vertically. */
+.stage--static .closing {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-rows: minmax(min-content, 40cqw) auto;
+  align-content: center;
+  gap: var(--sp-6);
+  align-items: center;
+}
+
+.stage--static .closing__body {
+  display: contents;
+}
+
+.stage--static .closing__hero {
+  grid-column: 1;
+  grid-row: 1;
+  align-self: stretch;
+  min-height: 0;
+}
+
+.stage--static .closing__stack {
+  width: min(78cqw, 78cqh);
+}
+
+.stage--static .closing__head {
+  grid-column: 2;
+  grid-row: 1;
+}
+
+.stage--static .closing__title {
+  --fitw: 40cqw;
+}
+
+.stage--static .closing__recap {
+  grid-column: 1 / -1;
+  grid-row: 2;
+  gap: var(--sp-6);
+}
+
+.stage--static .closing__list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--sp-4) var(--sp-6);
+}
+
+/* Number beside the label, value full width below: a half-width column is too
+   narrow to also indent the values. */
+.stage--static .closing__row {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: baseline;
+  column-gap: var(--sp-2);
+  row-gap: 0.5cqmin;
+}
+
+.stage--static .closing__num {
+  width: auto;
+}
+
+.stage--static .closing__rowtext {
+  display: contents;
+}
+
+.stage--static .closing__rowtext strong,
+.stage--static .closing__rowtext em {
+  grid-column: 1 / -1;
+}
+
 /* ---------- Landing page ---------- */
 
 .landing {
@@ -2240,8 +2415,7 @@ code {
   font-family: var(--f-mono);
   font-weight: 500;
   font-size: var(--fs-sm);
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
+  letter-spacing: 0.02em;
   color: var(--muted);
 }
 
@@ -2273,8 +2447,7 @@ code {
   font-family: var(--f-mono);
   font-weight: 500;
   font-size: var(--fs-sm);
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
+  letter-spacing: 0.02em;
   cursor: pointer;
   transition: border-color 0.2s, background 0.2s;
 }
@@ -2387,8 +2560,7 @@ code {
   bottom: 12%;
   font-family: var(--f-mono);
   font-size: var(--fs-sm);
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
+  letter-spacing: 0.02em;
   color: var(--muted);
 }
 
@@ -2499,7 +2671,6 @@ code {
   font-weight: 900;
   line-height: 0.85;
   letter-spacing: -0.06em;
-  text-transform: uppercase;
   overflow-wrap: anywhere;
 }
 
@@ -2543,8 +2714,7 @@ code {
   gap: 16px;
   font-family: var(--f-mono);
   font-size: var(--fs-sm);
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
+  letter-spacing: 0.02em;
   color: var(--muted);
 }
 

@@ -1,10 +1,13 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import { useCallback, useEffect, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
+import { AnimatePresence, animate, motion, useMotionValue, useReducedMotion, useTransform } from "framer-motion";
 import { loadWrapped, DataError } from "../services/dataService";
 import { useAsync } from "../hooks/useAsync";
 import { useSlideNavigation } from "../hooks/useSlideNavigation";
-import { WrappedContext } from "../components/common/context";
+import { useSlideDrag } from "../hooks/useSlideDrag";
+import { IntroScrubContext, WrappedContext } from "../components/common/context";
 import { SlideRenderer } from "../components/slides/SlideRenderer";
+import { BrandLayer } from "../components/common/SlideFrame";
+import { INTRO_DRAG_SECONDS, INTRO_END_SECONDS } from "../components/common/motion";
 import { ProgressBar } from "../components/navigation/ProgressBar";
 import { NavControls } from "../components/navigation/NavControls";
 import { ActionBar } from "../components/sharing/ActionBar";
@@ -56,8 +59,48 @@ function Experience({ data }: { data: WrappedData }) {
 
   // Keyboard/swipe navigation pauses while the share dialog is open, so arrow keys don't move slides behind it.
   const nav = useSlideNavigation(slides.length, !sheet);
+  // Entrance timeline of a slide dragged in: during the drag it follows the finger
+  // (a full drag plays the first INTRO_DRAG_SECONDS); after landing it carries on.
+  const landed = useMotionValue(INTRO_DRAG_SECONDS);
+  const commitDrag = useCallback(
+    (to: number) => {
+      landed.set(INTRO_DRAG_SECONDS);
+      nav.jump(to);
+    },
+    [landed, nav.jump],
+  );
+  const drag = useSlideDrag({ index: nav.index, count: slides.length, enabled: !sheet, onCommit: commitDrag });
+  const peekTime = useTransform(drag.progress, (f) => f * INTRO_DRAG_SECONDS);
   const reduced = useReducedMotion();
   const slide = slides[nav.index];
+  const peekSlide = drag.peek ? slides[nav.index + drag.peek] : undefined;
+  const dragged = nav.arrival === "dragged";
+  const peekIntro = useMemo(() => ({ time: peekTime, live: false }), [peekTime]);
+  const landedIntro = useMemo(() => ({ time: landed, live: true }), [landed]);
+  // Once a dragged slide lands, the rest of its entrance plays at normal speed.
+  useEffect(() => {
+    if (!dragged) return;
+    const run = animate(landed, INTRO_END_SECONDS, { duration: INTRO_END_SECONDS - landed.get(), ease: "linear" });
+    return () => run.stop();
+  }, [dragged, nav.index, landed]);
+
+  // Tap zones and dragging both listen to the viewport's pointer events.
+  const viewportHandlers = {
+    ...nav.tap,
+    onPointerDown: (e: ReactPointerEvent<HTMLElement>) => {
+      nav.tap.onPointerDown(e);
+      drag.handlers.onPointerDown(e);
+    },
+    onPointerMove: (e: ReactPointerEvent<HTMLElement>) => {
+      nav.tap.onPointerMove(e);
+      drag.handlers.onPointerMove(e);
+    },
+    onPointerUp: (e: ReactPointerEvent<HTMLElement>) => {
+      nav.tap.onPointerUp(e);
+      drag.handlers.onPointerUp(e);
+    },
+    onPointerCancel: drag.handlers.onPointerCancel,
+  };
   const shareUrl = useMemo(() => personShareUrl(data.slug), [data.slug]);
   const toastId = useRef(0);
 
@@ -135,38 +178,73 @@ function Experience({ data }: { data: WrappedData }) {
 
   const closeSheet = useCallback(() => setSheet(null), []);
 
-  // Slide transition: a wipe that follows swipe direction; a plain fade when motion is reduced.
+  // Slide transition: a wipe that follows the direction of travel; a plain fade when motion
+  // is reduced. A slide that was dragged into view is already in place, so the frame just
+  // swaps in; its entrance carries on from where the drag left it.
+  type Travel = { d: number; dragged: boolean };
+  const still = { opacity: 1, clipPath: "inset(0 0 0 0)", x: "0%", zIndex: 2, transition: { duration: 0 } };
   const variants = {
-    enter: (d: number) =>
-      reduced ? { opacity: 0 } : { clipPath: d > 0 ? "inset(0 0 0 100%)" : "inset(0 100% 0 0)", x: d > 0 ? "6%" : "-6%", zIndex: 2 },
-    center: reduced
-      ? { opacity: 1, zIndex: 2, transition: { duration: 0.2 } }
-      : { clipPath: "inset(0 0 0 0)", x: "0%", zIndex: 2, transition: { duration: 0.7, ease: [0.76, 0, 0.24, 1] as const } },
-    exit: (d: number) =>
-      reduced
-        ? { opacity: 0, zIndex: 1, transition: { duration: 0.2 } }
-        : { x: d > 0 ? "-18%" : "18%", opacity: 0.5, zIndex: 1, transition: { duration: 0.7, ease: [0.76, 0, 0.24, 1] as const } },
+    enter: ({ d, dragged }: Travel) =>
+      dragged
+        ? still
+        : reduced
+          ? { opacity: 0 }
+          : { clipPath: d > 0 ? "inset(0 0 0 100%)" : "inset(0 100% 0 0)", x: d > 0 ? "6%" : "-6%", zIndex: 2 },
+    center: ({ dragged }: Travel) =>
+      dragged
+        ? still
+        : reduced
+          ? { opacity: 1, zIndex: 2, transition: { duration: 0.2 } }
+          : { clipPath: "inset(0 0 0 0)", x: "0%", zIndex: 2, transition: { duration: 0.7, ease: [0.76, 0, 0.24, 1] as const } },
+    exit: ({ d, dragged }: Travel) =>
+      dragged
+        ? { opacity: 0, zIndex: 1, transition: { duration: 0 } }
+        : reduced
+          ? { opacity: 0, zIndex: 1, transition: { duration: 0.2 } }
+          : { x: d > 0 ? "-18%" : "18%", opacity: 0.5, zIndex: 1, transition: { duration: 0.7, ease: [0.76, 0, 0.24, 1] as const } },
   };
+  const travel: Travel = { d: nav.direction, dragged };
 
   return (
     <WrappedContext.Provider value={{ data, tones }}>
-      <div className="app" style={themeStyle(data.theme)} {...nav.swipe}>
-        <div className="viewport" aria-live="polite" {...nav.tap}>
-          <AnimatePresence initial={false} custom={nav.direction}>
-            <motion.div
-              key={slide.id}
-              className="viewport__slide"
-              custom={nav.direction}
-              variants={variants}
-              initial="enter"
-              animate="center"
-              exit="exit"
-            >
-              <SlideRenderer slide={slide} onNext={nav.next} onReplay={nav.replay} onShareWrapped={() => void shareWrapped()} />
-            </motion.div>
-          </AnimatePresence>
+      <div className="app" style={themeStyle(data.theme)}>
+        <div className="viewport" aria-live="polite" {...viewportHandlers}>
+          {/* The track follows a drag; the neighbouring slide peeks in beside the current one. */}
+          <motion.div className="viewport__track" style={{ x: drag.x }}>
+            <AnimatePresence initial={false} custom={travel}>
+              <motion.div
+                key={slide.id}
+                className="viewport__slide"
+                custom={travel}
+                variants={variants}
+                initial="enter"
+                animate="center"
+                exit="exit"
+              >
+                <IntroScrubContext.Provider value={dragged ? landedIntro : null}>
+                  <SlideRenderer slide={slide} onNext={nav.next} onReplay={nav.replay} onShareWrapped={() => void shareWrapped()} />
+                </IntroScrubContext.Provider>
+              </motion.div>
+            </AnimatePresence>
+            {peekSlide && (
+              <div
+                key={`peek-${peekSlide.id}`}
+                className="viewport__peek"
+                style={{ left: `${drag.peek * 100}%` }}
+                aria-hidden="true"
+                {...{ inert: "" }}
+              >
+                {/* Same props as when it is current, so the layout matches exactly. Its entrance
+                    animation follows the drag; the rest plays once it lands. */}
+                <IntroScrubContext.Provider value={peekIntro}>
+                  <SlideRenderer slide={peekSlide} onNext={nav.next} onReplay={nav.replay} onShareWrapped={() => void shareWrapped()} />
+                </IntroScrubContext.Provider>
+              </div>
+            )}
+          </motion.div>
         </div>
 
+        <BrandLayer tone={slide.tone} />
         <ProgressBar count={slides.length} index={nav.index} labels={slides.map((s) => s.label)} onSelect={nav.go} />
         <ActionBar busy={busy} onShareSlide={() => void shareSlide()} onSaveSlide={() => void saveSlide()} onShareWrapped={() => void shareWrapped()} />
         <NavControls index={nav.index} count={slides.length} onPrev={nav.prev} onNext={nav.next} />
