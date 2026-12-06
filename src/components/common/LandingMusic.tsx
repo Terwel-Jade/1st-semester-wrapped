@@ -4,6 +4,9 @@ import { resolveAsset } from "../../utils/assets";
 
 type Status = "waiting" | "playing" | "paused" | "unavailable";
 
+/** How long the music fades out before a story opens. */
+const FADE_OUT_MS = 700;
+
 /**
  * Background music for the landing page, with an on/off button.
  *
@@ -48,10 +51,49 @@ export function LandingMusic({ src, volume = 0.5 }: { src?: string; volume?: num
     };
     document.addEventListener("visibilitychange", onVisibility);
 
+    // Opening a story is a full page load, which would cut the music off
+    // mid-note. Hold the navigation briefly and fade it out first.
+    let fading: number | null = null;
+    const onLinkClick = (e: MouseEvent) => {
+      if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      const link = (e.target as Element | null)?.closest?.("a[href]") as HTMLAnchorElement | null;
+      if (!link || link.target === "_blank" || link.hasAttribute("download")) return;
+      if (link.getAttribute("href")?.startsWith("#")) return; // in-page jump, e.g. "Find your story"
+      if (el.paused || fading !== null) return;
+      e.preventDefault();
+      const from = el.volume;
+      const t0 = performance.now();
+      const step = (now: number) => {
+        const k = Math.min(1, (now - t0) / FADE_OUT_MS);
+        el.volume = from * (1 - k);
+        if (k < 1) fading = requestAnimationFrame(step);
+        else {
+          el.pause();
+          window.location.assign(link.href);
+        }
+      };
+      fading = requestAnimationFrame(step);
+    };
+    document.addEventListener("click", onLinkClick);
+
+    // Coming back with the Back button can restore this page as it was left
+    // (faded and paused): bring the volume back and resume.
+    const onPageShow = (e: PageTransitionEvent) => {
+      if (!e.persisted) return;
+      if (fading !== null) cancelAnimationFrame(fading);
+      fading = null;
+      el.volume = volume;
+      tryPlay();
+    };
+    window.addEventListener("pageshow", onPageShow);
+
     tryPlay();
     return () => {
       removeListeners();
       document.removeEventListener("visibilitychange", onVisibility);
+      document.removeEventListener("click", onLinkClick);
+      window.removeEventListener("pageshow", onPageShow);
+      if (fading !== null) cancelAnimationFrame(fading);
       el.pause();
     };
   }, [url, volume]);

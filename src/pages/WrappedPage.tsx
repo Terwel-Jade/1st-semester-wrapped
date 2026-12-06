@@ -4,12 +4,13 @@ import { loadWrapped, DataError } from "../services/dataService";
 import { useAsync } from "../hooks/useAsync";
 import { useSlideNavigation } from "../hooks/useSlideNavigation";
 import { useSlideDrag } from "../hooks/useSlideDrag";
+import { useSongMusic } from "../hooks/useSongMusic";
+import { resolveAsset } from "../utils/assets";
 import { IntroScrubContext, WrappedContext } from "../components/common/context";
 import { SlideRenderer } from "../components/slides/SlideRenderer";
 import { BrandLayer } from "../components/common/SlideFrame";
 import { INTRO_DRAG_SECONDS, INTRO_END_SECONDS } from "../components/common/motion";
 import { ProgressBar } from "../components/navigation/ProgressBar";
-import { NavControls } from "../components/navigation/NavControls";
 import { ActionBar } from "../components/sharing/ActionBar";
 import { ShareSheet } from "../components/sharing/ShareSheet";
 import { renderSlidePng } from "../components/sharing/exportSlide";
@@ -73,6 +74,12 @@ function Experience({ data }: { data: WrappedData }) {
   const peekTime = useTransform(drag.progress, (f) => f * INTRO_DRAG_SECONDS);
   const reduced = useReducedMotion();
   const slide = slides[nav.index];
+
+  // The semester song plays from its slide through to the last one.
+  const songIndex = slides.findIndex((s) => s.kind === "song");
+  const songUrl = songIndex >= 0 ? resolveAsset(data.song?.audio) : undefined;
+  const music = useSongMusic(songUrl, data.song?.start, songIndex >= 0 && nav.index >= songIndex);
+  const musicControl = music.available && nav.index >= songIndex ? { muted: music.muted, onToggle: music.toggleMute } : undefined;
   const peekSlide = drag.peek ? slides[nav.index + drag.peek] : undefined;
   const dragged = nav.arrival === "dragged";
   const peekIntro = useMemo(() => ({ time: peekTime, live: false }), [peekTime]);
@@ -99,7 +106,10 @@ function Experience({ data }: { data: WrappedData }) {
       nav.tap.onPointerUp(e);
       drag.handlers.onPointerUp(e);
     },
-    onPointerCancel: drag.handlers.onPointerCancel,
+    onPointerCancel: (e: ReactPointerEvent<HTMLElement>) => {
+      nav.tap.onPointerCancel(e);
+      drag.handlers.onPointerCancel(e);
+    },
   };
   const shareUrl = useMemo(() => personShareUrl(data.slug), [data.slug]);
   const toastId = useRef(0);
@@ -205,10 +215,49 @@ function Experience({ data }: { data: WrappedData }) {
   };
   const travel: Travel = { d: nav.direction, dragged };
 
+  // Shading that joins the two slides during a switch: the incoming slide's
+  // leading edge carries a dark band that travels with the wipe, and the
+  // outgoing slide dims as it is covered. Its direction comes from CSS
+  // (viewport[data-dir]); here only position and opacity are animated.
+  const wipe = { duration: 0.7, ease: [0.76, 0, 0.24, 1] as const };
+  const off = { opacity: 0, transition: { duration: 0 } };
+  const edgeVariants = {
+    enter: ({ d, dragged }: Travel) => (dragged || reduced ? off : { x: d > 0 ? "100%" : "-100%", opacity: 1 }),
+    center: ({ dragged }: Travel) =>
+      dragged || reduced
+        ? off
+        : { x: "0%", opacity: [1, 1, 0], transition: { x: wipe, opacity: { duration: wipe.duration, times: [0, 0.6, 1], ease: "linear" as const } } },
+    exit: off,
+  };
+  const dimVariants = {
+    enter: off,
+    center: off,
+    exit: ({ dragged }: Travel) => (dragged || reduced ? off : { opacity: 1, transition: wipe }),
+  };
+  // While dragging, the current slide dims as the neighbour comes in, and the
+  // neighbour's inner edge is shaded until it arrives, so the seam reads as one.
+  const dragDim = useTransform(drag.progress, (p) => (reduced ? 0 : p * 0.55));
+  const peekEdge = useTransform(drag.progress, (p) => (reduced ? 0 : 1 - p));
+  const dragSeam = useTransform(drag.progress, (p) => (reduced ? 0 : Math.min(1, p * 3)));
+  const dir = (drag.peek || nav.direction) > 0 ? "next" : "prev";
+
+  // The outgoing side of the seam: a band in viewport space whose edge tracks
+  // the incoming slide's wipe edge (clip inset + the 6% slide-in), so both
+  // slides are shaded where they meet. Not on first load, drags or reduced motion.
+  const lastIndex = useRef(nav.index);
+  const switches = useRef(0);
+  if (lastIndex.current !== nav.index) {
+    lastIndex.current = nav.index;
+    switches.current += 1;
+  }
+  const showSeam = switches.current > 0 && !dragged && !reduced;
+  const seamFrom = nav.direction > 0 ? "6%" : "-6%";
+  const seamTo = nav.direction > 0 ? "-100%" : "100%";
+
   return (
     <WrappedContext.Provider value={{ data, tones }}>
       <div className="app" style={themeStyle(data.theme)}>
-        <div className="viewport" aria-live="polite" {...viewportHandlers}>
+        <div className="viewport" data-dir={dir} aria-live="polite" {...viewportHandlers}>
           {/* The track follows a drag; the neighbouring slide peeks in beside the current one. */}
           <motion.div className="viewport__track" style={{ x: drag.x }}>
             <AnimatePresence initial={false} custom={travel}>
@@ -224,8 +273,22 @@ function Experience({ data }: { data: WrappedData }) {
                 <IntroScrubContext.Provider value={dragged ? landedIntro : null}>
                   <SlideRenderer slide={slide} onNext={nav.next} onReplay={nav.replay} onShareWrapped={() => void shareWrapped()} />
                 </IntroScrubContext.Provider>
+                <motion.div className="slide-shade slide-shade--edge" custom={travel} variants={edgeVariants} aria-hidden="true" />
+                <motion.div className="slide-shade slide-shade--dim" custom={travel} variants={dimVariants} aria-hidden="true" />
+                <motion.div className="slide-shade slide-shade--dim" style={{ opacity: dragDim }} aria-hidden="true" />
+                <motion.div className="slide-shade slide-shade--seam" style={{ opacity: dragSeam }} aria-hidden="true" />
               </motion.div>
             </AnimatePresence>
+            {showSeam && (
+              <motion.div
+                key={`seam-${slide.id}`}
+                className="slide-seam"
+                initial={{ x: seamFrom, opacity: 1 }}
+                animate={{ x: seamTo, opacity: [1, 1, 0] }}
+                transition={{ x: wipe, opacity: { duration: wipe.duration, times: [0, 0.85, 1], ease: "linear" } }}
+                aria-hidden="true"
+              />
+            )}
             {peekSlide && (
               <div
                 key={`peek-${peekSlide.id}`}
@@ -239,18 +302,22 @@ function Experience({ data }: { data: WrappedData }) {
                 <IntroScrubContext.Provider value={peekIntro}>
                   <SlideRenderer slide={peekSlide} onNext={nav.next} onReplay={nav.replay} onShareWrapped={() => void shareWrapped()} />
                 </IntroScrubContext.Provider>
+                <motion.div className="slide-shade slide-shade--edge" style={{ opacity: peekEdge }} />
               </div>
             )}
           </motion.div>
         </div>
 
-        <BrandLayer tone={slide.tone} />
+        <BrandLayer tone={slide.tone} href={homeUrl()} />
         <ProgressBar count={slides.length} index={nav.index} labels={slides.map((s) => s.label)} onSelect={nav.go} />
-        <ActionBar busy={busy} onShareSlide={() => void shareSlide()} onSaveSlide={() => void saveSlide()} onShareWrapped={() => void shareWrapped()} />
-        <NavControls index={nav.index} count={slides.length} onPrev={nav.prev} onNext={nav.next} />
-        <a className="home-link" data-ui href={homeUrl()} aria-label="All Wrapped profiles">
-          ← All profiles
-        </a>
+        <ActionBar busy={busy} onShareSlide={() => void shareSlide()} onSaveSlide={() => void saveSlide()} onShareWrapped={() => void shareWrapped()} music={musicControl} />
+        {/* Nudge after 6s on a slide (CSS delay; keyed so it re-arms on every slide). Not on the
+            opening slide, which has its own start button, or on the last slide. */}
+        {slide.kind !== "opening" && nav.index < slides.length - 1 && (
+          <button key={nav.index} type="button" className="next-hint" data-ui onClick={nav.next} aria-label="Next slide">
+            Next <span aria-hidden="true">→</span>
+          </button>
+        )}
 
         <Toast toast={toast} onDismiss={dismissToast} />
         {sheet && (

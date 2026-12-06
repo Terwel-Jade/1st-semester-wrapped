@@ -196,8 +196,8 @@ code {
 
 /* Supporting lines on slides: sincere, short, set in Inter (not display caps). */
 /* ---- Alignment rules ----
-   All text is left-aligned to one edge (the --px margin on slides, the content
-   column on pages); art and images may be centred.
+   Pages and the closing slide left-align text to one edge; the other slides
+   centre it (see "Slides: centred text" further down, which overrides these).
    Giant type: capitals carry side bearing that grows with size, so at 100px+
    a headline looks indented next to a small label above it. Pull it back. */
 .mega,
@@ -392,12 +392,14 @@ code {
   position: absolute;
   inset: 0;
 }
+
 /* Drag between slides (useSlideDrag): the track moves with the finger and the
    neighbouring slide sits one screen to its left or right. */
 .viewport__track {
   position: absolute;
   inset: 0;
 }
+
 .viewport__peek {
   position: absolute;
   top: 0;
@@ -410,17 +412,98 @@ code {
 .viewport[data-tap="prev"] {
   cursor: w-resize;
 }
+
 .viewport[data-tap="next"] {
   cursor: e-resize;
 }
+
 .viewport[data-dragging] {
   cursor: grabbing;
+}
+
+/* Press hint: holding a press on the left or right side darkens that edge,
+   showing the tap will go back or forward. Hidden once a drag takes over. */
+.viewport::before,
+.viewport::after {
+  content: "";
+  position: absolute;
+  z-index: 5;
+  top: 0;
+  bottom: 0;
+  width: 28%;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.25s ease-out;
+}
+
+.viewport::before {
+  left: 0;
+  background: linear-gradient(to right, rgb(0 0 0 / 0.38), rgb(0 0 0 / 0.12) 45%, transparent);
+}
+
+.viewport::after {
+  right: 0;
+  background: linear-gradient(to left, rgb(0 0 0 / 0.38), rgb(0 0 0 / 0.12) 45%, transparent);
+}
+
+.viewport[data-press="prev"]:not([data-dragging])::before,
+.viewport[data-press="next"]:not([data-dragging])::after {
+  opacity: 1;
+  transition-duration: 0.12s;
 }
 
 .viewport__slide {
   position: absolute;
   inset: 0;
   will-change: transform, clip-path;
+}
+
+/* Transition shading (WrappedPage): animated by framer-motion, directed by
+   data-dir ("next": the new slide comes in from the right). Live viewer only. */
+.slide-shade {
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+  pointer-events: none;
+  opacity: 0;
+}
+
+/* Dark band on the incoming slide's leading edge, riding the wipe. */
+.viewport[data-dir="next"] .slide-shade--edge {
+  background: linear-gradient(to right, rgb(0 0 0 / 0.5), rgb(0 0 0 / 0.18) 10%, transparent 32%);
+}
+
+.viewport[data-dir="prev"] .slide-shade--edge {
+  background: linear-gradient(to left, rgb(0 0 0 / 0.5), rgb(0 0 0 / 0.18) 10%, transparent 32%);
+}
+
+/* The other side of the seam: shading on the current/outgoing slide, ending
+   at the edge where the new slide meets it. .slide-shade--seam sits inside the
+   current slide during a drag; .slide-seam rides the wipe edge on a tap. */
+.slide-seam {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+}
+
+.viewport[data-dir="next"] .slide-shade--seam,
+.viewport[data-dir="next"] .slide-seam {
+  background: linear-gradient(to left, rgb(0 0 0 / 0.5), rgb(0 0 0 / 0.18) 10%, transparent 32%);
+}
+
+.viewport[data-dir="prev"] .slide-shade--seam,
+.viewport[data-dir="prev"] .slide-seam {
+  background: linear-gradient(to right, rgb(0 0 0 / 0.5), rgb(0 0 0 / 0.18) 10%, transparent 32%);
+}
+
+/* The outgoing slide darkens, most on the side being covered. */
+.viewport[data-dir="next"] .slide-shade--dim {
+  background: linear-gradient(to left, rgb(0 0 0 / 0.7), rgb(0 0 0 / 0.4));
+}
+
+.viewport[data-dir="prev"] .slide-shade--dim {
+  background: linear-gradient(to right, rgb(0 0 0 / 0.7), rgb(0 0 0 / 0.4));
 }
 
 .screen {
@@ -504,6 +587,21 @@ code {
 
 .stage__brand-name {
   opacity: 0.65;
+}
+
+/* Live viewer: the header links back to the landing page. The layer it sits
+   in ignores pointers, so the link opts back in. */
+.stage__brand--link {
+  pointer-events: auto;
+  color: inherit;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.stage__brand--link:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 4px;
+  border-radius: 4px;
 }
 
 /* Live viewer: the brand header is drawn once, above the slides, so it stays
@@ -1984,23 +2082,40 @@ code {
   height: 3px;
   border-radius: 3px;
   background: rgb(245 241 232 / 0.28);
-  box-shadow: 0 0 0 1px rgb(0 0 0 / 0.35);
-  transition: background 0.3s, height 0.2s;
+  /* Soft dark halo instead of a hard outline; matches the menu dots. */
+  box-shadow: 0 0 3px rgb(0 0 0 / 0.55), 0 1px 6px rgb(0 0 0 / 0.35);
+  transition: background 0.3s;
 }
 
-.progress__seg.is-done span,
-.progress__seg.is-current span {
+.progress__seg span {
+  position: relative;
+  overflow: hidden;
+}
+
+.progress__seg.is-done span {
   background: var(--paper);
 }
 
-/* The current segment is also taller, so progress never relies on colour alone. */
-.progress__seg.is-current span {
-  height: 5px;
+/* The current segment fills from the left inside its own pill over 4s. */
+.progress__fill {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--paper);
+  transform-origin: left center;
+  animation: progress-fill 4s linear both;
 }
 
-.progress__seg:hover span {
-  height: 6px;
+@keyframes progress-fill {
+  from {
+    transform: scaleX(0);
+  }
+
+  to {
+    transform: scaleX(1);
+  }
 }
+
 
 .actions {
   position: absolute;
@@ -2038,60 +2153,195 @@ code {
   cursor: default;
 }
 
-.icon-btn--lg {
-  height: 48px;
-  min-width: 48px;
+/* Bare three-dot trigger: no chip, just the glyph with a soft dark halo so it
+   stays legible on light and busy slides. 44px hit area kept for touch. */
+.menu-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--paper);
+  cursor: pointer;
+  filter: drop-shadow(0 0 3px rgb(0 0 0 / 0.55)) drop-shadow(0 1px 6px rgb(0 0 0 / 0.35));
+  transition: opacity 0.2s;
 }
 
-.icon-btn__label {
-  display: none;
-  font-family: var(--f-mono);
-  font-weight: 500;
-  font-size: var(--fs-sm);
-  letter-spacing: 0.02em;
+/* The menu opens in the dots' place, so the dots step aside while it is up.
+   Still focusable (opacity, not visibility) so focus can return on close. */
+.menu-btn[aria-expanded="true"] {
+  opacity: 0;
+  pointer-events: none;
 }
 
-.nav {
+.menu-btn:focus-visible {
+  outline: 2px solid var(--paper);
+  outline-offset: 2px;
+  border-radius: 8px;
+}
+
+/* Frosted, see-through panel: the slide stays visible behind it. */
+.action-menu {
   position: absolute;
-  z-index: 20;
-  bottom: max(16px, env(safe-area-inset-bottom));
-  left: 50%;
-  transform: translateX(-50%);
-  width: max-content;
+  top: 0;
+  right: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 216px;
+  padding: 6px;
+  border: 1px solid rgb(245 241 232 / 0.14);
+  border-radius: 18px;
+  background:
+    linear-gradient(160deg, rgb(245 241 232 / 0.08), transparent 55%),
+    rgb(14 14 14 / 0.42);
+  backdrop-filter: blur(18px) saturate(150%);
+  -webkit-backdrop-filter: blur(18px) saturate(150%);
+  box-shadow:
+    inset 0 1px 0 rgb(245 241 232 / 0.1),
+    0 18px 40px -12px rgb(0 0 0 / 0.55);
+  transform-origin: top right;
+  animation: action-menu-in 0.28s var(--ease);
+}
+
+.action-menu__item {
   display: flex;
   align-items: center;
   gap: 12px;
-}
-
-.nav__count {
-  white-space: nowrap;
-  padding: 9px 14px;
-  border: 1px solid var(--rule);
-  border-radius: 99px;
-  background: rgb(25 25 25 / 0.78);
+  min-height: 46px;
+  padding: 0 14px 0 8px;
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
   color: var(--paper);
   font-family: var(--f-mono);
   font-weight: 500;
   font-size: var(--fs-sm);
-  letter-spacing: 0.1em;
+  letter-spacing: 0.04em;
+  text-align: left;
+  white-space: nowrap;
+  cursor: pointer;
+  animation: action-item-in 0.32s var(--ease) both;
+  animation-delay: calc(var(--i, 0) * 40ms + 60ms);
+  transition: background 0.2s, color 0.2s;
 }
 
-.home-link {
-  display: none;
+/* Each icon sits in its own small glass chip that lights up on hover. */
+.action-menu__icon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: rgb(245 241 232 / 0.1);
+  transition: background 0.2s, color 0.2s, transform 0.25s var(--ease);
+}
+
+.action-menu__item:hover:not(:disabled),
+.action-menu__item:focus-visible {
+  background: rgb(245 241 232 / 0.1);
+  outline: none;
+}
+
+.action-menu__item:hover:not(:disabled) .action-menu__icon,
+.action-menu__item:focus-visible .action-menu__icon {
+  background: var(--acid-lime);
+  color: var(--ink);
+  transform: scale(1.06);
+}
+
+.action-menu__item:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.action-menu__rule {
+  height: 1px;
+  margin: 3px 10px;
+  background: rgb(245 241 232 / 0.12);
+}
+
+@keyframes action-menu-in {
+  from {
+    opacity: 0;
+    transform: scale(0.85);
+  }
+}
+
+@keyframes action-item-in {
+  from {
+    opacity: 0;
+    transform: translateX(6px);
+  }
+}
+
+
+/* "Next →" nudge, bottom right: fades in once the visitor has stayed on a
+   slide for 6s. Same soft dark halo as the menu dots for legibility. */
+.next-hint {
   position: absolute;
   z-index: 20;
-  left: 16px;
-  bottom: max(26px, env(safe-area-inset-bottom));
-  padding: 9px 14px;
-  border: 1px solid var(--rule);
-  border-radius: 99px;
-  background: rgb(25 25 25 / 0.78);
+  right: 12px;
+  bottom: max(16px, env(safe-area-inset-bottom));
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 0 10px;
+  border: 0;
+  background: transparent;
   color: var(--paper);
   font-family: var(--f-mono);
   font-weight: 500;
   font-size: var(--fs-sm);
-  letter-spacing: 0.02em;
-  text-decoration: none;
+  letter-spacing: 0.06em;
+  cursor: pointer;
+  filter: drop-shadow(0 0 3px rgb(0 0 0 / 0.55)) drop-shadow(0 1px 6px rgb(0 0 0 / 0.35));
+  /* Hidden (not clickable, not in tab order) until the delay ends. */
+  visibility: hidden;
+  opacity: 0;
+  animation: next-hint-in 0.5s var(--ease) 6s forwards;
+}
+
+.next-hint span {
+  display: inline-block;
+  animation: next-hint-nudge 1.6s ease-in-out 6.5s infinite;
+}
+
+.next-hint:focus-visible {
+  outline: 2px solid var(--paper);
+  outline-offset: 2px;
+  border-radius: 8px;
+}
+
+@keyframes next-hint-in {
+  from {
+    visibility: visible;
+    opacity: 0;
+    transform: translateX(-6px);
+  }
+
+  to {
+    visibility: visible;
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes next-hint-nudge {
+
+  0%,
+  100% {
+    transform: none;
+  }
+
+  50% {
+    transform: translateX(4px);
+  }
 }
 
 @media (min-width: 700px) {
@@ -2104,16 +2354,9 @@ code {
     right: 24px;
   }
 
-  .icon-btn--wide {
-    padding: 0 16px 0 12px;
-  }
-
-  .icon-btn__label {
-    display: inline;
-  }
-
-  .home-link {
-    display: inline-block;
+  .next-hint {
+    right: 24px;
+    bottom: max(24px, env(safe-area-inset-bottom));
   }
 }
 
@@ -2385,6 +2628,129 @@ code {
   grid-column: 1 / -1;
 }
 
+/* ---------- Slides: centred text ----------
+   Every slide except the closing one centres its text, Wrapped-style. This
+   overrides the left-aligned rules above (and their optical left pulls); the
+   closing slide keeps them. Live viewer and exports alike. */
+
+.stage__content {
+  text-align: center;
+}
+
+.closing {
+  text-align: start;
+}
+
+/* Column stacks centre their children (max-width blocks included). */
+.open,
+.open__stack,
+.who,
+.who__name,
+.standing__text,
+.standing__stat,
+.achv__head,
+.song__text,
+.fact,
+.message,
+.moments__head {
+  align-items: center;
+}
+
+/* No optical left pull or hung quote marks when centred. */
+.stage .mega,
+.stage .standing__gwa,
+.stage .open__year {
+  margin-inline-start: 0;
+}
+
+/* The closing slide keeps its left-aligned headline pull. */
+.stage .closing .mega {
+  margin-inline-start: -0.045em;
+}
+
+.stage .hang {
+  text-indent: 0;
+}
+
+/* The tape banner still runs edge to edge. */
+.open .tape {
+  align-self: stretch;
+}
+
+/* Meet the achiever: kicker and sticker centred together; each fact is
+   centred with its label above the value. */
+.who__top {
+  justify-content: center;
+  flex-wrap: wrap;
+}
+
+.facts-wrap {
+  width: 100%;
+}
+
+.facts__rule {
+  transform-origin: center;
+}
+
+.facts__row {
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: center;
+  gap: var(--sp-1);
+}
+
+/* Achievements: number above each entry, all centred. */
+.achv__row {
+  flex-direction: column;
+  align-items: center;
+  gap: var(--sp-1);
+}
+
+.achv__main {
+  align-items: center;
+}
+
+.achv__num {
+  min-width: 0;
+}
+
+.song__artist {
+  justify-content: center;
+}
+
+/* Moments: caption above centred dots. */
+.moments__foot {
+  flex-direction: column;
+  justify-content: center;
+}
+
+.moments__dots {
+  justify-content: center;
+  max-width: none;
+}
+
+@container stage (aspect-ratio > 1.25) {
+  .who__top,
+  .facts-wrap,
+  .moments__head,
+  .moments__foot {
+    justify-self: center;
+  }
+
+  .moments__foot {
+    align-items: center;
+  }
+
+  .moments__dots {
+    justify-content: center;
+    margin-inline-start: 0;
+  }
+
+  .standing__text,
+  .song__text {
+    align-items: center;
+  }
+}
+
 /* ---------- Landing page ---------- */
 
 .landing {
@@ -2451,18 +2817,22 @@ code {
   cursor: pointer;
   transition: border-color 0.2s, background 0.2s;
 }
+
 .music:hover {
   border-color: rgb(245 241 232 / 0.4);
 }
+
 .music .eq {
   --hl: var(--acid-lime);
   height: 14px;
   gap: 2px;
 }
+
 .music .eq__bar {
   width: 3px;
   min-width: 0;
 }
+
 .music:not(.is-playing) .eq__bar {
   animation-play-state: paused;
   opacity: 0.5;
@@ -2949,6 +3319,8 @@ code {
   .song__disc,
   .loader,
   .spin,
+  .action-menu,
+  .action-menu__item,
   .toast,
   .sheet {
     animation: none !important;
@@ -2960,6 +3332,7 @@ code {
 
   .btn,
   .icon-btn,
+  .menu-btn,
   .person,
   .person__go,
   .person__arrow {

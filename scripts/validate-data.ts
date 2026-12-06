@@ -53,6 +53,8 @@ for (const file of files) {
 
   const images = [data.standing.photo, data.song?.image, ...data.moments.map((m) => m.image)].filter((v): v is string => Boolean(v));
   images.filter((p) => !localImageExists(p)).forEach((p) => console.warn(`  ! image not found in public/: ${p} (fallback art will be used)`));
+  const songAudio = data.song?.audio;
+  if (songAudio && !localImageExists(songAudio)) console.warn(`  ! song audio not found in public/: ${songAudio} (no music will play)`);
 }
 
 const peopleFile = join(dataDir, "people.json");

@@ -25,22 +25,31 @@ function BrandMark() {
  * the live viewer hides those copies and shows one fixed copy in BrandLayer,
  * so it stays put while slides are dragged or change.
  */
-export function BrandHeader() {
+export function BrandHeader({ href }: { href?: string } = {}) {
   const { data } = useWrapped();
-  return (
-    <header className="stage__brand">
+  const content = (
+    <>
       <BrandMark />
       <span>Wrapped ’{String(data.year).slice(-2)}</span>
-    </header>
+    </>
   );
+  // Live viewer only: the header doubles as the way back to the landing page.
+  if (href) {
+    return (
+      <a className="stage__brand stage__brand--link" data-ui href={href} aria-label="Back to all Wrapped profiles" title="All profiles">
+        {content}
+      </a>
+    );
+  }
+  return <header className="stage__brand">{content}</header>;
 }
 
 /** The fixed brand header for the live viewer, in the current slide's colours. */
-export function BrandLayer({ tone }: { tone: Tone }) {
+export function BrandLayer({ tone, href }: { tone: Tone; href?: string }) {
   const { tones } = useWrapped();
   return (
     <div className="brand-layer" style={toneStyle(tones[tone])}>
-      <BrandHeader />
+      <BrandHeader href={href} />
     </div>
   );
 }

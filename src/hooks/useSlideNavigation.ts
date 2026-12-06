@@ -91,12 +91,25 @@ export function useSlideNavigation(count: number, enabled = true) {
     const r = el.getBoundingClientRect();
     return clientX - r.left < r.width / 2 ? "prev" : "next";
   };
+  // Press hint: while a press is held on a side that can navigate, that edge
+  // darkens (CSS reads data-press), so it is clear which way the tap will go.
+  const clearPress = (e: ReactPointerEvent<HTMLElement>) => {
+    delete e.currentTarget.dataset.press;
+  };
   const tap = {
     onPointerDown: (e: ReactPointerEvent<HTMLElement>) => {
       press.current = { x: e.clientX, y: e.clientY, t: Date.now() };
       tapAt.current = null;
+      if (e.pointerType === "mouse" && e.button !== 0) return;
+      const el = e.currentTarget;
+      const dir = half(e.clientX, el);
+      const possible = dir === "prev" ? index > 0 : index < count - 1;
+      const onControl = Boolean((e.target as Element).closest(INTERACTIVE));
+      if (enabled && possible && !onControl) el.dataset.press = dir;
     },
+    onPointerCancel: clearPress,
     onPointerUp: (e: ReactPointerEvent<HTMLElement>) => {
+      clearPress(e);
       const p = press.current;
       press.current = null;
       // Only a quick, still tap counts: not a swipe, drag or long press.
@@ -122,6 +135,7 @@ export function useSlideNavigation(count: number, enabled = true) {
     },
     onPointerLeave: (e: ReactPointerEvent<HTMLElement>) => {
       e.currentTarget.dataset.tap = "";
+      clearPress(e);
     },
   };
 

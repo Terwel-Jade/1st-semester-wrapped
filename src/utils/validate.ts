@@ -53,6 +53,11 @@ export function isSafeImagePath(value: string): boolean {
   return !v.split(/[\\/]/).includes("..");
 }
 
+/** Same rules as images, minus data: URLs (audio is always a file or https link). */
+export function isSafeAudioPath(value: string): boolean {
+  return !/^data:/i.test(value.trim()) && isSafeImagePath(value);
+}
+
 class Collector {
   errors: string[] = [];
   warnings: string[] = [];
@@ -80,6 +85,24 @@ function image(v: unknown, c: Collector, path: string): string | undefined {
     return undefined;
   }
   return s;
+}
+
+function audio(v: unknown, c: Collector, path: string): string | undefined {
+  const s = text(v, c, path);
+  if (!s) return undefined;
+  if (!isSafeAudioPath(s)) {
+    c.warn(path, `unsupported audio path "${s}", no music will play`);
+    return undefined;
+  }
+  return s;
+}
+
+function seconds(v: unknown, c: Collector, path: string): number | undefined {
+  if (v === undefined || v === null || v === "") return undefined;
+  const n = typeof v === "string" ? Number(v.trim()) : v;
+  if (typeof n === "number" && Number.isFinite(n) && n >= 0) return n;
+  c.warn(path, "expected a number of seconds (0 or more), starting from the beginning");
+  return undefined;
 }
 
 function color(v: unknown, fallback: string, c: Collector, path: string): string {
@@ -257,6 +280,8 @@ export function validateWrapped(raw: unknown, requestedSlug?: string): Validatio
           album: text(raw.song.album, c, "song.album"),
           image: image(raw.song.image, c, "song.image"),
           note: text(raw.song.note, c, "song.note"),
+          audio: audio(raw.song.audio, c, "song.audio"),
+          start: seconds(raw.song.start, c, "song.start"),
         };
       } else c.warn("song", 'missing "title", the song slide is skipped');
     } else c.warn("song", "expected an object, ignored");

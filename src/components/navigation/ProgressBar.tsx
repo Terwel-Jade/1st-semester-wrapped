@@ -18,7 +18,8 @@ export function ProgressBar({ count, index, labels, onSelect }: Props) {
           aria-label={`Go to slide ${i + 1} of ${count}: ${labels[i] ?? ""}`}
           aria-current={i === index ? "step" : undefined}
         >
-          <span />
+          {/* The current segment fills over 4s; keyed so it restarts on every visit. */}
+          <span>{i === index && <i key={index} className="progress__fill" />}</span>
         </button>
       ))}
     </nav>

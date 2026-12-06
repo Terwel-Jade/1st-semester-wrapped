@@ -78,6 +78,10 @@ export interface SemesterSong {
   image?: string;
   /** Why this song? */
   note?: string;
+  /** Audio file (e.g. "audio/songs/umbrella.mp3"), played from the song slide to the end. */
+  audio?: string;
+  /** Where playback starts, in seconds (e.g. the chorus). Default 0. */
+  start?: number;
 }
 
 /** A photo for the "Best Moments with CeeBee" slide. */
