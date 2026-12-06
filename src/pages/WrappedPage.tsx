@@ -4,7 +4,8 @@ import { loadWrapped, DataError } from "../services/dataService";
 import { useAsync } from "../hooks/useAsync";
 import { useSlideNavigation } from "../hooks/useSlideNavigation";
 import { useSlideDrag } from "../hooks/useSlideDrag";
-import { useSongMusic } from "../hooks/useSongMusic";
+import { useSlideMusic, type Track } from "../hooks/useSlideMusic";
+import { SLIDE_MUSIC } from "../brand";
 import { resolveAsset } from "../utils/assets";
 import { IntroScrubContext, WrappedContext } from "../components/common/context";
 import { SlideRenderer } from "../components/slides/SlideRenderer";
@@ -75,11 +76,18 @@ function Experience({ data }: { data: WrappedData }) {
   const reduced = useReducedMotion();
   const slide = slides[nav.index];
 
-  // The semester song plays from its slide through to the last one.
-  const songIndex = slides.findIndex((s) => s.kind === "song");
-  const songUrl = songIndex >= 0 ? resolveAsset(data.song?.audio) : undefined;
-  const music = useSongMusic(songUrl, data.song?.start, songIndex >= 0 && nav.index >= songIndex);
-  const musicControl = music.available && nav.index >= songIndex ? { muted: music.muted, onToggle: music.toggleMute } : undefined;
+  // Background music: a shared track per kind of slide (src/brand.ts), and the
+  // student's own song on the song and closing slides.
+  const tracks = useMemo(() => {
+    const songUrl = slides.some((s) => s.kind === "song") ? resolveAsset(data.song?.audio) : undefined;
+    return slides.map((s): Track | undefined => {
+      if (s.kind === "song" || s.kind === "closing") return songUrl ? { src: songUrl, start: data.song?.start } : undefined;
+      const src = resolveAsset(SLIDE_MUSIC[s.kind]);
+      return src ? { src } : undefined;
+    });
+  }, [slides, data.song]);
+  const music = useSlideMusic(tracks[nav.index], tracks[nav.index + 1]);
+  const musicControl = music.available ? { muted: music.muted, onToggle: music.toggleMute } : undefined;
   const peekSlide = drag.peek ? slides[nav.index + drag.peek] : undefined;
   const dragged = nav.arrival === "dragged";
   const peekIntro = useMemo(() => ({ time: peekTime, live: false }), [peekTime]);

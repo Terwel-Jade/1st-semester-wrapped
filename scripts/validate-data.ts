@@ -7,6 +7,7 @@
 import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { isValidSlug, validatePeople, validateWrapped } from "../src/utils/validate";
+import { SLIDE_MUSIC } from "../src/brand";
 
 const root = resolve(process.cwd());
 const dataDir = join(root, "public", "data");
@@ -56,6 +57,11 @@ for (const file of files) {
   const songAudio = data.song?.audio;
   if (songAudio && !localImageExists(songAudio)) console.warn(`  ! song audio not found in public/: ${songAudio} (no music will play)`);
 }
+
+console.log("• slide music (src/brand.ts)");
+Object.entries(SLIDE_MUSIC)
+  .filter((entry): entry is [string, string] => Boolean(entry[1]) && !localImageExists(entry[1]!))
+  .forEach(([kind, path]) => console.warn(`  ! ${kind} music not found in public/: ${path} (that slide will be silent)`));
 
 const peopleFile = join(dataDir, "people.json");
 if (existsSync(peopleFile)) {

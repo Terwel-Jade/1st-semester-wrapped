@@ -141,9 +141,27 @@ Use JPG, PNG or WebP, ideally square and under about 500 KB. Paths are relative 
 
 Put an MP3 in `public/audio/` named `landing.mp3`, or set `LANDING_MUSIC` in `src/brand.ts` to your file's path (for example `"audio/padayon.mp3"`). It loops on the landing page, and a **Music on / off** button sits in the top bar. Browsers only allow sound after the visitor's first click, tap or key press, so if autoplay is blocked the music starts then. Once a visitor turns it off, it stays off. With no file, nothing plays and the button is hidden. Only use music you have the rights to publish.
 
+### Slide music
+
+Every Wrapped has background music that changes with the slides. Each kind of slide has one shared track, the same for every student, set in `SLIDE_MUSIC` in `src/brand.ts`:
+
+| Slide | Default file |
+| --- | --- |
+| Opening | `public/audio/slides/opening.mp3` |
+| Meet the achiever | `public/audio/slides/achiever.mp3` |
+| Academic standing | `public/audio/slides/standing.mp3` |
+| Yap of the semester | `public/audio/slides/yap.mp3` |
+| Extra credit | `public/audio/slides/extra-credit.mp3` |
+| Fun facts (one track for all of them) | `public/audio/slides/fun-facts.mp3` |
+| Best moments | `public/audio/slides/moments.mp3` |
+
+Each track loops while its slide shows and crossfades into the next slide's track; going back resumes a track where it left off. A student only hears the tracks for the slides they have. A missing file means that slide is silent (`npm run validate` lists any that are missing). Keep them short (30–60 s loops) so the site stays light.
+
 ### Song music
 
-Put the song's MP3 in `public/audio/songs/` and set `song.audio` to its path (for example `"audio/songs/umbrella.mp3"`). It fades in when the song slide appears and keeps looping through the closing slide. Going back before the song slide fades it out; coming back resumes it. Starting from a specific point, such as the chorus, is `song.start` in seconds. While it can play, the ⋮ menu has a **Mute music / Play music** toggle. Without `song.audio`, or if the file is missing, nothing plays and the toggle is hidden. A short clip (30–60 s) keeps the site light. Only use music you have the rights to publish.
+The song and closing slides play the student's own song instead. Put the song's MP3 in `public/audio/songs/` and set `song.audio` to its path (for example `"audio/songs/umbrella.mp3"`). It crossfades in on the song slide and keeps looping through the closing slide. Starting from a specific point, such as the chorus, is `song.start` in seconds. Without `song.audio`, or if the file is missing, those two slides are silent.
+
+While any music can play, the ⋮ menu has a **Mute music / Play music** toggle, which covers all slides. Only use music you have the rights to publish.
 
 ---
 
@@ -168,7 +186,7 @@ Next/previous buttons, clickable progress segments, **← / →** (also Page Up/
 public/
   data/            people.json + one <slug>.json per person   <- you edit these
   images/          achievers/ songs/ moments/
-  audio/           landing.mp3 (landing-page music), songs/ (song-slide music)
+  audio/           landing.mp3 (landing-page music), slides/ (shared slide music), songs/ (song-slide music)
 src/
   components/
     slides/        one component per slide + SlideRenderer
