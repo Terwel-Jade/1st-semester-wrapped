@@ -2639,22 +2639,52 @@ html:has(.app) body {
   border-radius: 14px;
   background: var(--sp-surface);
   color: var(--sp-muted);
-  transition: border-color 0.2s;
+  transition: border-color 0.2s, box-shadow 0.2s, background-color 0.2s, color 0.2s;
+  cursor: text;
 }
 
+/* Selected: the whole bar lights up (green edge and a soft glow), instead
+   of the site-wide focus ring being drawn around the bare input inside it. */
 .sp-search:focus-within {
-  border-color: rgb(255 255 255 / 0.3);
+  border-color: var(--sp-green);
+  background: #181818;
+  color: #fff;
+  box-shadow: 0 0 0 3px rgb(30 215 96 / 0.18);
 }
 
 .sp-search input {
   flex: 1;
   min-width: 0;
   height: 100%;
+  padding: 0;
   border: 0;
+  border-radius: 0;
   outline: 0;
   background: none;
   color: #fff;
-  font: 500 0.95rem var(--f-display);
+  caret-color: var(--sp-green);
+  /* 16px: anything smaller makes iPhones zoom the page in when the field is tapped. */
+  font: 500 1rem var(--f-display);
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+.sp-search input:focus,
+.sp-search input:focus-visible {
+  outline: none;
+  box-shadow: none;
+}
+
+/* Browser autofill paints its own background; keep the bar's colours. */
+.sp-search input:-webkit-autofill {
+  -webkit-text-fill-color: #fff;
+  box-shadow: 0 0 0 100px #181818 inset;
+}
+
+.sp-search__clear:focus-visible {
+  outline: 2px solid var(--sp-green);
+  outline-offset: 2px;
+  box-shadow: none;
 }
 
 .sp-search input::placeholder {

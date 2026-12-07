@@ -14,7 +14,8 @@
   "standing": {
     "type": "university-scholar",
     "gwa": 1.1234,
-    "quote": "I did not wake up for this semester. The semester woke up for me."
+    "quote": "I did not wake up for this semester. The semester woke up for me.",
+    "photo": "images/achievers/migs.webp"
   },
   "achievements": [
     {
@@ -53,6 +54,7 @@
     "title": "Glass Hours",
     "artist": "Neon Harbor",
     "album": "Static Bloom",
+    "image": "images/songs/migs-song.webp",
     "note": "On repeat through every all-nighter. We do not talk about the lyrics.",
     "audio": "audio/songs/landing.mp3",
     "start": 45
