@@ -11,6 +11,7 @@ import { resolveAsset } from "../utils/assets";
 import { IntroScrubContext, WrappedContext } from "../components/common/context";
 import { SlideRenderer } from "../components/slides/SlideRenderer";
 import { BrandLayer } from "../components/common/SlideFrame";
+import { LoadingScreen } from "../components/common/LoadingScreen";
 import { INTRO_DRAG_SECONDS, INTRO_END_SECONDS } from "../components/common/motion";
 import { ProgressBar } from "../components/navigation/ProgressBar";
 import { ActionBar } from "../components/sharing/ActionBar";
@@ -28,12 +29,7 @@ export function WrappedPage({ slug }: { slug: string }) {
   const state = useAsync(slug, (signal) => loadWrapped(slug, signal));
 
   if (state.status === "loading") {
-    return (
-      <div className="screen screen--center" role="status" aria-live="polite">
-        <div className="loader" aria-hidden="true" />
-        <p className="kicker">Spinning up your year…</p>
-      </div>
-    );
+    return <LoadingScreen />;
   }
   if (state.status === "error") {
     const err = state.error;
