@@ -1,37 +1,42 @@
-import { useEffect, useRef, useState } from "react";
-import { Equalizer } from "./Equalizer";
-import { resolveAsset } from "../../utils/assets";
+import { useCallback, useEffect, useRef, useState, type SyntheticEvent } from "react";
+import { resolveAsset } from "../utils/assets";
 
-type Status = "waiting" | "playing" | "paused" | "unavailable";
+export type MusicStatus = "waiting" | "playing" | "paused" | "unavailable";
 
 /** How long the music fades out before a story opens. */
 const FADE_OUT_MS = 700;
 
 /**
- * Background music for the landing page, with an on/off button.
+ * Background music for the landing page, driven by the player bar.
  *
  * Browsers block audio with sound until the visitor interacts with the page,
  * so playback is tried right away and again on the first click, tap or key
- * press. Once the visitor turns the music off it stays off. Music pauses
- * while the tab is hidden. If the file is missing, the button is not shown.
+ * press. Once the visitor pauses it, it stays paused. Music pauses while the
+ * tab is hidden, and fades out before a story opens (a full page load would
+ * cut it off mid-note). If the file is missing, status is "unavailable".
  */
-export function LandingMusic({ src, volume = 0.5 }: { src?: string; volume?: number }) {
+export function useLandingMusic(src: string | undefined, initialVolume = 0.5) {
   const url = resolveAsset(src);
   const audio = useRef<HTMLAudioElement>(null);
-  const [status, setStatus] = useState<Status>("waiting");
+  const [status, setStatus] = useState<MusicStatus>(url ? "waiting" : "unavailable");
+  const [time, setTime] = useState(0);
+  const [duration, setDuration] = useState(0);
+  const [volume, setVolumeState] = useState(initialVolume);
+  const [muted, setMuted] = useState(false);
   const turnedOff = useRef(false);
+  const volumeRef = useRef(initialVolume);
 
   useEffect(() => {
     const el = audio.current;
     if (!el) return;
-    el.volume = volume;
+    el.volume = volumeRef.current;
     const tryPlay = () => {
       if (!turnedOff.current) el.play().catch(() => undefined); // blocked until the visitor interacts
     };
 
     const events = ["pointerdown", "keydown", "touchstart"] as const;
     const onFirstInteraction = (e: Event) => {
-      // A press on the music button is handled by the button itself.
+      // A press on a player control is handled by the control itself.
       if ((e.target as Element | null)?.closest?.("[data-music]")) return;
       tryPlay();
       removeListeners();
@@ -39,7 +44,7 @@ export function LandingMusic({ src, volume = 0.5 }: { src?: string; volume?: num
     const removeListeners = () => events.forEach((t) => window.removeEventListener(t, onFirstInteraction));
     events.forEach((t) => window.addEventListener(t, onFirstInteraction, { passive: true }));
 
-    // Pause in background tabs; resume on return unless the visitor turned it off.
+    // Pause in background tabs; resume on return unless the visitor paused it.
     let resumeOnShow = false;
     const onVisibility = () => {
       if (document.hidden) {
@@ -51,14 +56,13 @@ export function LandingMusic({ src, volume = 0.5 }: { src?: string; volume?: num
     };
     document.addEventListener("visibilitychange", onVisibility);
 
-    // Opening a story is a full page load, which would cut the music off
-    // mid-note. Hold the navigation briefly and fade it out first.
+    // Opening a story is a full page load: hold the navigation briefly and fade out first.
     let fading: number | null = null;
     const onLinkClick = (e: MouseEvent) => {
       if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
       const link = (e.target as Element | null)?.closest?.("a[href]") as HTMLAnchorElement | null;
       if (!link || link.target === "_blank" || link.hasAttribute("download")) return;
-      if (link.getAttribute("href")?.startsWith("#")) return; // in-page jump, e.g. "Find your story"
+      if (link.getAttribute("href")?.startsWith("#")) return; // in-page jump
       if (el.paused || fading !== null) return;
       e.preventDefault();
       const from = el.volume;
@@ -82,7 +86,7 @@ export function LandingMusic({ src, volume = 0.5 }: { src?: string; volume?: num
       if (!e.persisted) return;
       if (fading !== null) cancelAnimationFrame(fading);
       fading = null;
-      el.volume = volume;
+      el.volume = volumeRef.current;
       tryPlay();
     };
     window.addEventListener("pageshow", onPageShow);
@@ -96,47 +100,64 @@ export function LandingMusic({ src, volume = 0.5 }: { src?: string; volume?: num
       if (fading !== null) cancelAnimationFrame(fading);
       el.pause();
     };
-  }, [url, volume]);
+  }, [url]);
 
-  if (!url) return null;
-
-  const playing = status === "playing";
-  const toggle = () => {
+  const toggle = useCallback(() => {
     const el = audio.current;
     if (!el) return;
-    if (playing) {
+    if (!el.paused) {
       turnedOff.current = true;
       el.pause();
     } else {
       turnedOff.current = false;
       el.play().catch(() => setStatus("unavailable"));
     }
+  }, []);
+
+  const seek = useCallback((seconds: number) => {
+    const el = audio.current;
+    if (!el || !Number.isFinite(seconds)) return;
+    el.currentTime = seconds;
+    setTime(seconds);
+  }, []);
+
+  const setVolume = useCallback((v: number) => {
+    const el = audio.current;
+    const next = Math.min(1, Math.max(0, v));
+    volumeRef.current = next;
+    setVolumeState(next);
+    setMuted(next === 0);
+    if (el) {
+      el.volume = next;
+      el.muted = next === 0;
+    }
+  }, []);
+
+  const toggleMute = useCallback(() => {
+    const el = audio.current;
+    if (!el) return;
+    if (volumeRef.current === 0) setVolume(0.5);
+    else {
+      el.muted = !el.muted;
+      setMuted(el.muted);
+    }
+  }, [setVolume]);
+
+  /** Spread onto the <audio> element. */
+  const audioProps = {
+    ref: audio,
+    src: url,
+    loop: true,
+    preload: "auto" as const,
+    onPlay: () => setStatus("playing"),
+    onPause: () => setStatus((s) => (s === "unavailable" ? s : "paused")),
+    onError: () => setStatus("unavailable"),
+    onTimeUpdate: (e: SyntheticEvent<HTMLAudioElement>) => setTime(e.currentTarget.currentTime),
+    onLoadedMetadata: (e: SyntheticEvent<HTMLAudioElement>) => setDuration(e.currentTarget.duration || 0),
+    onDurationChange: (e: SyntheticEvent<HTMLAudioElement>) => setDuration(e.currentTarget.duration || 0),
   };
 
-  return (
-    <>
-      <audio
-        ref={audio}
-        src={url}
-        loop
-        preload="auto"
-        onPlay={() => setStatus("playing")}
-        onPause={() => setStatus((s) => (s === "unavailable" ? s : "paused"))}
-        onError={() => setStatus("unavailable")}
-      />
-      {status !== "unavailable" && (
-        <button
-          type="button"
-          data-music
-          className={`music${playing ? " is-playing" : ""}`}
-          onClick={toggle}
-          aria-pressed={playing}
-          aria-label={playing ? "Turn music off" : "Turn music on"}
-        >
-          <Equalizer />
-          <span>{playing ? "Music on" : "Music off"}</span>
-        </button>
-      )}
-    </>
-  );
+  return { url, status, playing: status === "playing", time, duration, volume, muted, toggle, seek, setVolume, toggleMute, audioProps };
 }
+
+export type LandingMusic = ReturnType<typeof useLandingMusic>;

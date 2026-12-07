@@ -18,6 +18,33 @@ export const BRAND_LOGO: string | undefined = "images/brand/logo.png";
  */
 export const LANDING_MUSIC: string | undefined = "audio/landing.mp3";
 
+/** What the landing page's player bar shows for LANDING_MUSIC. */
+export const LANDING_TRACK = {
+  title: "Ilagak Ang Pag-asa Sa Biyayang Darating",
+  subtitle: "CeeBee Semester Wrapped",
+};
+
+export interface GalleryPhoto {
+  /** Path relative to public/, e.g. "images/gallery/photo-1.jpg". */
+  image: string;
+  /** Bold line on the card and in the popup. */
+  title: string;
+  /** Smaller line under the title. */
+  caption?: string;
+}
+
+/**
+ * Photos in the landing page's "Wrapped for you" gallery. Tapping a card
+ * opens the photo in a popup. Put the files in public/images/gallery/ (JPG,
+ * PNG or WebP; portrait photos fit the cards best). Until a file exists,
+ * its card shows generated colour art instead.
+ */
+export const LANDING_GALLERY: GalleryPhoto[] = [
+  { image: "images/gallery/photo-1.jpg", title: "CeeBee Gallery", caption: "Photo 01" },
+  { image: "images/gallery/photo-2.jpg", title: "CeeBee Gallery", caption: "Photo 02" },
+  { image: "images/gallery/photo-3.jpg", title: "CeeBee Gallery", caption: "Photo 03" },
+];
+
 /** Slide kinds that share one background track across every student's Wrapped. */
 export type SlideMusicKind = "opening" | "profile" | "standing" | "quote" | "achievements" | "funFact" | "moments";
 
