@@ -5,10 +5,16 @@ import { useMotionOk } from "./motion";
 import { useWrapped } from "./context";
 import type { Tone } from "../../utils/theme";
 import { recolorLottie } from "../../utils/recolorLottie";
+import type { SlideKind } from "../../utils/buildSlides";
+import { useSlideLottie } from "./lottieAssets";
 
 interface Props {
-  /** Parsed Lottie JSON (import it from src/assets/lottie). Author it at 9:16, e.g. 1080×1920. No expressions (the light engine ignores them). */
-  data: object;
+  /**
+   * Which slide this is; its animation (see lottieAssets.ts) loads on demand.
+   * Author animations at 9:16, e.g. 1080×1920, with no expressions (the light
+   * engine ignores them).
+   */
+  kind: SlideKind;
   /**
    * Colorama-style recolour: blacks stay black, and the brighter a colour is,
    * the further it climbs the slide tone's three acid colours (dominant →
@@ -35,17 +41,21 @@ interface Props {
  * ping-pongs, and holds one still frame when motion is off (reduced motion,
  * PNG export). SVG renderer, so html-to-image captures it.
  */
-export function SlideLottie({ data, tone, blur = 3, acid = true, still = 0.4, pingPong = true }: Props) {
+export function SlideLottie({ kind, tone, blur = 3, acid = true, still = 0.4, pingPong = true }: Props) {
   const ok = useMotionOk();
   const { tones } = useWrapped();
   const box = useRef<HTMLDivElement>(null);
   const t = tone ? tones[tone] : null;
+  const data = useSlideLottie(kind);
   // Rewrites the animation's own colour values, so the recolour is part of the artwork (and of PNG exports).
-  const animation = useMemo(() => (t ? recolorLottie(data, [t.hl, t.alt, t.alt2]) : data), [data, t?.hl, t?.alt, t?.alt2]);
+  const animation = useMemo(
+    () => (data && t ? recolorLottie(data, [t.hl, t.alt, t.alt2]) : data),
+    [data, t?.hl, t?.alt, t?.alt2], // eslint-disable-line react-hooks/exhaustive-deps
+  );
 
   useEffect(() => {
     const el = box.current;
-    if (!el) return;
+    if (!el || !animation) return;
     const anim = lottie.loadAnimation({
       container: el,
       renderer: "svg",
@@ -54,6 +64,10 @@ export function SlideLottie({ data, tone, blur = 3, acid = true, still = 0.4, pi
       animationData: JSON.parse(JSON.stringify(animation)), // lottie-web mutates what it is given
       rendererSettings: { preserveAspectRatio: "xMidYMid slice" },
     });
+    // Draw only the file's own frames (24 fps) instead of interpolating one per
+    // display refresh (60–120 Hz): far fewer repaints of a blurred background,
+    // which keeps phones smooth and cool, with no visible difference.
+    anim.setSubframe(false);
     if (!ok) {
       anim.addEventListener("DOMLoaded", () => anim.goToAndStop(Math.round(anim.totalFrames * still), true));
     } else if (pingPong) {

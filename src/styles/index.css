@@ -393,6 +393,17 @@ code {
   touch-action: pan-y pinch-zoom;
   -webkit-user-select: none;
   user-select: none;
+  /* Touch polish: no grey flash on tapped controls, no iOS long-press
+     callout (save image / open link) interrupting a held press. */
+  -webkit-tap-highlight-color: transparent;
+  -webkit-touch-callout: none;
+}
+
+/* While a Wrapped is open, a vertical swipe must not pull-to-refresh the page
+   (Android Chrome) or rubber-band it (iOS). The landing page keeps both. */
+html:has(.app),
+html:has(.app) body {
+  overscroll-behavior: none;
 }
 
 /* Desktop: float the frame on the dark page like a phone, with breathing room,
@@ -820,6 +831,26 @@ code {
   to {
     transform: translate(1.2cqmin, -1cqmin) scale(1.06) rotate(1.5deg);
     filter: blur(var(--blur, 0px)) saturate(160%) contrast(130%) hue-rotate(10deg);
+  }
+}
+
+/* Phones and tablets: the same drift, but the filter stays fixed instead of
+   being recomputed every frame (the hue shimmer is the only thing lost).
+   Moving a layer is cheap; re-filtering a full-screen one each frame is not. */
+@media (pointer: coarse) {
+  .slide-lottie--acid {
+    animation-name: lottie-acid-drift;
+    will-change: transform;
+  }
+}
+
+@keyframes lottie-acid-drift {
+  from {
+    transform: translate(-1cqmin, 0.8cqmin) scale(1.02) rotate(-1.5deg);
+  }
+
+  to {
+    transform: translate(1.2cqmin, -1cqmin) scale(1.06) rotate(1.5deg);
   }
 }
 
@@ -2551,6 +2582,7 @@ code {
   position: relative;
   min-height: 100dvh;
   overflow: hidden;
+  -webkit-tap-highlight-color: transparent;
   background: var(--ink);
   color: var(--paper);
 }

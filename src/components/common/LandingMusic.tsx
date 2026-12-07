@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { Equalizer } from "./motion";
+import { Equalizer } from "./Equalizer";
 import { resolveAsset } from "../../utils/assets";
 
 type Status = "waiting" | "playing" | "paused" | "unavailable";

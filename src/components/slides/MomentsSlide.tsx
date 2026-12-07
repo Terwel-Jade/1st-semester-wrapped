@@ -9,7 +9,6 @@ import {
 } from "react";
 import { SlideFrame, fitStyle } from "../common/SlideFrame";
 import { SlideLottie } from "../common/SlideLottie";
-import momentsAnimation from "../../assets/lottie/moments.json";
 import { Pop, Reveal, Words } from "../common/motion";
 import { SafeImage } from "../common/SafeImage";
 import { StaticContext, useWrapped } from "../common/context";
@@ -98,7 +97,7 @@ export function MomentsSlide({ slide }: SlideProps) {
   if (count === 0) return null;
 
   return (
-    <SlideFrame tone={slide.tone} background={<SlideLottie data={momentsAnimation} tone={slide.tone} />}>
+    <SlideFrame tone={slide.tone} background={<SlideLottie kind={slide.kind} tone={slide.tone} />}>
       <div className="moments">
         <div className="moments__head">
           <Reveal className="kicker">Camera roll</Reveal>
@@ -137,6 +136,7 @@ export function MomentsSlide({ slide }: SlideProps) {
                     alt={m.caption ?? `Moment ${i + 1} with CeeBee`}
                     seed={m.caption ?? `${data.achiever.nickname} ${i + 1}`}
                     className="moments__photo"
+                    lazy={i > 0}
                   />
                 </div>
               ))}

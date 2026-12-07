@@ -1,6 +1,5 @@
 import { SlideFrame, fitStyle } from "../common/SlideFrame";
 import { SlideLottie } from "../common/SlideLottie";
-import endingAnimation from "../../assets/lottie/ending.json";
 import { Equalizer, Pop, Reveal, Words } from "../common/motion";
 import { SafeImage } from "../common/SafeImage";
 import { useWrapped } from "../common/context";
@@ -14,7 +13,7 @@ export function SongSlide({ slide }: SlideProps) {
   const byline = [song.artist, song.album].filter(Boolean).join(" · ");
 
   return (
-    <SlideFrame tone={slide.tone} background={<SlideLottie data={endingAnimation} tone={slide.tone} />}>
+    <SlideFrame tone={slide.tone} background={<SlideLottie kind={slide.kind} tone={slide.tone} />}>
       <div className="song">
         <Reveal className="kicker">Song for the semester</Reveal>
         <div className="song__stage">

@@ -1,6 +1,5 @@
 import { SlideFrame, fitStyle } from "../common/SlideFrame";
 import { SlideLottie } from "../common/SlideLottie";
-import extraCreditAnimation from "../../assets/lottie/extra-credit.json";
 import { Pop, Reveal, Words } from "../common/motion";
 import { useWrapped } from "../common/context";
 import { pad2 } from "../../utils/format";
@@ -14,7 +13,7 @@ export function AchievementsSlide({ slide }: SlideProps) {
   if (items.length === 0) return null;
 
   return (
-    <SlideFrame tone={slide.tone} background={<SlideLottie data={extraCreditAnimation} tone={slide.tone} />}>
+    <SlideFrame tone={slide.tone} background={<SlideLottie kind={slide.kind} tone={slide.tone} />}>
       <div className="achv">
         <div className="achv__head">
           <Reveal className="kicker">Additional achievements</Reveal>

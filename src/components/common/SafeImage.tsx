@@ -9,6 +9,8 @@ interface Props {
   /** Text used to generate stable fallback art (title or name). */
   seed: string;
   className?: string;
+  /** Defer the download until the image is near view (e.g. later photos in a carousel). */
+  lazy?: boolean;
 }
 
 const COMBOS: [string, string, string][] = [
@@ -35,7 +37,7 @@ function Fallback({ seed }: { seed: string }) {
 }
 
 /** Image with graceful fallback. In export mode it reads from the pre-fetched data-URL map. */
-export function SafeImage({ src, alt, seed, className = "" }: Props) {
+export function SafeImage({ src, alt, seed, className = "", lazy = false }: Props) {
   const map = useContext(ImageMapContext);
   const [failedUrl, setFailedUrl] = useState<string | null>(null);
 
@@ -51,6 +53,8 @@ export function SafeImage({ src, alt, seed, className = "" }: Props) {
           alt=""
           draggable={false}
           decoding="async"
+          // Exports read data URLs from the map and must not wait on a deferred load.
+          loading={lazy && !map ? "lazy" : undefined}
           referrerPolicy="no-referrer"
           onError={() => setFailedUrl(url ?? null)}
         />

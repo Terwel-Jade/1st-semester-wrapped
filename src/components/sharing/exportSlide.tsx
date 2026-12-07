@@ -5,6 +5,7 @@ import { ImageMapContext, StaticContext, WrappedContext } from "../common/contex
 import { SlideRenderer } from "../slides/SlideRenderer";
 import { resolveAsset } from "../../utils/assets";
 import { BRAND_LOGO } from "../../brand";
+import { preloadSlideLottie } from "../common/lottieAssets";
 import { INK, buildTones, themeStyle } from "../../utils/theme";
 import type { SlideDef } from "../../utils/buildSlides";
 import type { WrappedData } from "../../types/wrapped";
@@ -177,7 +178,9 @@ const isSafari = () => /^((?!chrome|android|crios|fxios).)*safari/i.test(navigat
  * the slide is rendered in its own detached tree.
  */
 export async function renderSlidePng(data: WrappedData, slide: SlideDef): Promise<Blob> {
-  const [images, fontEmbedCSS] = await Promise.all([getImageMap(data), getFontEmbedCSS()]);
+  // The slide's background animation loads on demand; have it in hand before rendering,
+  // so the export draws it on the first pass.
+  const [images, fontEmbedCSS] = await Promise.all([getImageMap(data), getFontEmbedCSS(), preloadSlideLottie(slide.kind)]);
 
   const host = document.createElement("div");
   host.className = "export-host";

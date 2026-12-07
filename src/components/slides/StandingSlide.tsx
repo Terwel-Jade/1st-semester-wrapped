@@ -1,6 +1,5 @@
 import { SlideFrame, fitStyle } from "../common/SlideFrame";
 import { SlideLottie } from "../common/SlideLottie";
-import standingAnimation from "../../assets/lottie/standing.json";
 import { Burst, Counter, Pop, Reveal, Words } from "../common/motion";
 import { SafeImage } from "../common/SafeImage";
 import { useWrapped } from "../common/context";
@@ -13,7 +12,7 @@ export function StandingSlide({ slide }: SlideProps) {
   const nick = data.achiever.nickname;
 
   return (
-    <SlideFrame tone={slide.tone} background={<SlideLottie data={standingAnimation} tone={slide.tone} />}>
+    <SlideFrame tone={slide.tone} background={<SlideLottie kind={slide.kind} tone={slide.tone} />}>
       <div className="standing">
         <div className="standing__visual">
           <Reveal y={60} className="standing__imgwrap">

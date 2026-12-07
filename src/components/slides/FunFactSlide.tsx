@@ -1,6 +1,5 @@
 import { SlideFrame } from "../common/SlideFrame";
 import { SlideLottie } from "../common/SlideLottie";
-import funFactsAnimation from "../../assets/lottie/fun-facts.json";
 import { FadeWords, Pop, Reveal } from "../common/motion";
 import { useWrapped } from "../common/context";
 import { pad2, startsWithQuote } from "../../utils/format";
@@ -13,7 +12,7 @@ export function FunFactSlide({ slide }: SlideProps) {
   if (!fact) return null;
 
   return (
-    <SlideFrame tone={slide.tone} background={<SlideLottie data={funFactsAnimation} tone={slide.tone} />}>
+    <SlideFrame tone={slide.tone} background={<SlideLottie kind={slide.kind} tone={slide.tone} />}>
       <div className="fact">
         <Reveal className="kicker">
           Fun fact {pad2((slide.index ?? 0) + 1)}

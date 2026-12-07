@@ -6,6 +6,7 @@ import { useSlideNavigation } from "../hooks/useSlideNavigation";
 import { useSlideDrag } from "../hooks/useSlideDrag";
 import { useSlideMusic, type Track } from "../hooks/useSlideMusic";
 import { SLIDE_MUSIC } from "../brand";
+import { preloadSlideLottie } from "../components/common/lottieAssets";
 import { resolveAsset } from "../utils/assets";
 import { IntroScrubContext, WrappedContext } from "../components/common/context";
 import { SlideRenderer } from "../components/slides/SlideRenderer";
@@ -14,7 +15,6 @@ import { INTRO_DRAG_SECONDS, INTRO_END_SECONDS } from "../components/common/moti
 import { ProgressBar } from "../components/navigation/ProgressBar";
 import { ActionBar } from "../components/sharing/ActionBar";
 import { ShareSheet } from "../components/sharing/ShareSheet";
-import { renderSlidePng } from "../components/sharing/exportSlide";
 import { Toast, type ToastMessage } from "../components/common/Toast";
 import { canCopyImage, copyImage, copyText, downloadBlob, shareImageFile, shareLink } from "../services/share";
 import { buildSlides } from "../utils/buildSlides";
@@ -87,6 +87,12 @@ function Experience({ data }: { data: WrappedData }) {
     });
   }, [slides, data.song]);
   const music = useSlideMusic(tracks[nav.index], tracks[nav.index + 1]);
+
+  // Background animations load on demand: fetch the current slide's and both
+  // neighbours' (a swipe either way shows them), so each is ready before it appears.
+  useEffect(() => {
+    for (const i of [nav.index, nav.index + 1, nav.index - 1]) void preloadSlideLottie(slides[i]?.kind);
+  }, [nav.index, slides]);
   const musicControl = music.available ? { muted: music.muted, onToggle: music.toggleMute } : undefined;
   const peekSlide = drag.peek ? slides[nav.index + drag.peek] : undefined;
   const dragged = nav.arrival === "dragged";
@@ -152,6 +158,8 @@ function Experience({ data }: { data: WrappedData }) {
 
   const exportCurrent = useCallback(async () => {
     try {
+      // The PNG exporter (and html-to-image) loads on first use, not with the page.
+      const { renderSlidePng } = await import("../components/sharing/exportSlide");
       const blob = await renderSlidePng(data, slide);
       const filename = `${data.slug}-semester-wrapped-${String(nav.index + 1).padStart(2, "0")}-${slugify(slide.label)}.png`;
       return { blob, filename };

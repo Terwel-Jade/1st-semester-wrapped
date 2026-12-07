@@ -1,7 +1,6 @@
 import { Link2, RotateCcw } from "lucide-react";
 import { SlideFrame, fitStyle } from "../common/SlideFrame";
 import { SlideLottie } from "../common/SlideLottie";
-import endingAnimation from "../../assets/lottie/ending.json";
 import { Confetti, Reveal, Words } from "../common/motion";
 import { SafeImage } from "../common/SafeImage";
 import { AcidField } from "../common/AcidField";
@@ -43,7 +42,7 @@ export function ClosingSlide({ slide, onReplay, onShareWrapped }: SlideProps) {
   ];
 
   return (
-    <SlideFrame tone={slide.tone} background={<SlideLottie data={endingAnimation} tone={slide.tone} />}>
+    <SlideFrame tone={slide.tone} background={<SlideLottie kind={slide.kind} tone={slide.tone} />}>
       <div className={`closing${song ? "" : " closing--nosong"}`}>
         <Confetti />
 

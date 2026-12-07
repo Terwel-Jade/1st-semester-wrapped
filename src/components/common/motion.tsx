@@ -381,12 +381,5 @@ export function Confetti({ count = 26, delay = 0.4 }: { count?: number; delay?: 
 }
 
 /** Little bouncing equalizer. Static bars (CSS) when exporting or with reduced motion. */
-export function Equalizer({ bars = 4 }: { bars?: number }) {
-  return (
-    <span className="eq" aria-hidden="true">
-      {Array.from({ length: bars }, (_, i) => (
-        <span key={i} className="eq__bar" style={{ "--i": i } as CSSProperties} />
-      ))}
-    </span>
-  );
-}
+// Lives in its own module (no framer-motion) so the landing page can use it; re-exported for the slides.
+export { Equalizer } from "./Equalizer";

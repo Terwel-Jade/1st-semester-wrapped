@@ -1,6 +1,5 @@
 import { SlideFrame } from "../common/SlideFrame";
 import { SlideLottie } from "../common/SlideLottie";
-import yapAnimation from "../../assets/lottie/yap.json";
 import { FadeWords, Pop, Reveal } from "../common/motion";
 import { useWrapped } from "../common/context";
 import { startsWithQuote } from "../../utils/format";
@@ -13,7 +12,7 @@ export function QuoteSlide({ slide }: SlideProps) {
   if (!quote) return null;
 
   return (
-    <SlideFrame tone={slide.tone} background={<SlideLottie data={yapAnimation} tone={slide.tone} />}>
+    <SlideFrame tone={slide.tone} background={<SlideLottie kind={slide.kind} tone={slide.tone} />}>
       <div className="message">
         <Reveal className="kicker">Yap of the semester</Reveal>
         <Pop as="div" delay={0.1} rotate={0} className="message__mark mega">
