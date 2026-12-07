@@ -143,11 +143,25 @@ export function useLandingMusic(src: string | undefined, initialVolume = 0.5) {
     }
   }, [setVolume]);
 
+  /** Jump forward or back by `delta` seconds, within the track. */
+  const skip = useCallback((delta: number) => {
+    const el = audio.current;
+    if (!el) return;
+    const end = Number.isFinite(el.duration) ? el.duration : Infinity;
+    const to = Math.min(end, Math.max(0, el.currentTime + delta));
+    el.currentTime = to;
+    setTime(to);
+  }, []);
+
+  /** Repeat: on by default (the song loops); off, it stops at the end. */
+  const [loop, setLoop] = useState(true);
+  const toggleLoop = useCallback(() => setLoop((l) => !l), []);
+
   /** Spread onto the <audio> element. */
   const audioProps = {
     ref: audio,
     src: url,
-    loop: true,
+    loop,
     preload: "auto" as const,
     onPlay: () => setStatus("playing"),
     onPause: () => setStatus((s) => (s === "unavailable" ? s : "paused")),
@@ -157,7 +171,23 @@ export function useLandingMusic(src: string | undefined, initialVolume = 0.5) {
     onDurationChange: (e: SyntheticEvent<HTMLAudioElement>) => setDuration(e.currentTarget.duration || 0),
   };
 
-  return { url, status, playing: status === "playing", time, duration, volume, muted, toggle, seek, setVolume, toggleMute, audioProps };
+  return {
+    url,
+    status,
+    playing: status === "playing",
+    time,
+    duration,
+    volume,
+    muted,
+    loop,
+    toggle,
+    seek,
+    skip,
+    setVolume,
+    toggleMute,
+    toggleLoop,
+    audioProps,
+  };
 }
 
 export type LandingMusic = ReturnType<typeof useLandingMusic>;

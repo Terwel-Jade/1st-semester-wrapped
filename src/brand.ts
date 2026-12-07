@@ -18,10 +18,17 @@ export const BRAND_LOGO: string | undefined = "images/brand/logo.png";
  */
 export const LANDING_MUSIC: string | undefined = "audio/landing.mp3";
 
-/** What the landing page's player bar shows for LANDING_MUSIC. */
+/**
+ * What the landing page's player shows for LANDING_MUSIC. `cover` is the
+ * song's artwork: a small thumbnail in the player bar, and full-screen when
+ * the visitor taps the song. Put it in public/images/songs/ (a square or
+ * portrait JPG/WebP of at least 1000px works best). Until the file exists,
+ * branded art is shown instead.
+ */
 export const LANDING_TRACK = {
   title: "Ilagak Ang Pag-asa Sa Biyayang Darating",
-  subtitle: "CeeBee Semester Wrapped",
+  subtitle: "INC Original Music",
+  cover: "images/songs/landing-cover.webp" as string | undefined,
 };
 
 export interface GalleryPhoto {

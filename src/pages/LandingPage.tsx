@@ -192,7 +192,7 @@ export function LandingPage() {
       </div>
 
       <div className="sp-dock">
-        <PlayerBar music={music} title={LANDING_TRACK.title} subtitle={LANDING_TRACK.subtitle} cover={logo} />
+        <PlayerBar music={music} title={LANDING_TRACK.title} subtitle={LANDING_TRACK.subtitle} cover={LANDING_TRACK.cover} logo={logo} />
       </div>
     </main>
   );
