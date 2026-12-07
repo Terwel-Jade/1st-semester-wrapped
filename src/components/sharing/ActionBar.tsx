@@ -98,20 +98,20 @@ export function ActionBar({ busy, onShareSlide, onSaveSlide, onShareWrapped, mus
             <span className="action-menu__icon">
               <Share2 size={15} aria-hidden="true" />
             </span>
-            Share this slide
+            Share
           </button>
           <button type="button" role="menuitem" className="action-menu__item" style={{ "--i": 1 } as CSSProperties} disabled={busy !== null} onClick={() => pick(onSaveSlide)}>
             <span className="action-menu__icon">
               <Download size={15} aria-hidden="true" />
             </span>
-            Download slide
+            Download
           </button>
           <div role="separator" className="action-menu__rule" />
           <button type="button" role="menuitem" className="action-menu__item" style={{ "--i": 2 } as CSSProperties} onClick={() => pick(onShareWrapped)}>
             <span className="action-menu__icon">
               <Link2 size={15} aria-hidden="true" />
             </span>
-            Share Wrapped link
+            Share Wrapped
           </button>
           {music && (
             <>

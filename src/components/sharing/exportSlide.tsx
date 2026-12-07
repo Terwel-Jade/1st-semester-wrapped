@@ -9,9 +9,9 @@ import { INK, buildTones, themeStyle } from "../../utils/theme";
 import type { SlideDef } from "../../utils/buildSlides";
 import type { WrappedData } from "../../types/wrapped";
 
-/** Social-media portrait format. */
+/** 9:16 portrait (stories / reels), the same ratio as the live viewer. */
 export const EXPORT_WIDTH = 1080;
-export const EXPORT_HEIGHT = 1350;
+export const EXPORT_HEIGHT = 1920;
 
 const imageMapCache = new Map<string, Map<string, string | null>>();
 
@@ -172,7 +172,7 @@ function ExportTree({ data, slide, images, onReady }: TreeProps) {
 const isSafari = () => /^((?!chrome|android|crios|fxios).)*safari/i.test(navigator.userAgent);
 
 /**
- * Renders a slide off-screen at 1080×1350 in "static" mode (no animation, final numbers)
+ * Renders a slide off-screen at 1080×1920 in "static" mode (no animation, final numbers)
  * and returns it as a PNG. The on-screen controls are never part of the capture because
  * the slide is rendered in its own detached tree.
  */

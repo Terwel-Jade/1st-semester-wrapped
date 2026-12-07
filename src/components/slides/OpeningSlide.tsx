@@ -1,5 +1,7 @@
 import { ArrowRight } from "lucide-react";
 import { SlideFrame, fitStyle } from "../common/SlideFrame";
+import { SlideLottie } from "../common/SlideLottie";
+import openingAnimation from "../../assets/lottie/opening.json";
 import { Reveal, Words } from "../common/motion";
 import { useWrapped } from "../common/context";
 import { longestWord } from "../../utils/format";
@@ -12,7 +14,7 @@ export function OpeningSlide({ slide, onNext }: SlideProps) {
   const tape = Array.from({ length: 8 }, () => `Semester Wrapped ✺ `).join("");
 
   return (
-    <SlideFrame tone={slide.tone} acid={0}>
+    <SlideFrame tone={slide.tone} background={<SlideLottie data={openingAnimation} tone={slide.tone} />}>
       <div className="open">
         <Reveal className="kicker" delay={0.1}>
           {data.semester ?? data.year}

@@ -30,11 +30,11 @@ export function ShareSheet({ previewUrl, filename, shareUrl, canCopyImage, onDow
 
   return (
     <div className="sheet-backdrop" data-ui onClick={onClose}>
-      <div className="sheet" role="dialog" aria-modal="true" aria-label="Share this slide" onClick={(e) => e.stopPropagation()}>
+      <div className="sheet" role="dialog" aria-modal="true" aria-label="Share" onClick={(e) => e.stopPropagation()}>
         <button ref={closeRef} type="button" className="sheet__close" onClick={onClose} aria-label="Close">
           <X size={18} />
         </button>
-        <img className="sheet__preview" src={previewUrl} alt="Preview of the slide image" />
+        <img className="sheet__preview" src={previewUrl} alt="Preview" />
         <div className="sheet__actions">
           <button type="button" className="btn btn--primary" onClick={onDownload}>
             Download PNG

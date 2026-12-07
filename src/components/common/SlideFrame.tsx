@@ -56,8 +56,10 @@ export function BrandLayer({ tone, href }: { tone: Tone; href?: string }) {
 
 interface Props {
   tone: Tone;
-  /** Which acid composition to use (see AcidField.tsx). */
-  acid: number;
+  /** Which acid composition to use (see AcidField.tsx). Ignored when `background` is given. */
+  acid?: number;
+  /** Replaces the acid art, e.g. a <SlideLottie>. */
+  background?: ReactNode;
   children: ReactNode;
   className?: string;
 }
@@ -65,9 +67,9 @@ interface Props {
 /**
  * The shared canvas every slide is built on: tone colours, acid background art,
  * and the small brand header. Sized by its container, so it fills the viewport
- * live and exactly 1080×1350 when exported.
+ * live and exactly 1080×1920 when exported.
  */
-export function SlideFrame({ tone, acid, children, className = "" }: Props) {
+export function SlideFrame({ tone, acid = 0, background, children, className = "" }: Props) {
   const { tones } = useWrapped();
   const isStatic = useContext(StaticContext);
   return (
@@ -76,7 +78,9 @@ export function SlideFrame({ tone, acid, children, className = "" }: Props) {
       style={toneStyle(tones[tone])}
       data-tone={tone}
     >
-      <AcidField variant={acid} />
+      {background ?? <AcidField variant={acid} />}
+      {/* Readability tint over the art. A real element (not a pseudo-element) so PNG exports always include it. */}
+      <span className="stage__tint" aria-hidden="true" />
       <BrandHeader />
       <div className="stage__content">{children}</div>
     </section>

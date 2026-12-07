@@ -7,8 +7,9 @@ import {
   type KeyboardEvent as ReactKeyboardEvent,
   type PointerEvent as ReactPointerEvent,
 } from "react";
-import { ChevronLeft, ChevronRight } from "lucide-react";
 import { SlideFrame, fitStyle } from "../common/SlideFrame";
+import { SlideLottie } from "../common/SlideLottie";
+import momentsAnimation from "../../assets/lottie/moments.json";
 import { Pop, Reveal, Words } from "../common/motion";
 import { SafeImage } from "../common/SafeImage";
 import { StaticContext, useWrapped } from "../common/context";
@@ -18,8 +19,8 @@ import type { SlideProps } from "./types";
 const TITLE = "Best Moments with CeeBee";
 
 /**
- * The student's photos in a carousel. Swipe (touch), drag (mouse), the arrow
- * buttons or the dots move between photos. The carousel is marked data-ui so
+ * The student's photos in a carousel. Swipe (touch), drag (mouse), arrow keys
+ * (when focused) or the dots move between photos. The carousel is marked data-ui so
  * a swipe on it moves photos rather than slides. Exports show the first photo.
  */
 export function MomentsSlide({ slide }: SlideProps) {
@@ -97,7 +98,7 @@ export function MomentsSlide({ slide }: SlideProps) {
   if (count === 0) return null;
 
   return (
-    <SlideFrame tone={slide.tone} acid={5}>
+    <SlideFrame tone={slide.tone} background={<SlideLottie data={momentsAnimation} tone={slide.tone} />}>
       <div className="moments">
         <div className="moments__head">
           <Reveal className="kicker">Camera roll</Reveal>
@@ -140,29 +141,6 @@ export function MomentsSlide({ slide }: SlideProps) {
                 </div>
               ))}
             </div>
-
-            {count > 1 && !isStatic && (
-              <>
-                <button
-                  type="button"
-                  className="icon-btn moments__arrow moments__arrow--prev"
-                  onClick={() => goTo(index - 1)}
-                  disabled={index === 0}
-                  aria-label="Previous photo"
-                >
-                  <ChevronLeft size={22} aria-hidden="true" />
-                </button>
-                <button
-                  type="button"
-                  className="icon-btn moments__arrow moments__arrow--next"
-                  onClick={() => goTo(index + 1)}
-                  disabled={index === count - 1}
-                  aria-label="Next photo"
-                >
-                  <ChevronRight size={22} aria-hidden="true" />
-                </button>
-              </>
-            )}
 
             {count > 1 && (
               <Pop delay={0.9} className="sticker moments__count">

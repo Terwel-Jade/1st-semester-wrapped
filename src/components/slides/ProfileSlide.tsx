@@ -1,4 +1,6 @@
 import { SlideFrame, fitStyle } from "../common/SlideFrame";
+import { SlideLottie } from "../common/SlideLottie";
+import achieverAnimation from "../../assets/lottie/achiever.json";
 import { Pop, Reveal, Words } from "../common/motion";
 import { useWrapped } from "../common/context";
 import { longestWord } from "../../utils/format";
@@ -14,7 +16,7 @@ export function ProfileSlide({ slide }: SlideProps) {
   ].filter((r): r is { label: string; value: string } => Boolean(r.value));
 
   return (
-    <SlideFrame tone={slide.tone} acid={2}>
+    <SlideFrame tone={slide.tone} background={<SlideLottie data={achieverAnimation} tone={slide.tone} />}>
       <div className="who">
         <div className="who__top">
           <Reveal className="kicker">Meet the achiever</Reveal>

@@ -11,7 +11,7 @@
    - Backgrounds: blurred, masked acid pools + orbital rings + grain
      (AcidField.tsx). Effects stay near edges so text keeps a calm area.
    - Sizing: slides are CONTAINER-relative (cqmin / cqw / cqh), so the same
-     markup fills a phone, a desktop window, or the 1080x1350 export canvas.
+     markup fills a phone frame or the 1080x1920 export canvas.
    - Motion: slow drift and rotation, one easing curve. All decorative CSS
      motion is switched off for prefers-reduced-motion and during export.
    ========================================================================== */
@@ -378,14 +378,33 @@ code {
 /* ---------- App shell ---------- */
 
 .app {
+  /* Fixed 9:16 portrait frame, centred and letterboxed on any screen, so every
+     slide (and every Lottie) is composed for one aspect ratio. */
   position: fixed;
   inset: 0;
+  margin: auto;
+  --gap: 0px;
+  --h: min(calc(100dvh - 2 * var(--gap)), calc((100vw - 2 * var(--gap)) * 16 / 9));
+  height: var(--h);
+  width: calc(var(--h) * 9 / 16);
   overflow: hidden;
   background: var(--c-bg);
   color: var(--c-text);
   touch-action: pan-y pinch-zoom;
   -webkit-user-select: none;
   user-select: none;
+}
+
+/* Desktop: float the frame on the dark page like a phone, with breathing room,
+   rounded corners and a soft shadow. On phones it fills the screen edge to edge. */
+@media (min-width: 600px) and (min-height: 560px) {
+  .app {
+    --gap: clamp(16px, 4dvh, 40px);
+    border-radius: 22px;
+    box-shadow:
+      0 0 0 1px rgb(255 255 255 / 0.12),
+      0 24px 80px rgb(0 0 0 / 0.6);
+  }
 }
 
 .viewport {
@@ -689,6 +708,22 @@ code {
   opacity: 0.09;
 }
 
+/* Readability tint: a light, even darkening over the background art (acid or
+   Lottie) and under the content, so text holds up whatever colours a student
+   picked. Slightly deeper at the top and bottom, where the brand, kickers and
+   controls sit. A real element in SlideFrame (not ::after), so PNG exports
+   always include it. */
+.stage__tint {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  /* Cool tint: a deep navy rather than neutral black. */
+  background:
+    linear-gradient(to bottom, rgb(6 10 32 / 0.14), transparent 22%, transparent 78%, rgb(6 10 32 / 0.14)),
+    rgb(8 14 40 / 0.28);
+}
+
 /* Pages and floating surfaces (landing, error and loading screens, share
    sheet, toast). isolation makes each one its own stacking context, so the
    z-index: -1 layers sit above its background but below all of its content,
@@ -737,6 +772,55 @@ code {
   background-image: var(--grain), var(--grain-mottle);
   background-size: 180px 180px, 600px 600px;
   opacity: 0.45;
+}
+
+/* ---------- Lottie slide background (SlideLottie.tsx) ---------- */
+
+.slide-lottie {
+  position: absolute;
+  /* Overhangs the slide (set inline), so blurred edges and the drift stay off-screen. */
+  inset: calc(var(--overhang, 0px) * -1);
+  z-index: 0;
+  pointer-events: none;
+  filter: blur(var(--blur, 0px));
+}
+
+.slide-lottie__art,
+.slide-lottie svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* Small acid finish: the acid pools' saturate + contrast, plus a slow liquid
+   drift and a slight hue shimmer around the student's colours. */
+.slide-lottie--acid {
+  filter: blur(var(--blur, 0px)) saturate(145%) contrast(125%);
+  animation: lottie-acid 14s ease-in-out infinite alternate;
+}
+
+/* Acid grain over the Lottie (unblurred), same as .acid__grain. */
+.slide-lottie__grain {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  opacity: 0.43;
+  mix-blend-mode: soft-light;
+  background-image: var(--grain), var(--grain-mottle);
+  background-size: 180px 180px, 600px 600px;
+}
+
+@keyframes lottie-acid {
+  from {
+    transform: translate(-1cqmin, 0.8cqmin) scale(1.02) rotate(-1.5deg);
+    filter: blur(var(--blur, 0px)) saturate(140%) contrast(125%) hue-rotate(-10deg);
+  }
+
+  to {
+    transform: translate(1.2cqmin, -1cqmin) scale(1.06) rotate(1.5deg);
+    filter: blur(var(--blur, 0px)) saturate(160%) contrast(130%) hue-rotate(10deg);
+  }
 }
 
 /* ---------- Acid background art (AcidField.tsx) ---------- */
@@ -1745,33 +1829,6 @@ code {
   height: 100%;
 }
 
-.moments__arrow {
-  position: absolute;
-  top: 50%;
-  translate: 0 -50%;
-  z-index: 2;
-  height: 40px;
-  min-width: 40px;
-  padding: 0;
-}
-
-.moments__arrow:hover:not(:disabled) {
-  transform: none;
-}
-
-.moments__arrow--prev {
-  left: var(--sp-2);
-}
-
-.moments__arrow--next {
-  right: var(--sp-2);
-}
-
-.moments__arrow:disabled {
-  opacity: 0;
-  pointer-events: none;
-}
-
 .moments__count {
   position: absolute;
   bottom: -1.5cqmin;
@@ -1826,231 +1883,6 @@ code {
 .moments__dot.is-active::before {
   width: 20px;
   background: var(--hl);
-}
-
-/* ---------- Wide portrait (4:5 export, tablets) ---------- */
-
-@container stage (aspect-ratio > 0.7) and (aspect-ratio <=1.25) {
-  .song {
-    gap: var(--sp-4);
-  }
-
-  .song__stage {
-    width: min(80%, 36cqh);
-  }
-}
-
-/* ---------- Landscape / desktop compositions ---------- */
-
-@container stage (aspect-ratio > 1.25) {
-  .stage {
-    --px: max(48px, 7cqw);
-  }
-
-  .open__name {
-    --fitw: 70cqw;
-  }
-
-  /* Name on the left, facts on the right: stacking them overflows the height. */
-  .who {
-    display: grid;
-    grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
-    column-gap: var(--sp-8);
-    row-gap: var(--sp-6);
-    align-content: center;
-  }
-
-  .who__top {
-    grid-column: 1 / -1;
-  }
-
-  .who__nick,
-  .who__sur {
-    --fitw: 46cqw;
-  }
-
-  .facts-wrap {
-    align-self: start;
-  }
-
-  .standing {
-    flex-direction: row;
-    align-items: stretch;
-    gap: var(--sp-8);
-  }
-
-  .standing__visual {
-    flex: 0 0 38%;
-  }
-
-  .standing__imgwrap {
-    max-height: 70cqh;
-  }
-
-  .standing__text {
-    flex: 1;
-    min-width: 0;
-    justify-content: center;
-  }
-
-  .standing__label {
-    --fitw: 40cqw;
-  }
-
-  .achv {
-    display: grid;
-    grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
-    column-gap: var(--sp-8);
-    align-content: center;
-  }
-
-  .achv__head {
-    align-self: center;
-  }
-
-  .achv__title {
-    --fitw: 30cqw;
-  }
-
-  .achv__list {
-    padding: 0 0 0 var(--sp-6);
-    border-top: 0;
-    border-left: max(1px, 0.2cqmin) solid var(--rule-fg);
-  }
-
-  .fact__text {
-    max-width: 20em;
-  }
-
-  .song {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    grid-template-rows: auto 1fr;
-    column-gap: var(--sp-8);
-    row-gap: var(--sp-2);
-  }
-
-  .song>.kicker {
-    grid-column: 1 / -1;
-  }
-
-  /* Title and caption on the left, photo on the right. */
-  .moments {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    grid-template-rows: 1fr auto;
-    column-gap: var(--sp-8);
-    row-gap: var(--sp-4);
-  }
-
-  .moments__head {
-    grid-column: 1;
-    grid-row: 1;
-    align-self: end;
-  }
-
-  .moments__title {
-    --fitw: 40cqw;
-  }
-
-  .moments__foot {
-    grid-column: 1;
-    grid-row: 2;
-    align-self: start;
-    flex-direction: column;
-    align-items: flex-start;
-  }
-
-  .moments__dots {
-    max-width: none;
-    justify-content: flex-start;
-    margin-inline-start: -10px;
-  }
-
-  .moments__frame {
-    grid-column: 2;
-    grid-row: 1 / -1;
-    height: 100%;
-  }
-
-  .song__stage {
-    width: min(100%, 78cqh);
-    align-self: center;
-  }
-
-  .song__text {
-    align-self: center;
-  }
-
-  .song__title {
-    --fitw: 36cqw;
-  }
-
-  .message__text {
-    max-width: 22em;
-  }
-
-  /* Kicker, title and cover on the left; recap, message and actions on the
-     right. The body's children join the grid directly. */
-  .closing {
-    display: grid;
-    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
-    grid-template-rows: auto auto 1fr;
-    column-gap: var(--sp-8);
-    row-gap: var(--sp-3);
-    align-content: center;
-  }
-
-  .closing__kicker {
-    grid-column: 1;
-    grid-row: 1;
-  }
-
-  .closing__hero {
-    grid-column: 1;
-    grid-row: 3;
-    align-self: stretch;
-  }
-
-  .closing__stack {
-    width: min(74cqw, 74cqh);
-  }
-
-  .closing__body {
-    display: contents;
-  }
-
-  .closing__head {
-    grid-column: 1;
-    grid-row: 2;
-  }
-
-  .closing__recap {
-    grid-column: 2;
-    grid-row: 1 / -1;
-    align-self: center;
-    gap: var(--sp-3);
-  }
-
-  .closing__title {
-    --fitw: 38cqw;
-  }
-
-  /* Height is the scarce dimension here, so the densest slides use one step
-     tighter than portrait to stay clear of the brand header and navigation. */
-  .facts__row {
-    padding: var(--sp-2) 0;
-  }
-
-  .closing__list {
-    gap: var(--sp-2);
-  }
-
-  /* The photo moves to the left column, so its heat haze follows it. */
-  .acid--1 .acid__pool {
-    left: 24% !important;
-    top: 44% !important;
-  }
 }
 
 /* ---------- Chrome (outside the slide; never exported) ---------- */
@@ -2344,22 +2176,6 @@ code {
   }
 }
 
-@media (min-width: 700px) {
-  .progress {
-    left: 24px;
-    right: 24px;
-  }
-
-  .actions {
-    right: 24px;
-  }
-
-  .next-hint {
-    right: 24px;
-    bottom: max(24px, env(safe-area-inset-bottom));
-  }
-}
-
 .toast-region {
   position: absolute;
   z-index: 40;
@@ -2545,7 +2361,8 @@ code {
   opacity: 0.05;
 }
 
-.stage--static .acid__grain {
+.stage--static .acid__grain,
+.stage--static .slide-lottie__grain {
   opacity: 0.25;
 }
 
@@ -2726,29 +2543,6 @@ code {
 .moments__dots {
   justify-content: center;
   max-width: none;
-}
-
-@container stage (aspect-ratio > 1.25) {
-  .who__top,
-  .facts-wrap,
-  .moments__head,
-  .moments__foot {
-    justify-self: center;
-  }
-
-  .moments__foot {
-    align-items: center;
-  }
-
-  .moments__dots {
-    justify-content: center;
-    margin-inline-start: 0;
-  }
-
-  .standing__text,
-  .song__text {
-    align-items: center;
-  }
 }
 
 /* ---------- Landing page ---------- */
@@ -3315,6 +3109,7 @@ code {
   .facts__rule,
   .acid__pool,
   .acid__ring,
+  .slide-lottie--acid,
   .tape__track,
   .song__disc,
   .loader,
