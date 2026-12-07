@@ -106,13 +106,6 @@ export function ActionBar({ busy, onShareSlide, onSaveSlide, onShareWrapped, mus
             </span>
             Download
           </button>
-          <div role="separator" className="action-menu__rule" />
-          <button type="button" role="menuitem" className="action-menu__item" style={{ "--i": 2 } as CSSProperties} onClick={() => pick(onShareWrapped)}>
-            <span className="action-menu__icon">
-              <Link2 size={15} aria-hidden="true" />
-            </span>
-            Share Wrapped
-          </button>
           {music && (
             <>
               <div role="separator" className="action-menu__rule" />
