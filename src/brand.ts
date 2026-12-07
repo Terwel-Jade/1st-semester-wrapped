@@ -25,7 +25,7 @@ export const LANDING_TRACK = {
 };
 
 export interface GalleryPhoto {
-  /** Path relative to public/, e.g. "images/gallery/photo-1.jpg". */
+  /** Path relative to public/, e.g. "images/gallery/1.webp". */
   image: string;
   /** Bold line on the card and in the popup. */
   title: string;
@@ -40,9 +40,9 @@ export interface GalleryPhoto {
  * its card shows generated colour art instead.
  */
 export const LANDING_GALLERY: GalleryPhoto[] = [
-  { image: "images/gallery/photo-1.jpg", title: "CeeBee Gallery", caption: "Photo 01" },
-  { image: "images/gallery/photo-2.jpg", title: "CeeBee Gallery", caption: "Photo 02" },
-  { image: "images/gallery/photo-3.jpg", title: "CeeBee Gallery", caption: "Photo 03" },
+  { image: "images/gallery/1.webp", title: "50th Anniversary", caption: "November 30" },
+  { image: "images/gallery/2.webp", title: "CBI Launch", caption: "September 26" },
+  { image: "images/gallery/3.webp", title: "Campus Tour", caption: "August 2" },
 ];
 
 /** Slide kinds that share one background track across every student's Wrapped. */
