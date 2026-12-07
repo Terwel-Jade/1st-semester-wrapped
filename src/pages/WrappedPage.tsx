@@ -82,7 +82,7 @@ function Experience({ data }: { data: WrappedData }) {
       return src ? { src } : undefined;
     });
   }, [slides, data.song]);
-  const music = useSlideMusic(tracks[nav.index], tracks[nav.index + 1]);
+  const music = useSlideMusic(tracks[nav.index], tracks[nav.index + 1], tracks[nav.index - 1]);
 
   // Background animations load on demand: fetch the current slide's and both
   // neighbours' (a swipe either way shows them), so each is ready before it appears.

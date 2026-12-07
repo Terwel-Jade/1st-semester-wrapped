@@ -16,7 +16,6 @@ export function AchievementsSlide({ slide }: SlideProps) {
     <SlideFrame tone={slide.tone} background={<SlideLottie kind={slide.kind} tone={slide.tone} />}>
       <div className="achv">
         <div className="achv__head">
-          <Reveal className="kicker">Additional achievements</Reveal>
           <h2 className="mega achv__title" style={fitStyle(6, 0.7)}>
             <Words text="Extra credit" delay={0.15} />
           </h2>

@@ -21,8 +21,8 @@ export function ClosingSlide({ slide, onReplay, onShareWrapped }: SlideProps) {
   const song = data.hiddenSlides.includes("song") ? undefined : data.song;
   const fullName = [a.nickname, a.surname].filter(Boolean).join(" ");
   const closing = data.closingMessage ?? "See you next semester.";
-  const program = [a.degreeProgram, a.batch ? `Batch ${a.batch}` : undefined].filter(Boolean).join(" · ");
-  const byline = song ? [song.artist, song.album].filter(Boolean).join(" · ") : "";
+  const program = [a.degreeProgram, a.batch ? `Batch ${a.batch}` : undefined].filter(Boolean).join(" | ");
+  const byline = song ? [song.artist, song.album].filter(Boolean).join(" by ") : "";
 
   // The hero is the song when there is one; otherwise the achiever's photo and standing.
   const heroTitle = song ? song.title : s.label;

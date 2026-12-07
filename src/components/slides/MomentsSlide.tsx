@@ -100,7 +100,6 @@ export function MomentsSlide({ slide }: SlideProps) {
     <SlideFrame tone={slide.tone} background={<SlideLottie kind={slide.kind} tone={slide.tone} />}>
       <div className="moments">
         <div className="moments__head">
-          <Reveal className="kicker">Camera roll</Reveal>
           <h2 className="mega moments__title" style={fitStyle(longestWord(TITLE))}>
             <Words text={TITLE} delay={0.15} />
           </h2>

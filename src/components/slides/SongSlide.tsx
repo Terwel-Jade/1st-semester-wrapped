@@ -10,12 +10,11 @@ export function SongSlide({ slide }: SlideProps) {
   const { data } = useWrapped();
   const song = data.song;
   if (!song) return null;
-  const byline = [song.artist, song.album].filter(Boolean).join(" · ");
+  const byline = [song.artist, song.album].filter(Boolean).join(" by ");
 
   return (
     <SlideFrame tone={slide.tone} background={<SlideLottie kind={slide.kind} tone={slide.tone} />}>
       <div className="song">
-        <Reveal className="kicker">Song for the semester</Reveal>
         <div className="song__stage">
           <Reveal x={-90} y={0} delay={0.55} className="song__disc-wrap">
             <span className="song__disc" aria-hidden="true" />

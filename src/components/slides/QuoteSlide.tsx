@@ -14,7 +14,6 @@ export function QuoteSlide({ slide }: SlideProps) {
   return (
     <SlideFrame tone={slide.tone} background={<SlideLottie kind={slide.kind} tone={slide.tone} />}>
       <div className="message">
-        <Reveal className="kicker">Yap of the semester</Reveal>
         <Pop as="div" delay={0.1} rotate={0} className="message__mark mega">
           “
         </Pop>

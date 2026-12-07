@@ -14,10 +14,6 @@ export function FunFactSlide({ slide }: SlideProps) {
   return (
     <SlideFrame tone={slide.tone} background={<SlideLottie kind={slide.kind} tone={slide.tone} />}>
       <div className="fact">
-        <Reveal className="kicker">
-          Fun fact {pad2((slide.index ?? 0) + 1)}
-          {slide.total && slide.total > 1 ? ` / ${pad2(slide.total)}` : ""}
-        </Reveal>
         {fact.title && (
           <Pop as="div" delay={0.2} rotate={-2} className="sticker fact__title">
             {fact.title}

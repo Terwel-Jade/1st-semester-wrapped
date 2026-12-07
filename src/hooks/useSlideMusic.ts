@@ -10,6 +10,9 @@ export interface Track {
   start?: number;
 }
 
+/** Gestures browsers count as permission to start audio. */
+const GESTURES = ["pointerup", "touchend", "click", "keydown"] as const;
+
 /**
  * Background music for a Wrapped: whatever track belongs to the current
  * slide plays, looping, and changing to a slide with a different track
@@ -21,17 +24,23 @@ export interface Track {
  * Only the current track loads up front; `next` (the following slide's track)
  * is fetched in the background so the next change starts promptly.
  *
- * Browsers only allow sound after an interaction. Changing slides is one, so
- * later tracks play straight away; if the first one is blocked, the next press
- * or key starts it.
+ * Browsers only allow sound after an interaction, and Safari (every browser
+ * on iPhone) goes further: each audio element must first be started during a
+ * tap or key press. A swipe changes the slide after its animation ends, which
+ * no longer counts, so a track the visitor had not heard yet stayed silent
+ * until the following tap (which by then had moved on to the next slide).
+ * To avoid that, every tap or key press also "unlocks" the neighbouring
+ * slides' tracks (a muted play and pause), so they can start whenever their
+ * slide arrives. If the very first track is blocked, the next press starts it.
  *
  * `available` is false when the current slide has no track or its file fails
  * to load, so the caller can hide the mute control.
  */
-export function useSlideMusic(current: Track | undefined, next: Track | undefined) {
+export function useSlideMusic(current: Track | undefined, next: Track | undefined, prev?: Track | undefined) {
   const players = useRef(new Map<string, HTMLAudioElement>());
   const fades = useRef(new Map<HTMLAudioElement, number>());
   const started = useRef(new Set<string>());
+  const unlocked = useRef(new WeakSet<HTMLAudioElement>());
   const [failed, setFailed] = useState<ReadonlySet<string>>(() => new Set());
   const [muted, setMuted] = useState(false);
 
@@ -42,6 +51,7 @@ export function useSlideMusic(current: Track | undefined, next: Track | undefine
       el.loop = true;
       el.volume = 0;
       el.preload = preload;
+      el.setAttribute("playsinline", "");
       el.addEventListener("error", () => setFailed((f) => new Set(f).add(src)));
       el.src = src;
       players.current.set(src, el);
@@ -74,6 +84,34 @@ export function useSlideMusic(current: Track | undefined, next: Track | undefine
   }, [next?.src, failed, player]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const target = !muted && current && !failed.has(current.src) ? current : undefined;
+  const targetSrc = useRef<string | undefined>(undefined);
+  targetSrc.current = target?.src;
+
+  // Unlock the neighbouring tracks on every tap or key press (see above).
+  const neighbours = useRef<(Track | undefined)[]>([]);
+  neighbours.current = [current, next, prev];
+  useEffect(() => {
+    const unlock = () => {
+      for (const t of neighbours.current) {
+        if (!t || failed.has(t.src)) continue;
+        const el = player(t.src, t === current ? "auto" : "metadata");
+        if (unlocked.current.has(el) || !el.paused || t.src === targetSrc.current) continue;
+        unlocked.current.add(el);
+        el.muted = true;
+        el.play()
+          .then(() => {
+            // Its slide may have arrived in the meantime: then it keeps playing.
+            if (targetSrc.current !== t.src) el.pause();
+          })
+          .catch(() => unlocked.current.delete(el))
+          .finally(() => {
+            el.muted = false;
+          });
+      }
+    };
+    GESTURES.forEach((g) => window.addEventListener(g, unlock, { capture: true, passive: true }));
+    return () => GESTURES.forEach((g) => window.removeEventListener(g, unlock, { capture: true }));
+  }, [failed, player, current]);
 
   useEffect(() => {
     // Fade out everything that is not the target.
@@ -83,27 +121,42 @@ export function useSlideMusic(current: Track | undefined, next: Track | undefine
     if (!target) return;
 
     const el = player(target.src, "auto");
+    let cancelled = false;
     let retry: (() => void) | null = null;
-    const events = ["pointerdown", "keydown"] as const;
     const clearRetry = () => {
-      if (retry) events.forEach((t) => window.removeEventListener(t, retry!));
+      if (retry) GESTURES.forEach((t) => window.removeEventListener(t, retry!));
       retry = null;
     };
+    const seekToStart = () => {
+      if (started.current.has(target.src)) return;
+      started.current.add(target.src);
+      if (!target.start) return;
+      // Safari ignores a seek before the file's length is known.
+      if (el.readyState >= 1) el.currentTime = target.start;
+      else el.addEventListener("loadedmetadata", () => (el.currentTime = target.start!), { once: true });
+    };
     const play = () => {
-      if (!started.current.has(target.src)) {
-        started.current.add(target.src);
-        if (target.start) el.currentTime = target.start;
-      }
+      seekToStart();
+      el.muted = false;
       el.play()
-        .then(() => ramp(el, VOLUME, FADE_IN_MS))
+        .then(() => {
+          // The visitor may have moved on while the file was still loading:
+          // don't bring this track up over the new slide's.
+          if (cancelled) {
+            if (targetSrc.current !== target.src) ramp(el, 0, FADE_OUT_MS, () => el.pause());
+            return;
+          }
+          unlocked.current.add(el);
+          ramp(el, VOLUME, FADE_IN_MS);
+        })
         .catch(() => {
           // Blocked until the visitor interacts: try again on the next press or key.
-          if (retry) return;
+          if (cancelled || retry) return;
           retry = () => {
             clearRetry();
             play();
           };
-          events.forEach((t) => window.addEventListener(t, retry!, { passive: true }));
+          GESTURES.forEach((t) => window.addEventListener(t, retry!, { passive: true }));
         });
     };
     play();
@@ -120,6 +173,7 @@ export function useSlideMusic(current: Track | undefined, next: Track | undefine
     document.addEventListener("visibilitychange", onVisibility);
 
     return () => {
+      cancelled = true;
       clearRetry();
       document.removeEventListener("visibilitychange", onVisibility);
     };
