@@ -1,5 +1,11 @@
 {
   "slug": "sample",
-  "achiever": { "nickname": "Sample" },
-  "standing": { "type": "honor-roll", "gwa": 1.75 }
+  "year": 2026,
+  "achiever": {
+    "nickname": "Sample"
+  },
+  "standing": {
+    "type": "honor-roll",
+    "gwa": 1.75
+  }
 }

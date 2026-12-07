@@ -10,7 +10,6 @@ export function OpeningSlide({ slide, onNext }: SlideProps) {
   const { data } = useWrapped();
   const name = data.achiever.nickname;
   const intro = data.intro ?? "Your semester, in full color.";
-  const tape = Array.from({ length: 8 }, () => `Semester Wrapped ✺ `).join("");
 
   return (
     <SlideFrame tone={slide.tone} background={<SlideLottie kind={slide.kind} tone={slide.tone} />}>
@@ -28,9 +27,6 @@ export function OpeningSlide({ slide, onNext }: SlideProps) {
         </div>
         <Reveal className="lede open__intro" delay={0.8}>
           {intro}
-        </Reveal>
-        <Reveal className="tape" rotate={-3} x={-120} y={0} delay={0.55}>
-          <div className="tape__track" aria-hidden="true">{tape}</div>
         </Reveal>
         {onNext && (
           <Reveal delay={1.1} className="open__cta">

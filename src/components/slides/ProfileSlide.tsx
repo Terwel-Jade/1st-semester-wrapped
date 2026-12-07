@@ -36,7 +36,6 @@ export function ProfileSlide({ slide }: SlideProps) {
         {rows.length > 0 && (
           <div className="facts-wrap">
             <dl className="facts">
-              <div className="facts__rule" aria-hidden="true" />
               {rows.map((r, i) => (
                 <Reveal key={r.label} delay={0.75 + i * 0.12} x={40} y={0} className="facts__row">
                   <dt>{r.label}</dt>

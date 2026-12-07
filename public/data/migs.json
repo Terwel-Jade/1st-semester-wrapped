@@ -24,7 +24,9 @@
     {
       "title": "1st place, Intercollegiate Hackathon"
     },
-    "Peer tutor for CMSC 22",
+    {
+      "title": "Peer tutor for CMSC 22"
+    },
     {
       "title": "Thesis proposal approved on the first defense"
     }
@@ -51,8 +53,8 @@
     "title": "Glass Hours",
     "artist": "Neon Harbor",
     "album": "Static Bloom",
+    "note": "On repeat through every all-nighter. We do not talk about the lyrics.",
     "audio": "audio/songs/landing.mp3",
-    "start": 45,
-    "note": "On repeat through every all-nighter. We do not talk about the lyrics."
+    "start": 45
   }
 }

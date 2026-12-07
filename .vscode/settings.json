@@ -1,0 +1,6 @@
+{
+  "json.schemas": [
+    { "fileMatch": ["public/data/people.json"], "url": "./schema/people.schema.json" },
+    { "fileMatch": ["public/data/*.json", "!public/data/people.json"], "url": "./schema/wrapped.schema.json" }
+  ]
+}

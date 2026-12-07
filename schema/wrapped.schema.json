@@ -1,0 +1,128 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "wrapped.schema.json",
+  "title": "Semester Wrapped profile",
+  "description": "One achiever's Semester Wrapped: public/data/<slug>.json. Required: slug, year, achiever.nickname, standing.type. Every other field is optional; leave it out and its slide is skipped.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["slug", "year", "achiever", "standing"],
+  "properties": {
+    "$schema": { "type": "string" },
+    "slug": {
+      "description": "Same as the file name without .json. Lowercase letters, numbers, - and _.",
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9_-]{0,63}$"
+    },
+    "year": { "description": "Shown on the opening slide.", "type": "integer", "minimum": 1900, "maximum": 3000 },
+    "semester": { "description": "e.g. \"1st Semester, AY 2026–2027\".", "type": "string", "minLength": 1 },
+    "intro": { "description": "Line under the name on the opening slide.", "type": "string", "minLength": 1 },
+    "closingMessage": { "description": "Message on the closing slide.", "type": "string", "minLength": 1 },
+    "theme": {
+      "description": "Glow colours. Each one falls back to the standing's default palette.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "primary": { "$ref": "#/definitions/hex" },
+        "secondary": { "$ref": "#/definitions/hex" },
+        "accent": { "$ref": "#/definitions/hex" },
+        "background": { "$ref": "#/definitions/hex" },
+        "text": { "$ref": "#/definitions/hex" }
+      }
+    },
+    "achiever": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["nickname"],
+      "properties": {
+        "nickname": { "description": "Main name: the headline and the landing-page label.", "type": "string", "minLength": 1 },
+        "surname": { "type": "string", "minLength": 1 },
+        "batch": { "type": "string", "minLength": 1 },
+        "college": { "type": "string", "minLength": 1 },
+        "degreeProgram": { "type": "string", "minLength": 1 }
+      }
+    },
+    "standing": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type"],
+      "properties": {
+        "type": { "enum": ["university-scholar", "college-scholar", "honor-roll", "semester-survivor"] },
+        "gwa": {
+          "description": "For honorific standings. A number (1.4375), or text (\"1.10\") to keep trailing zeros.",
+          "oneOf": [
+            { "type": "number", "minimum": 1, "maximum": 5 },
+            { "type": "string", "pattern": "^[1-5]([.,][0-9]{1,4})?$" }
+          ]
+        },
+        "award": { "description": "For semester survivors: the title award they chose.", "type": "string", "minLength": 1 },
+        "quote": { "description": "Yap of the semester: motto, quote, joke or pun.", "type": "string", "minLength": 1 },
+        "photo": { "$ref": "#/definitions/path" }
+      }
+    },
+    "achievements": {
+      "description": "Extra credit slide. Up to 8 are shown.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["title"],
+        "properties": {
+          "title": { "type": "string", "minLength": 1 },
+          "description": { "type": "string", "minLength": 1 }
+        }
+      }
+    },
+    "funFacts": {
+      "description": "One slide each. Up to 4 are shown.",
+      "type": "array",
+      "maxItems": 4,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["text"],
+        "properties": {
+          "title": { "type": "string", "minLength": 1 },
+          "text": { "type": "string", "minLength": 1 }
+        }
+      }
+    },
+    "moments": {
+      "description": "Best Moments with CeeBee. Up to 10 are shown.",
+      "type": "array",
+      "maxItems": 10,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["image"],
+        "properties": {
+          "image": { "$ref": "#/definitions/path" },
+          "caption": { "type": "string", "minLength": 1 }
+        }
+      }
+    },
+    "song": {
+      "description": "Song of the semester. Only title is required.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["title"],
+      "properties": {
+        "title": { "type": "string", "minLength": 1 },
+        "artist": { "type": "string", "minLength": 1 },
+        "album": { "type": "string", "minLength": 1 },
+        "image": { "$ref": "#/definitions/path" },
+        "note": { "description": "Why this song?", "type": "string", "minLength": 1 },
+        "audio": { "description": "MP3 played from the song slide to the end, e.g. audio/songs/song.mp3.", "$ref": "#/definitions/path" },
+        "start": { "description": "Where the music starts, in seconds.", "type": "number", "minimum": 0 }
+      }
+    },
+    "hiddenSlides": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": { "enum": ["profile", "standing", "quote", "achievements", "funFacts", "moments", "song"] }
+    }
+  },
+  "definitions": {
+    "hex": { "type": "string", "pattern": "^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$" },
+    "path": { "description": "Path under public/ (e.g. images/moments/photo.jpg) or an https:// link.", "type": "string", "minLength": 1 }
+  }
+}

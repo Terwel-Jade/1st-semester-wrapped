@@ -1115,32 +1115,6 @@ html:has(.app) body {
   max-width: 18em;
 }
 
-.tape {
-  margin: var(--sp-4) calc(var(--px) * -1) 0;
-  transform: rotate(-3deg);
-  background: var(--hl);
-  color: var(--bg);
-  overflow: hidden;
-  white-space: nowrap;
-  padding: 1.5cqmin 0;
-  font-family: var(--f-mono);
-  font-weight: 500;
-  font-size: var(--fs-sm);
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-}
-
-.tape__track {
-  display: inline-block;
-  animation: marquee 32s linear infinite;
-}
-
-@keyframes marquee {
-  to {
-    transform: translateX(-50%);
-  }
-}
-
 .open__cta {
   margin-top: var(--sp-2);
 }
@@ -1177,19 +1151,6 @@ html:has(.app) body {
   margin: 0;
 }
 
-.facts__rule {
-  height: max(1px, 0.2cqmin);
-  background: var(--rule-fg);
-  transform-origin: left center;
-  animation: draw-x 0.9s var(--ease) 0.55s both;
-}
-
-@keyframes draw-x {
-  from {
-    transform: scaleX(0);
-  }
-}
-
 .who__top {
   display: flex;
   align-items: center;
@@ -1207,7 +1168,6 @@ html:has(.app) body {
   gap: var(--sp-4);
   align-items: baseline;
   padding: var(--sp-3) 0;
-  border-bottom: max(1px, 0.2cqmin) solid var(--rule-fg);
 }
 
 .facts dt {
@@ -1347,7 +1307,6 @@ html:has(.app) body {
   list-style: none;
   margin: 0;
   padding: var(--sp-4) 0 0;
-  border-top: max(1px, 0.2cqmin) solid var(--rule-fg);
   display: flex;
   flex-direction: column;
   justify-content: space-evenly;
@@ -2397,11 +2356,6 @@ html:has(.app) body {
   opacity: 0.25;
 }
 
-/* Exported images are finished graphics: no live marquee, tape text is static. */
-.stage--static .tape__track {
-  transform: none;
-}
-
 /* Closing slide, exported (4:5). The phone layout stacks cover, title, four
    recap rows and the message in one column, which is taller than the image.
    Here the cover and title share a band at the top (the cover takes whatever
@@ -2520,11 +2474,6 @@ html:has(.app) body {
   text-indent: 0;
 }
 
-/* The tape banner still runs edge to edge. */
-.open .tape {
-  align-self: stretch;
-}
-
 /* Meet the achiever: kicker and sticker centred together; each fact is
    centred with its label above the value. */
 .who__top {
@@ -2534,10 +2483,6 @@ html:has(.app) body {
 
 .facts-wrap {
   width: 100%;
-}
-
-.facts__rule {
-  transform-origin: center;
 }
 
 .facts__row {
@@ -3138,11 +3083,9 @@ html:has(.app) body {
   .bob,
   .btn--pulse,
   .eq__bar,
-  .facts__rule,
   .acid__pool,
   .acid__ring,
   .slide-lottie--acid,
-  .tape__track,
   .song__disc,
   .loader,
   .spin,

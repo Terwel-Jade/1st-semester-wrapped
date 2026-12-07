@@ -72,13 +72,30 @@ The landing page shows the **nickname** only. A profile does not have to be list
 
 ## 6. JSON reference
 
-Only `achiever.nickname` and `standing.type` are required. Everything else is optional and its slide is skipped when empty.
+Every profile follows the same standard shape, defined in [`schema/wrapped.schema.json`](schema/wrapped.schema.json) (and [`schema/people.schema.json`](schema/people.schema.json) for `people.json`).
+
+- **Required in every file:** `slug` (same as the file name), `year`, `achiever.nickname` and `standing.type`.
+- **Required inside an optional entry:** `title` for each achievement and for the song, `text` for each fun fact, and `image` for each moment.
+- **Everything else is optional.** Leave a field out when there's nothing for it, rather than leaving it empty; its slide is then skipped.
+- **List items are objects**, even when they have only one field: `{ "title": "..." }`, not `"..."`.
+- **Keep the field order shown below**, so all the files read the same.
+
+`npm run validate`, which also runs in every build, checks each file against the schema. A missing required field, a misspelled field name, an empty value or the wrong kind of value fails the build. VS Code checks the files as you type and suggests field names (set up in `.vscode/settings.json`).
 
 ```json
 {
   "slug": "maria",
   "year": 2026,
   "semester": "1st Semester, AY 2026-2027",
+  "intro": "Here is how your semester went.",
+  "closingMessage": "See you next semester.",
+  "theme": {
+    "primary": "#B1121B",
+    "secondary": "#0B7A3E",
+    "accent": "#FFC93C",
+    "background": "#111111",
+    "text": "#FFFFFF"
+  },
   "achiever": {
     "nickname": "Maria",
     "surname": "Reyes",
@@ -86,7 +103,6 @@ Only `achiever.nickname` and `standing.type` are required. Everything else is op
     "college": "College of Science",
     "degreeProgram": "BS Biology"
   },
-  "intro": "Here is how your semester went.",
   "standing": {
     "type": "college-scholar",
     "gwa": 1.4375,
@@ -94,33 +110,48 @@ Only `achiever.nickname` and `standing.type` are required. Everything else is op
     "photo": "images/achievers/maria.jpg"
   },
   "achievements": [
-    "Plain string works",
-    { "title": "Or title + description", "description": "Optional detail" }
+    { "title": "Title only" },
+    { "title": "Title and description", "description": "Optional detail" }
   ],
   "funFacts": [
-    "Plain string works",
+    { "text": "Text only" },
     { "title": "Optional label", "text": "Fun fact #2" }
   ],
   "moments": [
     { "image": "images/moments/photo-1.jpg", "caption": "Optional caption" },
-    "images/moments/photo-2.jpg"
+    { "image": "images/moments/photo-2.jpg" }
   ],
-  "song": { "title": "Song name", "artist": "Artist", "album": "Album", "image": "images/songs/cover.jpg", "note": "Why this song?", "audio": "audio/songs/song.mp3", "start": 45 },
-  "closingMessage": "See you next semester.",
-  "theme": { "background": "#111", "primary": "#B1121B", "secondary": "#0B7A3E", "accent": "#FFC93C", "text": "#FFF" },
+  "song": {
+    "title": "Song name",
+    "artist": "Artist",
+    "album": "Album",
+    "image": "images/songs/cover.jpg",
+    "note": "Why this song?"
+  },
   "hiddenSlides": []
+}
+```
+
+The smallest valid file is [`public/data/sample.json`](public/data/sample.json):
+
+```json
+{
+  "slug": "sample",
+  "year": 2026,
+  "achiever": { "nickname": "Sample" },
+  "standing": { "type": "honor-roll", "gwa": 1.75 }
 }
 ```
 
 | Field | Notes |
 | --- | --- |
-| `standing.type` | `university-scholar`, `college-scholar`, `honor-roll` or `semester-survivor`. Common spellings such as "University Scholar" or "survivor" are accepted. |
-| `standing.gwa` | For honorific standings. Shown with exactly the decimals you type (`1.10` stays `1.10`). Warns if outside 1 to 5. |
+| `standing.type` | `university-scholar`, `college-scholar`, `honor-roll` or `semester-survivor`, written exactly like that. |
+| `standing.gwa` | For honorific standings, between 1 and 5. Shown with at least 2 decimals and as many as you type, up to 4 (`1.4375`). A number drops trailing zeros (`1.100` is read as `1.1`), so write the GWA as text (`"1.100"`) to show them. |
 | `standing.award` | For **semester survivors**: the title award the student chose for themselves. |
 | `standing.quote` | The yap, motto, quote, joke or pun about the semester. |
 | `standing.photo` | Shown on the standing slide and as the main image on the closing slide. |
 | `funFacts` | Up to 4 are shown. `title` is optional. |
-| `moments` | Photos for the swipeable **Best Moments with CeeBee** slide. Each entry is an image path, or `{ "image", "caption" }`. Up to 10 are shown; the slide is skipped if there are none. Put the files in `public/images/moments/`. Exported images show the first photo. |
+| `moments` | Photos for the swipeable **Best Moments with CeeBee** slide. Each entry is `{ "image", "caption" }`, and `caption` is optional. Up to 10 are shown; the slide is skipped if there are none. Put the files in `public/images/moments/`. Exported images show the first photo. |
 | `song` | Only `title` is needed; the slide is skipped if there's no song. `song.image` (the cover) is also the label of the record beside the photo on the closing slide. `song.audio` (optional) is an MP3 that plays in the background from the song slide to the end; `song.start` is where it starts, in seconds (e.g. the chorus). See [Song music](#song-music). |
 | `theme` | Optional. Slides always sit on near-black ink with paper text; `primary`, `secondary` and `accent` become the acid glow colours (dominant, support, accent). A colour too dark to glow on black is swapped for the nearest acid colour by hue (e.g. maroon becomes coral). `background` and `text` are accepted but no longer change the slides. Each standing has its own default acid pairing (coral/yellow for University Scholar, lime/violet for College Scholar, violet/blue for Honor Roll, blue/coral for Semester Survivor). |
 | `hiddenSlides` | Any of `profile`, `standing`, `quote`, `achievements`, `funFacts`, `moments`, `song`. |
