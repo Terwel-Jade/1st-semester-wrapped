@@ -1,8 +1,8 @@
 import { SlideFrame } from "../common/SlideFrame";
 import { SlideLottie } from "../common/SlideLottie";
-import { FadeWords, Pop, Reveal } from "../common/motion";
+import { FadeWords, Pop } from "../common/motion";
 import { useWrapped } from "../common/context";
-import { pad2, startsWithQuote } from "../../utils/format";
+import { startsWithQuote } from "../../utils/format";
 import type { SlideProps } from "./types";
 
 /** One student-written fun fact per slide. */

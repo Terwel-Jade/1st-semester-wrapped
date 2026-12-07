@@ -322,7 +322,7 @@ function Experience({ data }: { data: WrappedData }) {
 
         <BrandLayer tone={slide.tone} href={homeUrl()} />
         <ProgressBar count={slides.length} index={nav.index} labels={slides.map((s) => s.label)} onSelect={nav.go} />
-        <ActionBar busy={busy} onShareSlide={() => void shareSlide()} onSaveSlide={() => void saveSlide()} onShareWrapped={() => void shareWrapped()} music={musicControl} />
+        <ActionBar busy={busy} onShareSlide={() => void shareSlide()} onSaveSlide={() => void saveSlide()} music={musicControl} />
         {/* Nudge after 6s on a slide (CSS delay; keyed so it re-arms on every slide). Not on the
             opening slide, which has its own start button, or on the last slide. */}
         {slide.kind !== "opening" && nav.index < slides.length - 1 && (

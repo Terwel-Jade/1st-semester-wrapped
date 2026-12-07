@@ -1,20 +1,19 @@
 import { useEffect, useId, useRef, useState, type CSSProperties, type KeyboardEvent } from "react";
-import { Download, Link2, Loader2, MoreVertical, Share2, Volume2, VolumeX } from "lucide-react";
+import { Download, Loader2, MoreVertical, Share2, Volume2, VolumeX } from "lucide-react";
 
 interface Props {
   busy: "share" | "save" | null;
   onShareSlide: () => void;
   onSaveSlide: () => void;
-  onShareWrapped: () => void;
   /** Present while the semester song can play: adds a mute toggle. */
   music?: { muted: boolean; onToggle: () => void };
 }
 
 /**
- * Per-slide share/save plus "share the whole Wrapped", folded into a three-dot
+ * Per-slide share and save (plus the music toggle), folded into a three-dot
  * menu. Lives outside the slide, so it is never captured.
  */
-export function ActionBar({ busy, onShareSlide, onSaveSlide, onShareWrapped, music }: Props) {
+export function ActionBar({ busy, onShareSlide, onSaveSlide, music }: Props) {
   const [open, setOpen] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
