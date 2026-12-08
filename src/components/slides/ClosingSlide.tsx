@@ -22,8 +22,6 @@ import type { SlideProps } from "./types";
 
 const CARD_W = 349;
 const CARD_H = 489;
-/** Condensed type is about this many em per character, for fitting. */
-const COND_EM = 0.46;
 
 type Phase = "sealed" | "reveal" | "done";
 
@@ -32,8 +30,87 @@ interface Stat {
   value: string;
 }
 
-/** Font size (px) that fits `text` in `width` card points, capped at `max`. */
-const fitPx = (text: string, width: number, max: number) => Math.min(max, width / (Math.max(text.length, 1) * COND_EM));
+/** Letter spacing on all card text, in card points (see .tc in the CSS). */
+const CARD_TRACKING = 2;
+
+/** One line below this share of the full size is too small: wrap instead. */
+const WRAP_BELOW = 0.72;
+/** Two-line values top out a little below the one-line size. */
+const WRAP_MAX = 0.82;
+
+/** The longest line when `words` break into two lines as evenly as possible. */
+function longestHalf(words: string[]): string {
+  let best = words.join(" ");
+  for (let i = 1; i < words.length; i++) {
+    const a = words.slice(0, i).join(" ");
+    const b = words.slice(i).join(" ");
+    const worse = a.length >= b.length ? a : b;
+    if (worse.length < best.length) best = worse;
+  }
+  return best;
+}
+
+interface FitProps {
+  as: "dd" | "b" | "div";
+  text: string;
+  /** Room for the text, in card points. */
+  width: number;
+  /** Largest font size, in card points. */
+  max: number;
+  /** Allow two lines when one line would come out too small. */
+  wrap?: boolean;
+  className?: string;
+}
+
+/**
+ * Card text sized from its measured width. It is laid out once at `max` on
+ * one line, then scaled to `width` (tracking is a fixed 2 points a letter,
+ * so it is taken out before scaling). When one line would fall below
+ * WRAP_BELOW of `max`, the words split into two balanced lines at a larger
+ * size instead (data-wrap, styled in the CSS). Re-measures once fonts load,
+ * so exports are sized with the real face.
+ */
+function Fit({ as: Tag, text, width, max, wrap = true, className }: FitProps) {
+  const ref = useRef<HTMLElement>(null);
+  useLayoutEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const run = () => {
+      // Natural width at `max` on one line.
+      el.removeAttribute("data-wrap");
+      el.style.fontSize = `${max}px`;
+      el.style.width = "max-content";
+      const natural = el.offsetWidth;
+      el.style.width = "";
+      const n = Math.max(text.length, 1);
+      const perPx = Math.max(0.01, (natural - CARD_TRACKING * n) / max); // glyph width per px of font size
+      const one = Math.min(max, (width - CARD_TRACKING * n) / perPx);
+      let size = one;
+      const words = text.split(/\s+/).filter(Boolean);
+      if (wrap && one < max * WRAP_BELOW && words.length > 1) {
+        const half = longestHalf(words);
+        const share = half.length / n; // glyph width of the longer line, by its share of the letters
+        const two = Math.min(max * WRAP_MAX, (width - CARD_TRACKING * half.length) / (perPx * share));
+        if (two > one) {
+          size = two;
+          el.setAttribute("data-wrap", "");
+        }
+      }
+      el.style.fontSize = `${Math.max(1, size)}px`;
+    };
+    run();
+    let alive = true;
+    document.fonts?.ready.then(() => alive && run());
+    return () => {
+      alive = false;
+    };
+  }, [text, width, max, wrap]);
+  return (
+    <Tag ref={ref as never} className={className}>
+      {text}
+    </Tag>
+  );
+}
 
 const rnd = (n: number) => {
   const s = Math.sin(n * 127.1 + 311.7) * 43758.5453;
@@ -184,7 +261,7 @@ function Tab({ year, line, score }: { year: number; line: string; score: string 
       <span className="tc-wm">
         <b>{year}</b>CEEBEE
       </span>
-      <span className="tc-ord" style={{ fontSize: Math.min(12, 140 / (line.length * 0.86)) }}>
+      <span className="tc-ord" style={{ fontSize: Math.min(12, (140 - CARD_TRACKING * line.length) / (line.length * 0.86)) }}>
         {line}
       </span>
       <span className="tc-hair" />
@@ -288,7 +365,7 @@ export function ClosingSlide({ slide, onReplay, onShareWrapped }: SlideProps) {
   const footValue = song ? song.title : (a.degreeProgram ?? a.college ?? data.semester ?? String(data.year));
 
   const showStars = phase === "done" && !isStatic && motionOk;
-  const hint = phase === "sealed" ? "Tap the card to reveal your semester" : phase === "done" ? "Tap to flip · move over it to catch the light" : " ";
+  const hint = phase === "sealed" ? "Tap the card to reveal your semester" : phase === "done" ? "Tap to flip" : " ";
 
   return (
     <SlideFrame tone={slide.tone} ink={slide.ink} background={<SlideLottie kind={slide.kind} tone={slide.tone} ink={slide.ink} />}>
@@ -321,46 +398,42 @@ export function ClosingSlide({ slide, onReplay, onShareWrapped }: SlideProps) {
                     {/* Front: like the reference card. Exports leave it out: the PNG renderer
                         ignores 3D flips, so only the summary side is drawn, flat. */}
                     {!isStatic && (
-                    <div className="tc-face front">
-                      <Shapes />
-                      <Dust count={46} seed={3} />
-                      <div className="tc-photo">
-                        <SafeImage src={s.photo} alt={`Photo of ${a.nickname}`} seed={a.nickname} className="tc-photo__img" />
+                      <div className="tc-face front">
+                        <Shapes />
+                        <Dust count={46} seed={3} />
+                        <div className="tc-photo">
+                          <SafeImage src={s.photo} alt={`Photo of ${a.nickname}`} seed={a.nickname} className="tc-photo__img" />
+                        </div>
+                        <Fit as="div" className="tc-name" text={a.nickname} width={262} max={70} wrap={false} />
+                        <div className="tc-rule" />
+                        <dl className="tc-stats">
+                          {front.map((st, i) => (
+                            <div key={st.label}>
+                              <dt>{st.label}</dt>
+                              <Fit as="dd" text={st.value} width={118} max={44} />
+                              {i === 1 && <em>{pill}</em>}
+                            </div>
+                          ))}
+                        </dl>
+                        <Tab year={data.year} line={line} score={score} />
                       </div>
-                      <div className="tc-name" style={{ fontSize: fitPx(a.nickname, 262, 70) }}>
-                        {a.nickname}
-                      </div>
-                      <div className="tc-rule" />
-                      <dl className="tc-stats">
-                        {front.map((st, i) => (
-                          <div key={st.label}>
-                            <dt>{st.label}</dt>
-                            <dd style={{ fontSize: fitPx(st.value, 118, 44) }}>{st.value}</dd>
-                            {i === 1 && <em>{pill}</em>}
-                          </div>
-                        ))}
-                      </dl>
-                      <Tab year={data.year} line={line} score={score} />
-                    </div>
                     )}
 
                     {/* Back: the summary of the Wrapped. */}
                     <div className="tc-face back">
                       <Shapes />
                       <Dust count={18} seed={11} />
-                      <div className="tc-name" style={{ fontSize: fitPx(a.nickname, 250, 64) }}>
-                        {a.nickname}
-                      </div>
+                      <Fit as="div" className="tc-name" text={a.nickname} width={250} max={64} wrap={false} />
                       <div className="tc-rule" />
                       <dl className="tc-stats">
                         <div className="tc-stats__wide">
                           <dt>{headline.label}</dt>
-                          <dd style={{ fontSize: fitPx(headline.value, 262, 38) }}>{headline.value}</dd>
+                          <Fit as="dd" text={headline.value} width={262} max={38} />
                         </div>
                         {summary.map((st, i) => (
                           <div key={st.label}>
                             <dt>{st.label}</dt>
-                            <dd style={{ fontSize: fitPx(st.value, i % 2 ? 122 : 132, 38) }}>{st.value}</dd>
+                            <Fit as="dd" text={st.value} width={i % 2 ? 122 : 132} max={38} />
                           </div>
                         ))}
                       </dl>
@@ -368,7 +441,7 @@ export function ClosingSlide({ slide, onReplay, onShareWrapped }: SlideProps) {
                         {song && <SafeImage src={song.image} alt="" seed={song.album ?? song.title} className="tc-foot__img" />}
                         <div>
                           <span>{footLabel}</span>
-                          <b style={{ fontSize: fitPx(footValue, song ? 180 : 262, 28) }}>{footValue}</b>
+                          <Fit as="b" text={footValue} width={song ? 180 : 262} max={28} />
                         </div>
                       </div>
                       <Tab year={data.year} line={line} score={score} />
