@@ -9,18 +9,40 @@ import {
 } from "react";
 import { SlideFrame, fitStyle } from "../common/SlideFrame";
 import { SlideLottie } from "../common/SlideLottie";
-import { Pop, Reveal, Words } from "../common/motion";
+import { Reveal, Words } from "../common/motion";
 import { SafeImage } from "../common/SafeImage";
 import { StaticContext, useWrapped } from "../common/context";
-import { longestWord, pad2 } from "../../utils/format";
+import { longestWord } from "../../utils/format";
 import type { SlideProps } from "./types";
 
-const TITLE = "Best Moments with CeeBee";
+const TITLE = "Best Moments";
+
+/** Sets the numbers in a sentence in the bright ink ("812 commits in 96 days"). */
+function Highlighted({ text }: { text: string }) {
+  return (
+    <>
+      {text.split(/(\d[\d,.:]*)/).map((part, i) =>
+        i % 2 ? (
+          <strong key={i} className="moments__num">
+            {part}
+          </strong>
+        ) : (
+          part
+        ),
+      )}
+    </>
+  );
+}
 
 /**
- * The student's photos in a carousel. Swipe (touch), drag (mouse), arrow keys
- * (when focused) or the dots move between photos. The carousel is marked data-ui so
- * a swipe on it moves photos rather than slides. Exports show the first photo.
+ * The student's photos in a carousel, laid out like a ranked "top item"
+ * story: a "#n" rank for the photo on show, the title in extra-wide type, a
+ * small subtitle, the photo as a crisp square, and the caption underneath
+ * with its numbers in the bright ink. All text is one coral ink.
+ *
+ * Swipe (touch), drag (mouse), arrow keys (when focused) or the dots move
+ * between photos. The carousel is marked data-ui so a swipe on it moves
+ * photos rather than slides. Exports show the first photo.
  */
 export function MomentsSlide({ slide }: SlideProps) {
   const { data } = useWrapped();
@@ -96,16 +118,28 @@ export function MomentsSlide({ slide }: SlideProps) {
 
   if (count === 0) return null;
 
+  /** The photo on show (exports always show the first). */
+  const shown = isStatic ? 0 : Math.min(index, count - 1);
+  const sentence = (isStatic ? moments[0] : current).caption ?? `Moment ${shown + 1} of ${count} with CeeBee.`;
+
   return (
-    <SlideFrame tone={slide.tone} background={<SlideLottie kind={slide.kind} tone={slide.tone} />}>
+    <SlideFrame tone={slide.tone} ink={slide.ink} background={<SlideLottie kind={slide.kind} tone={slide.tone} ink={slide.ink} />}>
       <div className="moments">
         <div className="moments__head">
-          <h2 className="mega moments__title" style={fitStyle(longestWord(TITLE))}>
+          <Reveal delay={0.05} className="moments__rank">
+            <span key={shown} className="moments__rank-num">
+              #{shown + 1}
+            </span>
+          </Reveal>
+          <h2 className="moments__title" style={fitStyle(longestWord(TITLE), 1.02)}>
             <Words text={TITLE} delay={0.15} />
           </h2>
+          <Reveal delay={0.35} className="moments__sub">
+            with CeeBee · {count} {count === 1 ? "photo" : "photos"}
+          </Reveal>
         </div>
 
-        <Reveal delay={0.45} y={50} rotate={-2} className="moments__frame">
+        <Reveal delay={0.45} y={40} className="moments__frame">
           <div className="moments__card" data-ui>
             <div
               ref={track}
@@ -119,7 +153,7 @@ export function MomentsSlide({ slide }: SlideProps) {
               tabIndex={isStatic ? -1 : 0}
               role="group"
               aria-roledescription="carousel"
-              aria-label={`${TITLE}: photo ${index + 1} of ${count}`}
+              aria-label={`${TITLE} with CeeBee: photo ${index + 1} of ${count}`}
             >
               {(isStatic ? moments.slice(0, 1) : moments).map((m, i) => (
                 <div
@@ -140,19 +174,15 @@ export function MomentsSlide({ slide }: SlideProps) {
                 </div>
               ))}
             </div>
-
-            {count > 1 && (
-              <Pop delay={0.9} className="sticker moments__count">
-                {pad2((isStatic ? 0 : index) + 1)} / {pad2(count)}
-              </Pop>
-            )}
           </div>
         </Reveal>
 
         <div className="moments__foot">
-          <p className="lede moments__caption" aria-live="polite">
-            {(isStatic ? moments[0] : current).caption ?? " "}
-          </p>
+          <Reveal delay={0.9} className="moments__caption">
+            <p key={shown} aria-live="polite">
+              <Highlighted text={sentence} />
+            </p>
+          </Reveal>
           {count > 1 && !isStatic && (
             <div className="moments__dots" data-ui role="tablist" aria-label="Choose a photo">
               {moments.map((_, i) => (

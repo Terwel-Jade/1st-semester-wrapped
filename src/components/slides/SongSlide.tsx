@@ -13,7 +13,7 @@ export function SongSlide({ slide }: SlideProps) {
   const byline = [song.artist, song.album].filter(Boolean).join(" by ");
 
   return (
-    <SlideFrame tone={slide.tone} background={<SlideLottie kind={slide.kind} tone={slide.tone} />}>
+    <SlideFrame tone={slide.tone} ink={slide.ink} background={<SlideLottie kind={slide.kind} tone={slide.tone} ink={slide.ink} />}>
       <div className="song">
         <div className="song__stage">
           <Reveal x={-90} y={0} delay={0.55} className="song__disc-wrap">
@@ -29,7 +29,7 @@ export function SongSlide({ slide }: SlideProps) {
           </Reveal>
         </div>
         <div className="song__text">
-          <h2 className="mega song__title" style={fitStyle(longestWord(song.title))}>
+          <h2 className="mega song__title" style={fitStyle(longestWord(song.title), 1)}>
             <Words text={song.title} delay={0.25} />
           </h2>
           {byline && (

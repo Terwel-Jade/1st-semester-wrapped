@@ -12,7 +12,7 @@ export function StandingSlide({ slide }: SlideProps) {
   const nick = data.achiever.nickname;
 
   return (
-    <SlideFrame tone={slide.tone} background={<SlideLottie kind={slide.kind} tone={slide.tone} />}>
+    <SlideFrame tone={slide.tone} ink={slide.ink} background={<SlideLottie kind={slide.kind} tone={slide.tone} ink={slide.ink} />}>
       <div className="standing">
         <div className="standing__visual">
           <Reveal y={60} className="standing__imgwrap">
@@ -32,7 +32,7 @@ export function StandingSlide({ slide }: SlideProps) {
           <Reveal className="kicker" delay={0.1}>
             Your academic standing
           </Reveal>
-          <h2 className="mega standing__label" style={fitStyle(longestWord(s.label), 0.7)}>
+          <h2 className="mega standing__label" style={fitStyle(longestWord(s.label), 1)}>
             <Words text={s.label} delay={0.25} />
           </h2>
           {s.gwa !== undefined && (

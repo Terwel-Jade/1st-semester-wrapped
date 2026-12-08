@@ -4,7 +4,7 @@
  * Walks the JSON and rewrites every colour it finds (shape fills "fl", strokes
  * "st", gradient fills "gf" and gradient strokes "gs", static or keyframed).
  * Each colour's luminance picks a place on a ramp that starts at black and
- * climbs through three colours, so blacks stay black and brighter parts take
+ * climbs through the given colours, so blacks stay black and brighter parts take
  * the colours in turn. Gradients are resampled into several stops first, so a
  * plain white → black gradient becomes a multi-colour one.
  */
@@ -24,8 +24,8 @@ function parseHex(hex: string): RGB {
 
 const luma = (r: number, g: number, b: number) => 0.2126 * r + 0.7152 * g + 0.0722 * b;
 
-/** black → c1 → c2 → c3, evenly spaced along brightness 0–1. */
-function makeRamp(colors: [string, string, string]): (l: number) => RGB {
+/** black → c1 → c2 → … → cN, evenly spaced along brightness 0–1. */
+function makeRamp(colors: readonly string[]): (l: number) => RGB {
   const stops: RGB[] = [[0, 0, 0], ...colors.map(parseHex)];
   return (l) => {
     const x = Math.min(1, Math.max(0, l)) * (stops.length - 1);
@@ -40,7 +40,7 @@ function makeRamp(colors: [string, string, string]): (l: number) => RGB {
 /** Lottie colour values are 0–1, but a few exporters write 0–255. */
 const scaleOf = (rgb: number[]) => (Math.max(rgb[0], rgb[1], rgb[2]) > 1 ? 255 : 1);
 
-export function recolorLottie<T extends object>(data: T, colors: [string, string, string]): T {
+export function recolorLottie<T extends object>(data: T, colors: readonly string[]): T {
   const ramp = makeRamp(colors);
   const root = JSON.parse(JSON.stringify(data)) as Json;
 

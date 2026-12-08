@@ -223,7 +223,6 @@ code {
 .facts dd,
 .achv__main strong,
 .achv__main small,
-.closing__rowtext strong,
 .sp-album__lede,
 .sp-track__tag,
 .notfound__msg {
@@ -232,7 +231,6 @@ code {
 
 .open__intro,
 .message__text,
-.closing__message,
 .song__note,
 .standing__award,
 .fact__text {
@@ -853,10 +851,17 @@ html:has(.app) body {
   height: 100%;
 }
 
-/* Small acid finish: the acid pools' saturate + contrast, plus a slow liquid
-   drift and a slight hue shimmer around the student's colours. */
+/* Wrapped layout: the art lives in the top and bottom bands and bleeds off
+   the edges; it fades to the ground through the middle, where the text sits. */
+.stage .slide-lottie {
+  -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 16%, rgba(0, 0, 0, 0.06) 36%, rgba(0, 0, 0, 0.06) 62%, #000 82%, #000 100%);
+  mask-image: linear-gradient(to bottom, #000 0%, #000 16%, rgba(0, 0, 0, 0.06) 36%, rgba(0, 0, 0, 0.06) 62%, #000 82%, #000 100%);
+}
+
+/* Small finish: a light lift and a slow liquid drift. No hue shimmer, so the
+   art keeps the colourway paired with the slide's ink. */
 .slide-lottie--acid {
-  filter: blur(var(--blur, 0px)) saturate(145%) contrast(125%);
+  filter: blur(var(--blur, 0px)) saturate(115%) contrast(110%);
   animation: lottie-acid 14s ease-in-out infinite alternate;
 }
 
@@ -875,12 +880,12 @@ html:has(.app) body {
 @keyframes lottie-acid {
   from {
     transform: translate(-1cqmin, 0.8cqmin) scale(1.02) rotate(-1.5deg);
-    filter: blur(var(--blur, 0px)) saturate(140%) contrast(125%) hue-rotate(-10deg);
+    filter: blur(var(--blur, 0px)) saturate(112%) contrast(110%);
   }
 
   to {
     transform: translate(1.2cqmin, -1cqmin) scale(1.06) rotate(1.5deg);
-    filter: blur(var(--blur, 0px)) saturate(160%) contrast(130%) hue-rotate(10deg);
+    filter: blur(var(--blur, 0px)) saturate(120%) contrast(112%);
   }
 }
 
@@ -1333,49 +1338,64 @@ html:has(.app) body {
   max-width: 20em;
 }
 
-/* ---------- Slide: Achievements ---------- */
+/* ---------- Slide: Achievements (ranked list) ---------- */
 
 .achv {
+  /* The slide's ink; the top entry is set in paper. */
+  --a-ink: var(--w-ink);
+  --a-ink-soft: var(--w-soft);
   flex: 1;
   display: flex;
   flex-direction: column;
-  gap: var(--sp-6);
+  gap: var(--sp-5);
+  color: var(--a-ink);
 }
 
 .achv__head {
   display: flex;
   flex-direction: column;
   gap: var(--sp-2);
+  text-align: center;
 }
 
 .achv__title {
-  line-height: 0.86;
+  --fitw: 84cqw;
+  margin: 0;
+  font-family: "Anybody", sans-serif;
+  font-stretch: 150%;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.005em;
+  color: var(--a-ink);
 }
 
 .achv__list {
   flex: 1;
   list-style: none;
   margin: 0;
-  padding: var(--sp-4) 0 0;
+  padding: 0;
   display: flex;
   flex-direction: column;
-  justify-content: space-evenly;
-  gap: var(--sp-4);
+  justify-content: center;
+  gap: max(10px, 3.6cqw);
 }
 
+/* Rank number, then the entry, left-aligned like a chart. */
 .achv__row {
   display: flex;
   align-items: baseline;
-  gap: var(--sp-4);
+  gap: max(8px, 3cqw);
+  text-align: left;
 }
 
 .achv__num {
+  flex: none;
+  min-width: 1.4ch;
+  font-weight: 500;
+  font-size: max(13px, 3.8cqw);
   font-variant-numeric: tabular-nums;
-  min-width: 2.1ch;
-  font-weight: 800;
-  font-size: var(--fs-md);
-  line-height: 0.95;
-  letter-spacing: -0.04em;
+  line-height: 1;
+  color: var(--a-ink);
 }
 
 .achv__main {
@@ -1383,23 +1403,45 @@ html:has(.app) body {
   min-width: 0;
   display: flex;
   flex-direction: column;
-  gap: var(--sp-1);
+  gap: 0.35em;
 }
 
+/* Entry titles in extra-wide heavy type. */
 .achv__main strong {
+  font-family: "Anybody", sans-serif;
+  font-stretch: 150%;
   font-weight: 800;
-  font-size: var(--fs-md);
-  line-height: 1.15;
+  font-size: max(15px, 5.2cqw);
+  line-height: 1.08;
+  letter-spacing: -0.005em;
   overflow-wrap: break-word;
+  color: var(--a-ink);
 }
 
 .achv__main small {
-  font-family: var(--f-display);
   font-weight: 500;
-  color: color-mix(in srgb, var(--fg) 72%, transparent);
-  font-size: var(--fs-sm);
+  font-size: max(11px, 3cqw);
   line-height: 1.35;
-  opacity: 0.9;
+  color: var(--a-ink-soft);
+}
+
+/* The top entry leads the list in paper, like the reference's #1. */
+.achv__row.is-top .achv__num,
+.achv__row.is-top .achv__main strong {
+  color: var(--fg);
+}
+
+.achv__row.is-top .achv__main small {
+  color: color-mix(in srgb, var(--fg) 75%, transparent);
+}
+
+/* Six or more entries: tighter type so the list still fits. */
+.achv--long .achv__main strong {
+  font-size: max(13px, 4.3cqw);
+}
+
+.achv--long .achv__list {
+  gap: max(8px, 2.6cqw);
 }
 
 /* ---------- Slide: Song for the semester ---------- */
@@ -1554,267 +1596,826 @@ html:has(.app) body {
   letter-spacing: 0.02em;
 }
 
-/* ---------- Slide: Closing ---------- */
+/* ---------- Slide: Closing (the semester card) ----------
+   A trading card in card points (349 x 489), scaled to fit by the slide.
+   Sealed it looks like a regular card: black plate, gold tab. The reveal
+   spins it twice and lands it on its back, holographic, with the summary. */
 
-.closing {
+.finale {
   flex: 1;
+  min-height: 0;
   display: flex;
   flex-direction: column;
-  justify-content: center;
-  justify-content: safe center;
-  gap: var(--sp-4);
-}
-
-.closing__kicker {
-  flex: none;
-}
-
-/* Hero: the song cover, with two tinted cards fanned out behind it.
-   The hero takes only the height the text leaves over (it is a size
-   container, so the stack below is sized in the hero's own cq units),
-   and the stack keeps ~13% clear on each side for the fanned cards. */
-.closing__hero {
-  position: relative;
-  flex: 1 1 0;
-  /* Never collapse to nothing; on very short screens the slide clips at the bottom instead of overlapping. */
-  min-height: 18cqh;
-  container-type: size;
-  display: flex;
   align-items: center;
-  justify-content: center;
+  gap: var(--sp-3);
+  text-align: center;
 }
 
-.closing__stack {
-  position: relative;
-  z-index: 1;
-  width: min(62cqw, 74cqh);
-  aspect-ratio: 1;
-}
-
-.closing__card {
-  position: absolute;
-  inset: 0;
-  border-radius: 1cqmin;
-}
-
-.closing__card--a {
-  background: var(--alt);
-  transform: translate(7%, -5%) rotate(9deg);
-}
-
-.closing__card--b {
-  background: var(--hl);
-  transform: translate(-6%, 4%) rotate(-7deg);
-}
-
-.closing__cover {
-  position: relative;
-  z-index: 1;
-  width: 100%;
-  aspect-ratio: 1;
-  border-radius: 1cqmin;
-  overflow: hidden;
-  box-shadow: 0 2cqmin 5cqmin rgb(0 0 0 / 0.35);
-}
-
-.closing--nosong .closing__cover {
-  border-radius: 50%;
-}
-
-.closing--nosong .closing__card {
-  border-radius: 50%;
-}
-
-/* With a song: the photo on the left and a record sliding out from behind it
-   on the right, its label the song cover. The pair (the deck) is 1.65:1; the
-   photo is 56% of its width, the record 54%, so the whole label stays clear
-   of the (slightly tilted) photo. Sized by the hero (a size container) like the single photo. */
-.closing__deck {
-  position: relative;
-  width: min(92cqw, 120cqh);
-  aspect-ratio: 1.65;
-}
-
-.closing__deck--solo {
-  display: contents;
-}
-
-.closing .closing__deck:not(.closing__deck--solo) .closing__stack {
-  position: absolute;
-  left: 0;
-  top: 3.8%;
-  width: 56%;
-}
-
-.closing__record-wrap {
-  position: absolute;
-  z-index: 0;
-  right: 0;
-  top: 5.4%;
-  width: 54%;
-  aspect-ratio: 1;
-}
-
-.closing__record {
-  position: relative;
-  display: grid;
-  place-items: center;
-  width: 100%;
-  aspect-ratio: 1;
-  border-radius: 50%;
-  background: repeating-radial-gradient(circle, #1c1c1c 0 1.1%, #090909 1.1% 2.2%);
-  box-shadow:
-    0 2cqmin 5cqmin rgb(0 0 0 / 0.45),
-    0 0 6cqmin color-mix(in srgb, var(--alt) 35%, transparent);
-  animation: vinyl-spin 24s linear infinite;
-}
-
-/* Spindle hole through the label. */
-.closing__record::after {
-  content: "";
-  position: absolute;
-  width: 4%;
-  aspect-ratio: 1;
-  border-radius: 50%;
-  background: var(--bg);
-  box-shadow: 0 0 0 0.3cqmin rgb(0 0 0 / 0.5);
-}
-
-/* Light catching the grooves; it stays put while the record turns. */
-.closing__record-wrap::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  border-radius: 50%;
-  pointer-events: none;
-  background: conic-gradient(from 20deg, transparent 0 8%, rgb(255 255 255 / 0.1) 13%, transparent 20% 52%, rgb(255 255 255 / 0.08) 60%, transparent 68%);
-}
-
-.closing__label {
-  width: 46%;
-  aspect-ratio: 1;
-  border-radius: 50%;
-}
-
-.closing__body {
-  flex: none;
+.finale__head {
   display: flex;
   flex-direction: column;
-  gap: var(--sp-4);
-  min-width: 0;
-}
-
-.closing__recap {
-  display: flex;
-  flex-direction: column;
-  gap: inherit;
-  min-width: 0;
-}
-
-.closing__head {
-  display: flex;
-  flex-direction: column;
+  align-items: center;
   gap: var(--sp-1);
 }
 
-.closing__title {
-  --fitw: 86cqw;
-  line-height: 0.9;
-}
-
-.closing__byline {
-  font-family: var(--f-mono);
-  font-size: var(--fs-sm);
-  letter-spacing: 0.02em;
-  opacity: 0.85;
-}
-
-/* Numbered recap, like a top-five list. */
-.closing__list {
-  list-style: none;
+.finale__title {
   margin: 0;
-  padding: 0;
-  display: flex;
-  flex-direction: column;
-  gap: var(--sp-3);
-}
-
-.closing__row {
-  display: flex;
-  align-items: baseline;
-  gap: var(--sp-3);
-  min-width: 0;
-}
-
-.closing__num {
-  font-variant-numeric: tabular-nums;
-  flex: none;
-  width: 1.4em;
-  font-family: var(--f-mono);
-  font-weight: 500;
-  font-size: var(--fs-sm);
-  color: var(--hl);
-}
-
-.closing__rowtext {
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-  gap: 0.5cqmin;
-}
-
-.closing__rowtext small {
-  font-family: var(--f-mono);
-  font-size: var(--fs-sm);
-  letter-spacing: 0.02em;
-  opacity: 0.75;
-}
-
-.closing__rowtext strong {
+  font-family: "Anybody", var(--f-display);
+  font-stretch: 150%;
   font-weight: 800;
-  font-size: var(--fs-md);
-  line-height: 1.15;
-  overflow-wrap: break-word;
+  font-size: max(16px, 5.6cqw);
+  line-height: 1.1;
+  letter-spacing: -0.01em;
+  color: var(--w-ink);
+  animation: finale-rise 0.9s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
-.closing__rowtext em {
-  font-style: normal;
-  font-family: var(--f-mono);
-  font-size: var(--fs-sm);
-  opacity: 0.85;
+.finale__sub {
+  margin: 0;
+  max-width: 80cqw;
+  font-weight: 600;
+  font-size: max(12px, 3.5cqw);
+  line-height: 1.3;
+  text-wrap: balance;
+  color: var(--w-soft);
 }
 
-.closing__message {
-  font-size: var(--fs-md);
-  line-height: 1.25;
-  max-width: 18em;
+@keyframes finale-rise {
+  from {
+    opacity: 0;
+    transform: translateY(0.9em);
+  }
 }
 
-.closing__actions {
+/* The card takes whatever height is left. */
+.finale__fit {
+  position: relative;
+  flex: 1 1 0;
+  min-height: 0;
+  width: 100%;
+  overflow: visible;
+}
+
+.finale__box {
+  /* Out of flow, so the slot's size comes only from the free space and the
+     card's scale (set from that size) can never push the layout. */
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+}
+
+.finale__scale {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 349px;
+  height: 489px;
+  transform-origin: 0 0;
+}
+
+.finale__glow {
+  position: absolute;
+  inset: -20% -25%;
+  opacity: 0;
+  filter: blur(26px);
+  pointer-events: none;
+  background: radial-gradient(48% 46% at 50% 50%, color-mix(in srgb, var(--c1, #9c9af0) 70%, #fff), var(--c1, #7b76c9) 38%, transparent 72%);
+}
+
+.ph-reveal .finale__glow {
+  animation: finale-glow 2.3s linear both;
+}
+
+.ph-done .finale__glow {
+  opacity: 0.22;
+  transition: opacity 800ms linear;
+}
+
+@keyframes finale-glow {
+  0%,
+  22% {
+    opacity: 0;
+  }
+
+  58% {
+    opacity: 0.55;
+  }
+
+  76% {
+    opacity: 1;
+  }
+
+  88% {
+    opacity: 0.5;
+  }
+
+  100% {
+    opacity: 0.22;
+  }
+}
+
+.finale__foot {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--sp-3);
+}
+
+.finale__hint {
+  margin: 0;
+  min-height: 1.3em;
+  font-weight: 600;
+  font-size: max(11px, 3.2cqw);
+  color: #fff;
+  animation: finale-fade 400ms linear 700ms both;
+}
+
+@keyframes finale-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+.finale__actions {
   display: flex;
   flex-wrap: wrap;
+  justify-content: center;
   gap: var(--sp-2) var(--sp-3);
-  margin-top: var(--sp-2);
+}
+
+/* ---- The card ---- */
+
+/* Pops up from below: overshoots upward, then settles. */
+.tc-launch {
+  position: absolute;
+  inset: 0;
+  perspective: 1500px;
+  animation: tc-launch 1.08s both;
+}
+
+@keyframes tc-launch {
+  0% {
+    transform: translateY(160%);
+    animation-timing-function: cubic-bezier(0.2, 0.7, 0.3, 1);
+  }
+
+  21% {
+    transform: translateY(-14%);
+    animation-timing-function: cubic-bezier(0.15, 0.6, 0.3, 1);
+  }
+
+  100% {
+    transform: none;
+  }
+}
+
+.tc-flip {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+  transition: transform 450ms cubic-bezier(0.16, 1, 0.3, 1);
+  cursor: pointer;
+  outline: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.tc-flip:focus-visible {
+  outline: none;
+  box-shadow: none;
+}
+
+.tc-flip:focus-visible .tc-shapes {
+  filter: drop-shadow(0 0 0 #fff) drop-shadow(0 0 6px var(--w-ink));
+}
+
+/* Sealed cards breathe a little to say "tap me". */
+.ph-sealed .tc-flip {
+  animation: tc-breathe 2.4s ease-in-out 1.2s infinite;
+}
+
+@keyframes tc-breathe {
+  50% {
+    transform: scale(1.025);
+  }
+}
+
+/* Two turns with a wobble, landing on the back (540deg). */
+.tc-flip.spin {
+  animation: tc-spin 2.3s linear both;
+}
+
+@keyframes tc-spin {
+  0% {
+    transform: rotateY(0deg) scale(1.03);
+    animation-timing-function: cubic-bezier(0.3, 0.6, 0.4, 1);
+  }
+
+  22% {
+    transform: rotateY(360deg) scale(1.03);
+    animation-timing-function: ease-in-out;
+  }
+
+  40% {
+    transform: rotateY(368deg) scale(1.12);
+    animation-timing-function: ease-in-out;
+  }
+
+  58% {
+    transform: rotateY(352deg) scale(1.2);
+    animation-timing-function: ease-in-out;
+  }
+
+  65% {
+    transform: rotateY(360deg) scale(1.2);
+    animation-timing-function: cubic-bezier(0.4, 0, 0.3, 1);
+  }
+
+  87%,
+  100% {
+    transform: rotateY(540deg) scale(1);
+  }
+}
+
+.tc {
+  /* The student's colours (--c1 primary, --c2 secondary, --c3 accent) are set
+     inline from their theme, the same three their slides use. */
+  --accent: color-mix(in srgb, var(--c2) 78%, #fff);
+  --tab: linear-gradient(
+    var(--c2),
+    color-mix(in srgb, var(--c2) 50%, var(--c1)) 30%,
+    var(--c1) 55%,
+    color-mix(in srgb, var(--c1) 50%, var(--c3)) 78%,
+    var(--c3)
+  );
+  /* Shadow under pearl type on the foil: a deep shade of the primary. */
+  --deep: color-mix(in srgb, var(--c1) 30%, #120c1c);
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+  transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+  font-family: "Anybody", var(--f-display);
+  text-align: left;
+}
+
+.tc.holo {
+  --accent: #f7f4ee;
+}
+
+.tc-face {
+  position: absolute;
+  inset: 0;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  color: var(--accent);
+  transition: color 800ms linear;
+}
+
+.tc-face.back {
+  transform: rotateY(180deg);
+}
+
+/* Images on a turned face get their own layer; without it Chrome's software
+   renderer paints them black once the card is flipped. */
+.tc-face .art {
+  transform: translateZ(0.5px);
+}
+
+/* Exports: the PNG renderer ignores 3D, so the card is drawn flat, summary
+   side only (the front face is not rendered at all). */
+.tc.flat,
+.tc.flat .tc-face.back,
+.tc.flat .tc-face .art {
+  transform: none;
+}
+
+.tc-face.back .tc-shapes,
+.tc-face.back .tc-dust {
+  transform: scaleX(-1);
+}
+
+.tc-shapes {
+  position: absolute;
+  inset: 0;
+  filter: drop-shadow(0 10px 18px rgba(0, 0, 0, 0.5));
+}
+
+.tc-plate {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: #131313;
+  clip-path: path("M120 0H335A14 14 0 0 1 349 14V472A17 17 0 0 1 332 489H25A25 25 0 0 1 0 464V120A120 120 0 0 1 120 0Z");
+}
+
+.tc-tab {
+  position: absolute;
+  inset: 0;
+  background: var(--tab);
+  transition: opacity 800ms linear;
+  clip-path: path("M285 0H335A14 14 0 0 1 349 14V472A17 17 0 0 1 332 489H306V219C306 205 285 206 285 192Z");
+}
+
+/* Holographic, the tab is the same plate under a white veil. */
+.tc.holo .tc-tab {
+  background: linear-gradient(rgba(255, 255, 255, 0.2), rgba(255, 255, 255, 0.08) 45%, rgba(255, 255, 255, 0.16));
+}
+
+/* Light on the dark card: one soft specular that follows the tilt. */
+.tc-sheen {
+  position: absolute;
+  inset: 0;
+  mix-blend-mode: screen;
+  background: radial-gradient(46% 38% at var(--mx, 30%) var(--my, 20%), color-mix(in srgb, var(--c1) 16%, transparent), transparent 72%);
+}
+
+/* The holographic plate: measured gradient, then foil layers that move with the light. */
+.h-base,
+.h-foil,
+.h-lines,
+.h-glitter,
+.h-glare {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transition: opacity 800ms linear;
+}
+
+.h-base {
+  background:
+    radial-gradient(60% 30% at 0% 0%, var(--c2) 0%, color-mix(in srgb, var(--c2) 80%, transparent) 30%, color-mix(in srgb, var(--c2) 35%, transparent) 55%, transparent 80%),
+    radial-gradient(50% 24% at 100% 0%, color-mix(in srgb, var(--c3) 55%, #fff) 0%, color-mix(in srgb, var(--c3) 40%, transparent) 40%, transparent 80%),
+    radial-gradient(40% 24% at 100% 100%, var(--c3) 0%, color-mix(in srgb, var(--c3) 70%, transparent) 46%, transparent 82%),
+    linear-gradient(
+      170deg,
+      color-mix(in srgb, var(--c2) 60%, #fff) 0%,
+      color-mix(in srgb, var(--c3) 70%, var(--c2)) 12%,
+      color-mix(in srgb, var(--c1) 80%, #1c1424) 26%,
+      color-mix(in srgb, var(--c1) 55%, #1c1424) 42%,
+      color-mix(in srgb, var(--c1) 42%, #1c1424) 64%,
+      color-mix(in srgb, var(--c1) 55%, #1c1424) 84%,
+      color-mix(in srgb, var(--c1) 55%, var(--c3)) 100%
+    );
+}
+
+.h-foil {
+  mix-blend-mode: color-dodge;
+  background: repeating-linear-gradient(
+    118deg,
+    transparent 0%,
+    color-mix(in srgb, var(--c1) 80%, transparent) 5%,
+    color-mix(in srgb, var(--c2) 80%, transparent) 10%,
+    color-mix(in srgb, var(--c3) 80%, transparent) 15%,
+    color-mix(in srgb, var(--c3) 45%, rgb(255 255 255 / 0.8)) 20%,
+    color-mix(in srgb, var(--c1) 80%, transparent) 25%,
+    transparent 31%,
+    transparent 40%
+  );
+  background-size: 300% 300%;
+  background-position: var(--mx, 50%) var(--my, 50%);
+  mask-image: radial-gradient(90% 80% at var(--mx, 50%) var(--my, 50%), #000 0%, rgba(0, 0, 0, 0.35) 55%, rgba(0, 0, 0, 0.08) 100%);
+}
+
+.h-lines {
+  mix-blend-mode: overlay;
+  background:
+    repeating-linear-gradient(118deg, rgba(255, 255, 255, 0.5) 0 1px, rgba(255, 255, 255, 0) 1px 3.5px),
+    repeating-linear-gradient(28deg, rgba(0, 0, 0, 0.18) 0 1px, rgba(0, 0, 0, 0) 1px 5px);
+}
+
+.h-glitter {
+  mix-blend-mode: color-dodge;
+  background-size: 220px 220px;
+  background-position: calc(var(--mx, 50%) * -0.6) calc(var(--my, 50%) * -0.6);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='s' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.15' numOctaves='1' seed='7' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  22 0 0 0 -15.2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23s)'/%3E%3C/svg%3E");
+  mask-image: radial-gradient(70% 60% at var(--mx, 50%) var(--my, 50%), #000 0%, rgba(0, 0, 0, 0.3) 60%, transparent 100%);
+}
+
+.h-glare {
+  mix-blend-mode: soft-light;
+  background: radial-gradient(58% 46% at var(--mx, 50%) var(--my, 50%), rgba(255, 255, 255, 0.95), rgba(255, 255, 255, 0.25) 42%, rgba(255, 255, 255, 0) 72%);
+}
+
+.tc.holo .h-base {
+  opacity: 1;
+}
+
+.tc.holo .h-foil {
+  opacity: 0.34;
+}
+
+.tc.holo .h-lines {
+  opacity: 0.42;
+}
+
+.tc.holo .h-glitter {
+  opacity: 0.9;
+}
+
+.tc.holo .h-glare {
+  opacity: 0.55;
+}
+
+.tc.holo .tc-sheen {
+  opacity: 0;
+}
+
+/* Keep the pearl type readable when the light passes over it. */
+.tc.holo .tc-name {
+  filter: drop-shadow(0 1px 5px color-mix(in srgb, var(--deep) 70%, transparent));
+}
+
+.tc.holo .tc-stats,
+.tc.holo .tc-foot {
+  text-shadow:
+    0 1px 2px color-mix(in srgb, var(--deep) 90%, transparent),
+    0 1px 8px color-mix(in srgb, var(--deep) 85%, transparent);
+}
+
+/* Dust */
+.tc-dust {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.tc-dust i {
+  position: absolute;
+  background:
+    linear-gradient(currentColor, currentColor) center / 1px 100% no-repeat,
+    linear-gradient(currentColor, currentColor) center / 100% 1px no-repeat;
+}
+
+.tc-dust i.tw {
+  animation: tc-twinkle 2.6s ease-in-out infinite;
+}
+
+@keyframes tc-twinkle {
+  0%,
+  100% {
+    opacity: 0.08;
+  }
+
+  50% {
+    opacity: 0.85;
+  }
+}
+
+/* Photo in a silver ring */
+.tc-photo {
+  position: absolute;
+  left: 23px;
+  top: 24px;
+  width: 240px;
+  height: 240px;
+  border-radius: 50%;
+  padding: 3px;
+  background: conic-gradient(from 200deg, #c0c0c8, #74747d, #f3f3f6, #909098, #d8d8de, #6f6f78, #ececf0, #909098, #c0c0c8);
+}
+
+.tc-photo__img {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  overflow: hidden;
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.35);
+}
+
+.tc-photo::after {
+  content: "";
+  position: absolute;
+  inset: 3px;
+  border-radius: 50%;
+  pointer-events: none;
+  box-shadow: inset -22px -30px 60px rgba(0, 0, 0, 0.5), inset 16px 18px 44px rgba(255, 255, 255, 0.16);
+  background: radial-gradient(38% 30% at 32% 24%, rgba(255, 255, 255, 0.45), rgba(255, 255, 255, 0) 70%);
+}
+
+/* Type: tall condensed for names and values, tiny wide caps for labels. */
+.tc-name,
+.tc-stats dd,
+.tc-foot b,
+.tc-wm {
+  font-stretch: 50%;
+  font-weight: 800;
+  font-variation-settings: "wdth" 50, "wght" 800;
+}
+
+.tc-name {
+  position: absolute;
+  left: 17px;
+  top: 300px;
+  height: 70px;
+  display: flex;
+  align-items: flex-end;
+  line-height: 1;
+  white-space: nowrap;
+  letter-spacing: -0.005em;
+}
+
+.tc-rule {
+  position: absolute;
+  left: 16px;
+  top: 386px;
+  width: 262px;
+  height: 1.5px;
+  background: var(--accent);
+  opacity: 0.85;
+}
+
+.tc-rule::after {
+  content: "";
+  position: absolute;
+  left: 42px;
+  top: 0;
+  width: 50px;
+  height: 100%;
+  background: #fff;
+  filter: blur(0.4px);
+  opacity: 0.9;
+}
+
+.tc-stats {
+  position: absolute;
+  left: 16px;
+  top: 396px;
+  margin: 0;
+  display: grid;
+  grid-template-columns: 124px auto;
+}
+
+.tc-stats dt,
+.tc-foot span,
+.tc-ord,
+.tc-score,
+.tc-stats em {
+  font-stretch: 150%;
+  font-weight: 800;
+  font-variation-settings: "wdth" 150, "wght" 800;
+  text-transform: uppercase;
+}
+
+.tc-stats dt {
+  font-size: 11px;
+  line-height: 15px;
+  letter-spacing: 0.01em;
+}
+
+.tc-stats dd {
+  margin: 2px 0 0;
+  height: 44px;
+  line-height: 44px;
+  white-space: nowrap;
+}
+
+.tc-stats em {
+  display: inline-block;
+  margin-top: 1px;
+  padding: 2px 8px;
+  border-radius: 8px;
+  background: var(--accent);
+  color: #131313;
+  font-size: 9.5px;
+  line-height: 12px;
+  font-style: normal;
+  letter-spacing: 0.04em;
+  text-shadow: none;
+}
+
+/* Tab copy, rotated clockwise, black. */
+.tc-tabtext {
+  --narrow: 42.5px;
+  position: absolute;
+  right: 0;
+  top: 0;
+  width: 64px;
+  height: 100%;
+  color: #0b0b0b;
+  text-shadow: none;
+}
+
+.tc-tabtext > * {
+  position: absolute;
+}
+
+.tc-disc {
+  left: 19px;
+  top: 15px;
+  width: 26px;
+  height: 26px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: #0b0b0b;
+}
+
+.tc-disc svg {
+  width: 62%;
+  height: 62%;
+  fill: #e9e9e9;
+}
+
+.tc-wm {
+  left: 0;
+  top: 48px;
+  width: 64px;
+  writing-mode: vertical-rl;
+  white-space: nowrap;
+  font-size: 41px;
+  line-height: 64px;
+  font-variation-settings: "wdth" 50, "wght" 700;
+  font-weight: 700;
+}
+
+.tc-wm b {
+  margin-inline-end: 6px;
+  font-variation-settings: "wdth" 50, "wght" 900;
+  font-weight: 900;
+}
+
+.tc-ord,
+.tc-score {
+  left: calc(var(--narrow) - 9px);
+  width: 18px;
+  line-height: 18px;
+  writing-mode: vertical-rl;
+  white-space: nowrap;
+}
+
+.tc-ord {
+  top: 236px;
+  letter-spacing: 0.03em;
+}
+
+.tc-hair {
+  left: calc(var(--narrow) - 15px);
+  top: 386px;
+  width: 30px;
+  height: 1px;
+  background: rgba(0, 0, 0, 0.35);
+}
+
+.tc-score {
+  top: 412px;
+  font-size: 15px;
+}
+
+/* Back: plate mirrored, tab on the left, summary on the right. */
+.back .tc-tabtext {
+  --narrow: 21.5px;
+  right: auto;
+  left: 0;
+}
+
+.back .tc-name {
+  left: 79px;
+  top: 30px;
+  height: 64px;
+}
+
+.back .tc-rule {
+  left: 63px;
+  top: 106px;
+  width: 269px;
+}
+
+.back .tc-rule::after {
+  display: none;
+}
+
+.back .tc-stats {
+  left: 63px;
+  top: 116px;
+  grid-template-columns: 139px auto;
+  row-gap: 10px;
+}
+
+.tc-stats__wide {
+  grid-column: 1 / -1;
+}
+
+.back .tc-stats dd {
+  height: 46px;
+  line-height: 46px;
+  margin-top: 2px;
+}
+
+.tc-foot {
+  position: absolute;
+  left: 63px;
+  top: 384px;
+  display: flex;
+  gap: 15px;
+  align-items: center;
+}
+
+.tc-foot__img {
+  flex: none;
+  width: 80px;
+  height: 80px;
+}
+
+.tc-foot span {
+  display: block;
+  font-size: 11px;
+  line-height: 15px;
+}
+
+.tc-foot b {
+  display: block;
+  margin-top: 4px;
+  line-height: 1.15;
+  white-space: nowrap;
+}
+
+/* Chrome stars around the revealed card */
+.tc-star {
+  position: absolute;
+  z-index: 5;
+  pointer-events: none;
+  filter: drop-shadow(0 0 6px rgba(70, 150, 255, 0.35));
+  animation: tc-starpop 420ms cubic-bezier(0.3, 1.7, 0.5, 1) both;
+}
+
+.tc-star.tw {
+  animation:
+    tc-starpop 420ms cubic-bezier(0.3, 1.7, 0.5, 1) both,
+    tc-startw 1.9s ease-in-out infinite;
+}
+
+@keyframes tc-starpop {
+  from {
+    transform: scale(0);
+  }
+}
+
+@keyframes tc-startw {
+  50% {
+    opacity: 0.15;
+  }
 }
 
 /* ---------- Slide: Best moments (photo carousel) ---------- */
 
 .moments {
+  /* One ink for every word on the slide; numbers go full strength. */
+  --m-ink: var(--w-ink);
+  --m-ink-soft: var(--w-soft);
   flex: 1;
   display: flex;
   flex-direction: column;
   gap: var(--sp-4);
+  color: var(--m-ink);
 }
 
 .moments__head {
   display: flex;
   flex-direction: column;
-  gap: var(--sp-2);
+  gap: var(--sp-1);
+  text-align: center;
 }
 
+/* Small "#1" rank above the title; it changes with the photo on show. */
+.moments__rank {
+  font-family: "Anybody", sans-serif;
+  font-stretch: 150%;
+  font-weight: 800;
+  font-size: max(14px, 4.4cqw);
+  line-height: 1;
+  letter-spacing: 0.01em;
+}
+
+.moments__rank-num {
+  display: inline-block;
+  animation: moments-rise 0.6s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+/* Extra-wide heavy title, like the reference's track name. */
 .moments__title {
-  --fitw: 86cqw;
-  line-height: 0.88;
+  --fitw: 88cqw;
+  margin: 0;
+  font-family: "Anybody", sans-serif;
+  font-stretch: 150%;
+  font-weight: 800;
+  line-height: 0.95;
+  letter-spacing: -0.01em;
+  text-transform: none;
+  color: var(--m-ink);
+}
+
+.moments__sub {
+  font-size: max(12px, 3.4cqw);
+  font-weight: 500;
+  color: var(--m-ink-soft);
+}
+
+@keyframes moments-rise {
+  from {
+    opacity: 0;
+    transform: translateY(0.6em);
+  }
 }
 
 /* The photo takes whatever height is left, at a 4:5 portrait ratio. */
@@ -1829,8 +2430,10 @@ html:has(.app) body {
   position: relative;
   height: 100%;
   max-width: 100%;
-  aspect-ratio: 4 / 5;
-  box-shadow: 1.2cqmin 1.2cqmin 0 var(--hl);
+  aspect-ratio: 1;
+  /* Crisp square artwork: no border, shadow or rounding. */
+  border-radius: 0;
+  box-shadow: none;
 }
 
 .moments__track {
@@ -1869,13 +2472,6 @@ html:has(.app) body {
   height: 100%;
 }
 
-.moments__count {
-  position: absolute;
-  bottom: -1.5cqmin;
-  left: -1.5cqmin;
-  z-index: 3;
-}
-
 .moments__foot {
   display: flex;
   align-items: center;
@@ -1885,10 +2481,24 @@ html:has(.app) body {
 }
 
 .moments__caption {
+  max-width: 82cqw;
+  text-align: center;
+}
+
+.moments__caption p {
   margin: 0;
-  font-size: var(--fs-md);
-  line-height: 1.3;
+  font-size: max(13px, 3.8cqw);
+  font-weight: 500;
+  line-height: 1.35;
   text-wrap: balance;
+  color: var(--m-ink-soft);
+  animation: moments-rise 0.6s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+/* The numbers in the sentence: full-strength ink, one weight heavier. */
+.moments__num {
+  font-weight: 800;
+  color: var(--m-ink);
 }
 
 .moments__dots {
@@ -1916,13 +2526,143 @@ html:has(.app) body {
   width: 8px;
   height: 8px;
   border-radius: 99px;
-  background: color-mix(in srgb, var(--fg) 35%, transparent);
+  background: color-mix(in srgb, var(--w-ink) 35%, transparent);
   transition: width 0.25s var(--ease), background 0.25s;
 }
 
 .moments__dot.is-active::before {
   width: 20px;
-  background: var(--hl);
+  background: var(--w-ink);
+}
+
+/* ---------- Slides: Wrapped type pass ----------
+   Every slide sets its words in one ink. Key content (names, titles, the
+   grade, the quote, the fact, the song) is extra-wide heavy type at full
+   ink; labels and supporting lines are the normal-width face in the same
+   ink at 88% (--w-soft). The ink is set per slide by SlideFrame (see
+   utils/inks.ts), and the slide's art takes the paired colourway. */
+
+.stage .open,
+.stage .who,
+.stage .standing,
+.stage .message,
+.stage .fact,
+.stage .song,
+.stage .achv,
+.stage .moments,
+.stage .finale {
+  /* Accents on objects (photo offsets, cards, stickers) follow the ink too. */
+  --hl: var(--w-ink);
+  color: var(--w-soft);
+}
+
+/* Wide display: the giant headlines, in mixed case like the reference. */
+.stage .mega,
+.stage .standing__gwa,
+.stage .open__year,
+.stage .message__text,
+.stage .fact__text,
+.stage .facts dd,
+.stage .standing__award {
+  font-family: "Anybody", var(--f-display);
+  font-stretch: 150%;
+  font-weight: 800;
+  text-transform: none;
+}
+
+.stage .mega {
+  line-height: 0.95;
+  letter-spacing: -0.01em;
+  color: var(--w-ink);
+}
+
+/* Outlined headlines (the year, the surname) keep the ink as their stroke. */
+.stage .mega.outline,
+.stage .open__year {
+  color: var(--bg);
+  -webkit-text-stroke: max(2px, 0.45cqmin) var(--w-ink);
+  paint-order: stroke fill;
+  letter-spacing: 0;
+}
+
+.stage .open__year {
+  line-height: 0.95;
+}
+
+/* Kickers: the wide face at medium weight, above the headline. */
+.stage .open .kicker,
+.stage .who .kicker,
+.stage .standing .kicker {
+  font-family: "Anybody", var(--f-display);
+  font-stretch: 150%;
+  font-weight: 500;
+  font-size: max(12px, 3.6cqw);
+  letter-spacing: 0;
+  color: var(--w-soft);
+}
+
+/* Normal-width supporting text: labels, ledes, signatures. */
+.stage .facts dt,
+.stage .standing__stat small,
+.stage .message__sign,
+.stage .song__artist,
+.stage .open__intro,
+.stage .song__note {
+  font-family: var(--f-display);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: var(--w-soft);
+}
+
+/* Highlighted values in the ink, one weight heavier than their labels. */
+.stage .facts dd {
+  font-size: max(14px, 4.4cqw);
+  line-height: 1.15;
+  color: var(--w-ink);
+}
+
+.stage .standing__gwa {
+  letter-spacing: -0.02em;
+  color: var(--w-ink);
+}
+
+.stage .standing__award {
+  font-size: max(14px, 4.4cqw);
+  line-height: 1.2;
+  color: var(--w-ink);
+}
+
+/* Statements: the quote and the fun fact are the story. */
+.stage .message__mark {
+  font-family: "Anybody", var(--f-display);
+  font-stretch: 150%;
+  color: var(--w-ink);
+}
+
+.stage .message__text,
+.stage .fact__text {
+  font-size: max(17px, 5.6cqw);
+  line-height: 1.15;
+  letter-spacing: -0.005em;
+  max-width: 88cqw;
+  color: var(--w-ink);
+}
+
+/* Objects pick up the slide's ink: stickers and the equalizer. */
+.stage .open .sticker,
+.stage .who .sticker,
+.stage .standing .sticker,
+.stage .fact .sticker,
+.stage .song .sticker {
+  background: var(--w-ink);
+  color: #1c1c1c;
+  font-family: var(--f-display);
+  font-weight: 700;
+  letter-spacing: 0;
+}
+
+.stage .song .eq__bar {
+  background: var(--w-ink);
 }
 
 /* ---------- Chrome (outside the slide; never exported) ---------- */
@@ -2406,80 +3146,6 @@ html:has(.app) body {
   opacity: 0.25;
 }
 
-/* Closing slide, exported (4:5). The phone layout stacks cover, title, four
-   recap rows and the message in one column, which is taller than the image.
-   Here the cover and title share a band at the top (the cover takes whatever
-   height is left, up to about its own width, so dense profiles still fit and
-   sparse ones stay compact), the recap runs in two columns and the message
-   closes the slide. The whole block is centred vertically. */
-.stage--static .closing {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  grid-template-rows: minmax(min-content, 40cqw) auto;
-  align-content: center;
-  gap: var(--sp-6);
-  align-items: center;
-}
-
-.stage--static .closing__body {
-  display: contents;
-}
-
-.stage--static .closing__hero {
-  grid-column: 1;
-  grid-row: 1;
-  align-self: stretch;
-  min-height: 0;
-}
-
-.stage--static .closing__stack {
-  width: min(78cqw, 78cqh);
-}
-
-.stage--static .closing__head {
-  grid-column: 2;
-  grid-row: 1;
-}
-
-.stage--static .closing__title {
-  --fitw: 40cqw;
-}
-
-.stage--static .closing__recap {
-  grid-column: 1 / -1;
-  grid-row: 2;
-  gap: var(--sp-6);
-}
-
-.stage--static .closing__list {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--sp-4) var(--sp-6);
-}
-
-/* Number beside the label, value full width below: a half-width column is too
-   narrow to also indent the values. */
-.stage--static .closing__row {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  align-items: baseline;
-  column-gap: var(--sp-2);
-  row-gap: 0.5cqmin;
-}
-
-.stage--static .closing__num {
-  width: auto;
-}
-
-.stage--static .closing__rowtext {
-  display: contents;
-}
-
-.stage--static .closing__rowtext strong,
-.stage--static .closing__rowtext em {
-  grid-column: 1 / -1;
-}
-
 /* ---------- Slides: centred text ----------
    Every slide except the closing one centres its text, Wrapped-style. This
    overrides the left-aligned rules above (and their optical left pulls); the
@@ -2487,10 +3153,6 @@ html:has(.app) body {
 
 .stage__content {
   text-align: center;
-}
-
-.closing {
-  text-align: start;
 }
 
 /* Column stacks centre their children (max-width blocks included). */
@@ -2515,11 +3177,6 @@ html:has(.app) body {
   margin-inline-start: 0;
 }
 
-/* The closing slide keeps its left-aligned headline pull. */
-.stage .closing .mega {
-  margin-inline-start: -0.045em;
-}
-
 .stage .hang {
   text-indent: 0;
 }
@@ -2539,21 +3196,6 @@ html:has(.app) body {
   grid-template-columns: minmax(0, 1fr);
   justify-items: center;
   gap: var(--sp-1);
-}
-
-/* Achievements: number above each entry, all centred. */
-.achv__row {
-  flex-direction: column;
-  align-items: center;
-  gap: var(--sp-1);
-}
-
-.achv__main {
-  align-items: center;
-}
-
-.achv__num {
-  min-width: 0;
 }
 
 .song__artist {
@@ -4213,6 +4855,14 @@ html:has(.app) body {
   .action-menu,
   .action-menu__item,
   .toast,
+  .moments__rank-num,
+  .moments__caption p,
+  .finale__title,
+  .finale__hint,
+  .tc-launch,
+  .ph-sealed .tc-flip,
+  .tc-dust i.tw,
+  .tc-star,
   .sheet {
     animation: none !important;
   }

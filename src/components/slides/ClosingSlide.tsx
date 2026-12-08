@@ -1,131 +1,409 @@
+import { useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent, type RefObject } from "react";
 import { Link2, RotateCcw } from "lucide-react";
-import { SlideFrame, fitStyle } from "../common/SlideFrame";
+import { SlideFrame } from "../common/SlideFrame";
 import { SlideLottie } from "../common/SlideLottie";
-import { Confetti, Reveal, Words } from "../common/motion";
+import { useMotionOk } from "../common/motion";
 import { SafeImage } from "../common/SafeImage";
-import { AcidField } from "../common/AcidField";
-import { useWrapped } from "../common/context";
-import { longestWord } from "../../utils/format";
+import { StaticContext, useWrapped } from "../common/context";
+import { pad2 } from "../../utils/format";
 import type { SlideProps } from "./types";
 
-interface RecapRow {
-  key: string;
+/*
+ * The closing slide: a trading card. It launches up from below like the
+ * reference card (black plate, gold tab, photo in a silver ring, name in
+ * tall condensed type, two stats). Tapping it spins it twice; it turns
+ * holographic and lands on its back, which holds the summary of the
+ * student's Wrapped. After that a tap flips it, and the foil follows the
+ * pointer.
+ *
+ * Inside the card everything is laid out in card points on a 349 x 489
+ * canvas, and the whole card is scaled to fit the slide.
+ */
+
+const CARD_W = 349;
+const CARD_H = 489;
+/** Condensed type is about this many em per character, for fitting. */
+const COND_EM = 0.46;
+
+type Phase = "sealed" | "reveal" | "done";
+
+interface Stat {
   label: string;
   value: string;
-  sub?: string;
+}
+
+/** Font size (px) that fits `text` in `width` card points, capped at `max`. */
+const fitPx = (text: string, width: number, max: number) => Math.min(max, width / (Math.max(text.length, 1) * COND_EM));
+
+const rnd = (n: number) => {
+  const s = Math.sin(n * 127.1 + 311.7) * 43758.5453;
+  return s - Math.floor(s);
+};
+
+/** Plus-sign dust, densest along a diagonal band through the lower half. */
+function Dust({ count, seed }: { count: number; seed: number }) {
+  const bits = useMemo(
+    () =>
+      Array.from({ length: count }, (_, n) => {
+        const u = rnd(seed + n * 3.1);
+        const v = (rnd(seed + n * 7.7) - 0.5) * 0.5;
+        return {
+          left: 14 + u * 270,
+          top: 250 + (1 - u) * 150 + v * 190,
+          size: 2 + rnd(seed + n * 1.3) * 5,
+          opacity: 0.12 + rnd(seed + n * 9.1) * 0.45,
+          delay: `${Math.round(rnd(seed + n * 5.3) * 2600)}ms`,
+          twinkle: rnd(seed + n * 2.9) > 0.55,
+          hue: ["#fff", "var(--c2)", "var(--c1)"][n % 3],
+        };
+      }),
+    [count, seed],
+  );
+  return (
+    <div className="tc-dust" aria-hidden="true">
+      {bits.map((b, n) => (
+        <i
+          key={n}
+          className={b.twinkle ? "tw" : ""}
+          style={{ left: b.left, top: b.top, width: b.size, height: b.size, opacity: b.opacity, color: b.hue, animationDelay: b.delay }}
+        />
+      ))}
+    </div>
+  );
+}
+
+/** Light position and a small tilt, from the pointer or a slow idle drift. */
+function useFoil(ref: RefObject<HTMLDivElement | null>, on: boolean, drift: boolean) {
+  const ptr = useRef<{ x: number; y: number } | null>(null);
+  useEffect(() => {
+    if (!on) return;
+    const t0 = performance.now();
+    let raf = 0;
+    let cx = 50;
+    let cy = 50;
+    const tick = (now: number) => {
+      const t = (now - t0) / 1000;
+      const tx = ptr.current ? ptr.current.x : drift ? 50 + 40 * Math.sin(t * 0.8) : 38;
+      const ty = ptr.current ? ptr.current.y : drift ? 50 + 32 * Math.cos(t * 0.62) : 34;
+      cx += (tx - cx) * 0.1;
+      cy += (ty - cy) * 0.1;
+      const el = ref.current;
+      if (el) {
+        el.style.setProperty("--mx", `${cx.toFixed(1)}%`);
+        el.style.setProperty("--my", `${cy.toFixed(1)}%`);
+        el.style.setProperty("--ry", `${(((cx - 50) / 50) * 8).toFixed(2)}deg`);
+        el.style.setProperty("--rx", `${((-(cy - 50) / 50) * 6).toFixed(2)}deg`);
+      }
+      raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, [on, drift, ref]);
+  return {
+    onPointerMove: (e: PointerEvent<HTMLElement>) => {
+      const r = e.currentTarget.getBoundingClientRect();
+      ptr.current = { x: ((e.clientX - r.left) / r.width) * 100, y: ((e.clientY - r.top) / r.height) * 100 };
+    },
+    onPointerLeave: () => {
+      ptr.current = null;
+    },
+  };
+}
+
+/** A small four-point sparkle for the tab's disc. */
+const Mark = () => (
+  <svg viewBox="-12 -12 24 24" aria-hidden="true">
+    <path d="M0-9C.8-2.6 2.6-.8 9 0 2.6.8.8 2.6 0 9-.8 2.6-2.6.8-9 0-2.6-.8-.8-2.6 0-9Z" />
+  </svg>
+);
+
+/** A four-point chrome star: concave sides, taller than wide. */
+function Star({ x, y, w, delay }: { x: number; y: number; w: number; delay: number }) {
+  const id = `st${Math.round(x)}-${Math.round(y)}`;
+  return (
+    <svg
+      className={`tc-star${w < 20 ? " tw" : ""}`}
+      viewBox="-30 -50 60 100"
+      width={w}
+      height={w * 1.667}
+      style={{ left: x - w / 2, top: y - w * 0.833, animationDelay: `${delay}ms, ${delay + 500}ms` }}
+      aria-hidden="true"
+    >
+      <defs>
+        <linearGradient id={id} x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0" stopColor="#E8803A" />
+          <stop offset=".2" stopColor="#0E4FD0" />
+          <stop offset=".4" stopColor="#46C0D7" />
+          <stop offset=".5" stopColor="#F4EEDC" />
+          <stop offset=".62" stopColor="#1E6FE0" />
+          <stop offset=".85" stopColor="#0E4FD0" />
+          <stop offset="1" stopColor="#E8803A" />
+        </linearGradient>
+        <linearGradient id={`${id}v`} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#F4EEDC" stopOpacity=".95" />
+          <stop offset=".35" stopColor="#F4EEDC" stopOpacity="0" />
+          <stop offset=".65" stopColor="#E8803A" stopOpacity="0" />
+          <stop offset="1" stopColor="#E8803A" stopOpacity=".9" />
+        </linearGradient>
+      </defs>
+      <path d="M0-48C2.4-12 7-3.6 29 0 7 3.6 2.4 12 0 48-2.4 12-7 3.6-29 0-7-3.6-2.4-12 0-48Z" fill={`url(#${id})`} stroke="#2B2B2B" strokeWidth=".8" />
+      <path d="M0-48C2.4-12 7-3.6 29 0 7 3.6 2.4 12 0 48-2.4 12-7 3.6-29 0-7-3.6-2.4-12 0-48Z" fill={`url(#${id}v)`} />
+      <path d="M0-30C.8-8 2.4-2 12 0 2.4 2 .8 8 0 30-.8 8-2.4 2-12 0-2.4-2-.8-8 0-30Z" fill="#fff" opacity=".85" />
+    </svg>
+  );
+}
+
+/** Stars around the revealed card, in card points: x, y, width (big ones last). */
+const STARS: [number, number, number][] = [
+  [268, 25, 57], [18, 207, 57], [272, 479, 57], [28, 9, 30], [38, 180, 28], [318, 474, 30],
+  [362, -80, 18], [372, -15, 16], [372, 199, 18], [15, 334, 16], [-30, 360, 15], [177, -40, 14],
+];
+
+function Shapes() {
+  return (
+    <div className="tc-shapes">
+      <div className="tc-plate">
+        <div className="h-base" />
+        <div className="h-foil" />
+        <div className="h-lines" />
+        <div className="h-glitter" />
+        <div className="h-glare" />
+        <div className="tc-sheen" />
+      </div>
+      <div className="tc-tab" />
+    </div>
+  );
+}
+
+function Tab({ year, line, score }: { year: number; line: string; score: string }) {
+  return (
+    <div className="tc-tabtext" aria-hidden="true">
+      <span className="tc-disc">
+        <Mark />
+      </span>
+      <span className="tc-wm">
+        <b>{year}</b>CEEBEE
+      </span>
+      <span className="tc-ord" style={{ fontSize: Math.min(12, 140 / (line.length * 0.86)) }}>
+        {line}
+      </span>
+      <span className="tc-hair" />
+      <span className="tc-score">{score}</span>
+    </div>
+  );
 }
 
 export function ClosingSlide({ slide, onReplay, onShareWrapped }: SlideProps) {
-  const { data } = useWrapped();
-  const { achiever: a, standing: s, achievements } = data;
+  const { data, tones } = useWrapped();
+  const isStatic = useContext(StaticContext);
+  const motionOk = useMotionOk();
+  const { achiever: a, standing: s, achievements, funFacts, moments } = data;
   const song = data.hiddenSlides.includes("song") ? undefined : data.song;
-  const fullName = [a.nickname, a.surname].filter(Boolean).join(" ");
   const closing = data.closingMessage ?? "See you next semester.";
-  const program = [a.degreeProgram, a.batch ? `Batch ${a.batch}` : undefined].filter(Boolean).join(" | ");
-  const byline = song ? [song.artist, song.album].filter(Boolean).join(" by ") : "";
+  // The card wears the student's own colours, the three every slide uses
+  // (theme primary, secondary, accent): tab, foil, glow and dust.
+  const palette = { "--c1": tones.ink.hl, "--c2": tones.ink.alt, "--c3": tones.ink.alt2 } as CSSProperties;
 
-  // The hero is the song when there is one; otherwise the achiever's photo and standing.
-  const heroTitle = song ? song.title : s.label;
+  // Exports show the summary side, already holographic.
+  const [phase, setPhase] = useState<Phase>(isStatic ? "done" : "sealed");
+  const [holo, setHolo] = useState(isStatic);
+  const [turn, setTurn] = useState(isStatic ? 180 : 0);
+  const [scale, setScale] = useState(0.7);
+  const fit = useRef<HTMLDivElement>(null);
+  const card = useRef<HTMLDivElement>(null);
+  const foil = useFoil(card, !isStatic && phase === "done", motionOk);
 
-  const rows: RecapRow[] = [
-    { key: "achiever", label: "Achiever", value: fullName, sub: program || undefined },
-    // Without a song, the standing is already the headline.
-    ...(song ? [{ key: "standing", label: "Standing", value: s.label }] : []),
-    ...(s.gwa !== undefined
-      ? [{ key: "gwa", label: "GWA", value: s.gwa.toFixed(s.gwaDecimals) }]
-      : s.award
-        ? [{ key: "award", label: "Title award", value: s.award }]
-        : []),
-    ...(achievements.length > 0
-      ? [{ key: "achv", label: "Achievements", value: `${achievements.length} unlocked` }]
-      : []),
+  // Scale the 349 x 489 card to the room the slide leaves for it.
+  const measure = useCallback(() => {
+    const el = fit.current;
+    if (!el) return;
+    const k = Math.min((el.clientWidth * 0.9) / CARD_W, el.clientHeight / CARD_H);
+    if (k > 0) setScale(k);
+  }, []);
+  useEffect(() => {
+    const el = fit.current;
+    if (!el || typeof ResizeObserver === "undefined") return;
+    const ro = new ResizeObserver(measure);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [measure]);
+  // The heading changes with the phase (and may wrap to two lines): re-measure
+  // before paint so the card never overlaps it, without waiting on the observer.
+  useLayoutEffect(measure, [measure, phase]);
+
+  // The spin: plate turns holographic part-way, and the stars come at the end.
+  useEffect(() => {
+    if (phase !== "reveal") return;
+    const a = window.setTimeout(() => setHolo(true), 1500);
+    const b = window.setTimeout(() => setPhase("done"), 2350);
+    return () => {
+      window.clearTimeout(a);
+      window.clearTimeout(b);
+    };
+  }, [phase]);
+
+  const activate = () => {
+    if (isStatic) return;
+    if (phase === "sealed") {
+      // The resting turn changes now, under the spin, so it ends on the back with no jump.
+      setTurn(180);
+      if (motionOk) setPhase("reveal");
+      else {
+        setHolo(true);
+        setPhase("done");
+      }
+    } else if (phase === "done") {
+      setTurn((t) => t + 180);
+    }
+  };
+  const onKey = (e: KeyboardEvent<HTMLDivElement>) => {
+    if (e.key !== "Enter" && e.key !== " ") return;
+    e.preventDefault();
+    e.stopPropagation();
+    activate();
+  };
+
+  // ---- What the card says ----
+  const gwa = s.gwa !== undefined ? s.gwa.toFixed(s.gwaDecimals) : undefined;
+  const front: Stat[] = [
+    gwa ? { label: "GWA", value: gwa } : { label: "Fun facts", value: String(funFacts.length) },
+    { label: "Extra credit", value: String(achievements.length) },
   ];
+  const pill = a.batch ? `Batch ${a.batch}` : String(data.year);
+  // The standing (or the award, for survivors) takes the full first row; the counts share a 2 x 2 grid.
+  const headline: Stat = gwa || !s.award ? { label: "Standing", value: s.label } : { label: "Title award", value: s.award };
+  const summary: Stat[] = [
+    gwa ? { label: "GWA", value: gwa } : { label: "Year", value: String(data.year) },
+    { label: "Extra credit", value: `${achievements.length}` },
+    { label: "Fun facts", value: `${funFacts.length}` },
+    moments.length > 0
+      ? { label: "Best moments", value: `${moments.length}` }
+      : a.batch
+        ? { label: "Batch", value: a.batch }
+        : { label: "Year", value: String(data.year) },
+  ];
+  const score = pad2(achievements.length + funFacts.length + moments.length);
+  const line = s.label.toUpperCase();
+  const footLabel = song ? "Song of the semester" : (a.degreeProgram ?? a.college) ? "Program" : "Semester";
+  const footValue = song ? song.title : (a.degreeProgram ?? a.college ?? data.semester ?? String(data.year));
+
+  const showStars = phase === "done" && !isStatic && motionOk;
+  const hint = phase === "sealed" ? "Tap the card to reveal your semester" : phase === "done" ? "Tap to flip · move over it to catch the light" : " ";
 
   return (
-    <SlideFrame tone={slide.tone} background={<SlideLottie kind={slide.kind} tone={slide.tone} />}>
-      <div className={`closing${song ? "" : " closing--nosong"}`}>
-        <Confetti />
+    <SlideFrame tone={slide.tone} ink={slide.ink} background={<SlideLottie kind={slide.kind} tone={slide.tone} ink={slide.ink} />}>
+      <div className={`finale ph-${phase}`}>
+        <div className="finale__head">
+          <h2 key={phase === "done" ? "done" : "sealed"} className="finale__title">
+            {phase === "done" ? "Your semester, wrapped" : "One last card"}
+          </h2>
+          <p className="finale__sub">{phase === "done" ? closing : (data.semester ?? `${data.year}`)}</p>
+        </div>
 
-        {/* The achiever's photo, and with a song, a record sliding out from
-            behind it (like a record half out of its sleeve) with the song's
-            cover as its label. */}
-        <div className="closing__hero">
-          <AcidField variant="halo" className="acid--bleed" />
-          <div className={song ? "closing__deck" : "closing__deck closing__deck--solo"}>
-            {song && (
-              <Reveal x={-90} y={0} delay={0.45} className="closing__record-wrap">
-                <span className="closing__record">
-                  <SafeImage
-                    src={song.image}
-                    alt={`${song.title} cover`}
-                    seed={song.album ?? song.title}
-                    className="closing__label"
-                  />
-                </span>
-              </Reveal>
-            )}
-            <Reveal y={40} rotate={-3} delay={0.1} className="closing__stack">
-              <span className="closing__card closing__card--a" aria-hidden="true" />
-              <span className="closing__card closing__card--b" aria-hidden="true" />
-              <SafeImage src={s.photo} alt={`Photo of ${a.nickname}`} seed={a.nickname} className="closing__cover" />
-            </Reveal>
+        <div className="finale__fit" ref={fit}>
+          <div className="finale__box" style={{ width: CARD_W * scale, height: CARD_H * scale }}>
+            <div className="finale__scale" style={{ transform: `scale(${scale})` }}>
+              <div className="finale__glow" aria-hidden="true" style={palette} />
+              <div className="tc-launch">
+                <div
+                  className={`tc-flip${phase === "reveal" ? " spin" : ""}`}
+                  style={{ transform: isStatic ? "none" : `rotateY(${turn}deg)` }}
+                  data-ui
+                  role="button"
+                  tabIndex={isStatic ? -1 : 0}
+                  aria-label={phase === "sealed" ? "Reveal your semester card" : "Flip the card"}
+                  onClick={activate}
+                  onKeyDown={onKey}
+                  onPointerMove={foil.onPointerMove}
+                  onPointerLeave={foil.onPointerLeave}
+                >
+                  <div ref={card} className={`tc${holo ? " holo" : ""}${isStatic ? " flat" : ""}`} style={palette}>
+                    {/* Front: like the reference card. Exports leave it out: the PNG renderer
+                        ignores 3D flips, so only the summary side is drawn, flat. */}
+                    {!isStatic && (
+                    <div className="tc-face front">
+                      <Shapes />
+                      <Dust count={46} seed={3} />
+                      <div className="tc-photo">
+                        <SafeImage src={s.photo} alt={`Photo of ${a.nickname}`} seed={a.nickname} className="tc-photo__img" />
+                      </div>
+                      <div className="tc-name" style={{ fontSize: fitPx(a.nickname, 262, 70) }}>
+                        {a.nickname}
+                      </div>
+                      <div className="tc-rule" />
+                      <dl className="tc-stats">
+                        {front.map((st, i) => (
+                          <div key={st.label}>
+                            <dt>{st.label}</dt>
+                            <dd style={{ fontSize: fitPx(st.value, 118, 44) }}>{st.value}</dd>
+                            {i === 1 && <em>{pill}</em>}
+                          </div>
+                        ))}
+                      </dl>
+                      <Tab year={data.year} line={line} score={score} />
+                    </div>
+                    )}
+
+                    {/* Back: the summary of the Wrapped. */}
+                    <div className="tc-face back">
+                      <Shapes />
+                      <Dust count={18} seed={11} />
+                      <div className="tc-name" style={{ fontSize: fitPx(a.nickname, 250, 64) }}>
+                        {a.nickname}
+                      </div>
+                      <div className="tc-rule" />
+                      <dl className="tc-stats">
+                        <div className="tc-stats__wide">
+                          <dt>{headline.label}</dt>
+                          <dd style={{ fontSize: fitPx(headline.value, 262, 38) }}>{headline.value}</dd>
+                        </div>
+                        {summary.map((st, i) => (
+                          <div key={st.label}>
+                            <dt>{st.label}</dt>
+                            <dd style={{ fontSize: fitPx(st.value, i % 2 ? 122 : 132, 38) }}>{st.value}</dd>
+                          </div>
+                        ))}
+                      </dl>
+                      <div className="tc-foot">
+                        {song && <SafeImage src={song.image} alt="" seed={song.album ?? song.title} className="tc-foot__img" />}
+                        <div>
+                          <span>{footLabel}</span>
+                          <b style={{ fontSize: fitPx(footValue, song ? 180 : 262, 28) }}>{footValue}</b>
+                        </div>
+                      </div>
+                      <Tab year={data.year} line={line} score={score} />
+                    </div>
+                  </div>
+                </div>
+              </div>
+              {showStars && STARS.map(([x, y, w], n) => <Star key={n} x={x} y={y} w={w} delay={w > 40 ? 380 + n * 90 : n * 60} />)}
+            </div>
           </div>
         </div>
 
-        <div className="closing__body">
-          <div className="closing__head">
-            <h2 className="mega closing__title" style={fitStyle(longestWord(heroTitle), 0.7)}>
-              <Words text={heroTitle} delay={0.35} />
-            </h2>
-            {byline && (
-              <Reveal delay={0.55} className="closing__byline">
-                {byline}
-              </Reveal>
-            )}
-          </div>
-
-          <div className="closing__recap">
-            {rows.length > 0 && (
-              <ol className="closing__list">
-                {rows.map((r, i) => (
-                  <li key={r.key}>
-                    <Reveal delay={0.7 + i * 0.12} y={20} className="closing__row">
-                      <span className="closing__num" aria-hidden="true">
-                        {i + 1}
-                      </span>
-                      <span className="closing__rowtext">
-                        <small>{r.label}</small>
-                        <strong>{r.value}</strong>
-                        {r.sub && <em>{r.sub}</em>}
-                      </span>
-                    </Reveal>
-                  </li>
-                ))}
-              </ol>
-            )}
-
-            <Reveal delay={0.8 + rows.length * 0.12} className="lede closing__message">
-              {closing}
-            </Reveal>
-
-            {(onReplay || onShareWrapped) && (
-              <Reveal delay={1 + rows.length * 0.12} className="closing__actions">
-                {onReplay && (
-                  <button type="button" data-ui className="btn btn--ghost" onClick={onReplay}>
-                    <RotateCcw size={18} aria-hidden="true" /> Replay
-                  </button>
-                )}
-                {onShareWrapped && (
-                  <button type="button" data-ui className="btn btn--primary" onClick={onShareWrapped}>
-                    Share your Wrapped
-                    <span className="btn__well">
-                      <Link2 size={17} aria-hidden="true" />
-                    </span>
-                  </button>
-                )}
-              </Reveal>
-            )}
-          </div>
+        <div className="finale__foot">
+          {!isStatic && (
+            <p key={phase} className="finale__hint" aria-live="polite">
+              {hint}
+            </p>
+          )}
+          {(onReplay || onShareWrapped) && (
+            <div className="finale__actions">
+              {onReplay && (
+                <button type="button" data-ui className="btn btn--ghost" onClick={onReplay}>
+                  <RotateCcw size={18} aria-hidden="true" /> Replay
+                </button>
+              )}
+              {onShareWrapped && (
+                <button type="button" data-ui className="btn btn--primary" onClick={onShareWrapped}>
+                  Share your Wrapped
+                  <span className="btn__well">
+                    <Link2 size={17} aria-hidden="true" />
+                  </span>
+                </button>
+              )}
+            </div>
+          )}
         </div>
       </div>
     </SlideFrame>

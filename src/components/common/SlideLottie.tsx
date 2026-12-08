@@ -4,6 +4,7 @@ import lottie from "lottie-web/build/player/lottie_light";
 import { useMotionOk } from "./motion";
 import { useWrapped } from "./context";
 import type { Tone } from "../../utils/theme";
+import { COLOURWAY, type Ink } from "../../utils/inks";
 import { recolorLottie } from "../../utils/recolorLottie";
 import type { SlideKind } from "../../utils/buildSlides";
 import { useSlideLottie } from "./lottieAssets";
@@ -22,6 +23,12 @@ interface Props {
    * Omit to show the file's own colours.
    */
   tone?: Tone;
+  /**
+   * The slide's ink. When given, the art is recoloured with the band
+   * colourway paired with it (see utils/inks.ts) instead of the tone, so the
+   * art blends with the text. Takes precedence over `tone`.
+   */
+  ink?: Ink;
   /** Blur radius in cqmin (1 ≈ 1% of the frame's short side, so it scales with the slide and export). 0 for none. */
   blur?: number;
   /**
@@ -41,7 +48,7 @@ interface Props {
  * ping-pongs, and holds one still frame when motion is off (reduced motion,
  * PNG export). SVG renderer, so html-to-image captures it.
  */
-export function SlideLottie({ kind, tone, blur = 3, acid = true, still = 0.4, pingPong = true }: Props) {
+export function SlideLottie({ kind, tone, ink, blur = 3, acid = true, still = 0.4, pingPong = true }: Props) {
   const ok = useMotionOk();
   const { tones } = useWrapped();
   const box = useRef<HTMLDivElement>(null);
@@ -49,8 +56,8 @@ export function SlideLottie({ kind, tone, blur = 3, acid = true, still = 0.4, pi
   const data = useSlideLottie(kind);
   // Rewrites the animation's own colour values, so the recolour is part of the artwork (and of PNG exports).
   const animation = useMemo(
-    () => (data && t ? recolorLottie(data, [t.hl, t.alt, t.alt2]) : data),
-    [data, t?.hl, t?.alt, t?.alt2], // eslint-disable-line react-hooks/exhaustive-deps
+    () => (data && ink ? recolorLottie(data, COLOURWAY[ink]) : data && t ? recolorLottie(data, [t.hl, t.alt, t.alt2]) : data),
+    [data, ink, t?.hl, t?.alt, t?.alt2], // eslint-disable-line react-hooks/exhaustive-deps
   );
 
   useEffect(() => {

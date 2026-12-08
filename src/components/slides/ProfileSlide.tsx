@@ -15,7 +15,7 @@ export function ProfileSlide({ slide }: SlideProps) {
   ].filter((r): r is { label: string; value: string } => Boolean(r.value));
 
   return (
-    <SlideFrame tone={slide.tone} background={<SlideLottie kind={slide.kind} tone={slide.tone} />}>
+    <SlideFrame tone={slide.tone} ink={slide.ink} background={<SlideLottie kind={slide.kind} tone={slide.tone} ink={slide.ink} />}>
       <div className="who">
         <div className="who__top">
           <Reveal className="kicker">Meet the achiever</Reveal>
@@ -24,11 +24,11 @@ export function ProfileSlide({ slide }: SlideProps) {
           </Pop>
         </div>
         <div className="who__name">
-          <h2 className="mega who__nick" style={fitStyle(longestWord(a.nickname), 0.7)}>
+          <h2 className="mega who__nick" style={fitStyle(longestWord(a.nickname), 1)}>
             <Words text={a.nickname} delay={0.15} />
           </h2>
           {a.surname && (
-            <div className="mega outline who__sur" style={fitStyle(longestWord(a.surname), 0.7)}>
+            <div className="mega outline who__sur" style={fitStyle(longestWord(a.surname), 1)}>
               <Words text={a.surname} delay={0.35} />
             </div>
           )}

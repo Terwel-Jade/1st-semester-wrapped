@@ -12,7 +12,7 @@ export function OpeningSlide({ slide, onNext }: SlideProps) {
   const intro = data.intro ?? "Your semester, in full color.";
 
   return (
-    <SlideFrame tone={slide.tone} background={<SlideLottie kind={slide.kind} tone={slide.tone} />}>
+    <SlideFrame tone={slide.tone} ink={slide.ink} background={<SlideLottie kind={slide.kind} tone={slide.tone} ink={slide.ink} />}>
       <div className="open">
         <Reveal className="kicker" delay={0.1}>
           {data.semester ?? data.year}
@@ -21,7 +21,7 @@ export function OpeningSlide({ slide, onNext }: SlideProps) {
           <Reveal className="open__year" x={-60} y={0} delay={0.05}>
             <span aria-hidden="true">{data.year}</span>
           </Reveal>
-          <h1 className="mega open__name" style={fitStyle(longestWord(name), 0.7)}>
+          <h1 className="mega open__name" style={fitStyle(longestWord(name), 1)}>
             <Words text={name} delay={0.2} />
           </h1>
         </div>

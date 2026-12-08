@@ -2,6 +2,7 @@ import { useContext, useState, type CSSProperties, type ReactNode } from "react"
 import { ImageMapContext, StaticContext, useWrapped } from "./context";
 import { AcidField } from "./AcidField";
 import { toneStyle, type Tone } from "../../utils/theme";
+import { inkStyle, type Ink } from "../../utils/inks";
 import { resolveAsset } from "../../utils/assets";
 import { BRAND_LOGO } from "../../brand";
 
@@ -58,6 +59,8 @@ interface Props {
   tone: Tone;
   /** Which acid composition to use (see AcidField.tsx). Ignored when `background` is given. */
   acid?: number;
+  /** The slide's one text colour (--w-ink, --w-soft). */
+  ink?: Ink;
   /** Replaces the acid art, e.g. a <SlideLottie>. */
   background?: ReactNode;
   children: ReactNode;
@@ -69,14 +72,15 @@ interface Props {
  * and the small brand header. Sized by its container, so it fills the viewport
  * live and exactly 1080×1920 when exported.
  */
-export function SlideFrame({ tone, acid = 0, background, children, className = "" }: Props) {
+export function SlideFrame({ tone, ink, acid = 0, background, children, className = "" }: Props) {
   const { tones } = useWrapped();
   const isStatic = useContext(StaticContext);
   return (
     <section
       className={`stage ${isStatic ? "stage--static" : ""} ${className}`}
-      style={toneStyle(tones[tone])}
+      style={{ ...toneStyle(tones[tone]), ...(ink ? inkStyle(ink) : null) }}
       data-tone={tone}
+      data-ink={ink}
     >
       {background ?? <AcidField variant={acid} />}
       {/* Readability tint over the art. A real element (not a pseudo-element) so PNG exports always include it. */}
