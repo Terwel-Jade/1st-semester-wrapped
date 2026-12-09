@@ -447,89 +447,10 @@ html:has(.app) body {
   cursor: grabbing;
 }
 
-/* Press hint: holding a press on the left or right side darkens that edge,
-   showing the tap will go back or forward. Hidden once a drag takes over. */
-.viewport::before,
-.viewport::after {
-  content: "";
-  position: absolute;
-  z-index: 5;
-  top: 0;
-  bottom: 0;
-  width: 28%;
-  pointer-events: none;
-  opacity: 0;
-  transition: opacity 0.25s ease-out;
-}
-
-.viewport::before {
-  left: 0;
-  background: linear-gradient(to right, rgb(0 0 0 / 0.38), rgb(0 0 0 / 0.12) 45%, transparent);
-}
-
-.viewport::after {
-  right: 0;
-  background: linear-gradient(to left, rgb(0 0 0 / 0.38), rgb(0 0 0 / 0.12) 45%, transparent);
-}
-
-.viewport[data-press="prev"]:not([data-dragging])::before,
-.viewport[data-press="next"]:not([data-dragging])::after {
-  opacity: 1;
-  transition-duration: 0.12s;
-}
-
 .viewport__slide {
   position: absolute;
   inset: 0;
   will-change: transform, clip-path;
-}
-
-/* Transition shading (WrappedPage): animated by framer-motion, directed by
-   data-dir ("next": the new slide comes in from the right). Live viewer only. */
-.slide-shade {
-  position: absolute;
-  inset: 0;
-  z-index: 10;
-  pointer-events: none;
-  opacity: 0;
-}
-
-/* Dark band on the incoming slide's leading edge, riding the wipe. */
-.viewport[data-dir="next"] .slide-shade--edge {
-  background: linear-gradient(to right, rgb(0 0 0 / 0.5), rgb(0 0 0 / 0.18) 10%, transparent 32%);
-}
-
-.viewport[data-dir="prev"] .slide-shade--edge {
-  background: linear-gradient(to left, rgb(0 0 0 / 0.5), rgb(0 0 0 / 0.18) 10%, transparent 32%);
-}
-
-/* The other side of the seam: shading on the current/outgoing slide, ending
-   at the edge where the new slide meets it. .slide-shade--seam sits inside the
-   current slide during a drag; .slide-seam rides the wipe edge on a tap. */
-.slide-seam {
-  position: absolute;
-  inset: 0;
-  z-index: 3;
-  pointer-events: none;
-}
-
-.viewport[data-dir="next"] .slide-shade--seam,
-.viewport[data-dir="next"] .slide-seam {
-  background: linear-gradient(to left, rgb(0 0 0 / 0.5), rgb(0 0 0 / 0.18) 10%, transparent 32%);
-}
-
-.viewport[data-dir="prev"] .slide-shade--seam,
-.viewport[data-dir="prev"] .slide-seam {
-  background: linear-gradient(to right, rgb(0 0 0 / 0.5), rgb(0 0 0 / 0.18) 10%, transparent 32%);
-}
-
-/* The outgoing slide darkens, most on the side being covered. */
-.viewport[data-dir="next"] .slide-shade--dim {
-  background: linear-gradient(to left, rgb(0 0 0 / 0.7), rgb(0 0 0 / 0.4));
-}
-
-.viewport[data-dir="prev"] .slide-shade--dim {
-  background: linear-gradient(to right, rgb(0 0 0 / 0.7), rgb(0 0 0 / 0.4));
 }
 
 .screen {
