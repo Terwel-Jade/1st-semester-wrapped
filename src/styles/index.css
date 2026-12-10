@@ -1950,7 +1950,7 @@ html:has(.app) body {
 }
 
 .tc.holo .tc-stats,
-.tc.holo .tc-foot {
+.tc.holo .tc-body {
   text-shadow:
     0 1px 2px color-mix(in srgb, var(--deep) 90%, transparent),
     0 1px 8px color-mix(in srgb, var(--deep) 85%, transparent);
@@ -2019,7 +2019,7 @@ html:has(.app) body {
 /* Type: tall condensed for names and values, tiny wide caps for labels. */
 .tc-name,
 .tc-stats dd,
-.tc-foot b,
+.tc-song dd,
 .tc-wm {
   font-stretch: 50%;
   font-weight: 620;
@@ -2029,7 +2029,7 @@ html:has(.app) body {
 .tc-name {
   position: absolute;
   left: 17px;
-  top: 300px;
+  top: 288px;
   height: 70px;
   display: flex;
   align-items: flex-end;
@@ -2041,7 +2041,7 @@ html:has(.app) body {
 .tc-rule {
   position: absolute;
   left: 16px;
-  top: 386px;
+  top: 372px;
   width: 262px;
   height: 1.5px;
   background: var(--accent);
@@ -2063,17 +2063,16 @@ html:has(.app) body {
 .tc-stats {
   position: absolute;
   left: 16px;
-  top: 396px;
+  top: 382px;
   margin: 0;
   display: grid;
-  grid-template-columns: 124px auto;
+  grid-template-columns: 172px auto;
 }
 
 .tc-stats dt,
-.tc-foot span,
+.tc-body dt,
 .tc-ord,
-.tc-score,
-.tc-stats em {
+.tc-score {
   font-stretch: 150%;
   font-weight: 650;
   font-variation-settings: "wdth" 150, "wght" 650;
@@ -2095,26 +2094,11 @@ html:has(.app) body {
 
 /* Long values wrap onto two balanced lines instead of shrinking (see
    Fit in ClosingSlide.tsx, which measures them and sets their size). */
-.tc .tc-stats dd[data-wrap],
-.tc .tc-foot b[data-wrap] {
+.tc .tc-stats dd[data-wrap] {
   height: auto;
   line-height: 1.02;
   white-space: normal;
   text-wrap: balance;
-}
-
-.tc-stats em {
-  display: inline-block;
-  margin-top: 1px;
-  padding: 2px 8px;
-  border-radius: 8px;
-  background: var(--accent);
-  color: #131313;
-  font-size: 9.5px;
-  line-height: 12px;
-  font-style: normal;
-  letter-spacing: 2px;
-  text-shadow: none;
 }
 
 /* Tab copy, rotated clockwise, black. */
@@ -2178,16 +2162,8 @@ html:has(.app) body {
 }
 
 .tc-ord {
-  top: 236px;
+  top: 226px;
   letter-spacing: 2px;
-}
-
-.tc-hair {
-  left: calc(var(--narrow) - 15px);
-  top: 386px;
-  width: 30px;
-  height: 1px;
-  background: rgba(0, 0, 0, 0.35);
 }
 
 .tc-score {
@@ -2203,14 +2179,14 @@ html:has(.app) body {
 }
 
 .back .tc-name {
-  left: 79px;
-  top: 30px;
-  height: 64px;
+  left: 63px;
+  top: 22px;
+  height: 58px;
 }
 
 .back .tc-rule {
   left: 63px;
-  top: 106px;
+  top: 90px;
   width: 269px;
 }
 
@@ -2218,49 +2194,93 @@ html:has(.app) body {
   display: none;
 }
 
-.back .tc-stats {
+/* One column under the rule: even gaps, the song held at the bottom. */
+.tc-body {
+  position: absolute;
   left: 63px;
-  top: 116px;
-  grid-template-columns: 139px auto;
-  row-gap: 10px;
+  top: 104px;
+  bottom: 18px;
+  width: 269px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
 }
 
-.tc-stats__wide {
-  grid-column: 1 / -1;
+.tc-body dl,
+.tc-body dd {
+  margin: 0;
+}
+
+.tc-body dt {
+  font-size: 8.5px;
+  line-height: 12px;
+  letter-spacing: 1.5px;
+  opacity: 0.78;
+}
+
+.back .tc-stats {
+  position: static;
+  grid-template-columns: 100%;
+  gap: 12px;
+}
+
+.back .tc-stats--pair {
+  grid-template-columns: 1fr 84px;
+  gap: 15px;
 }
 
 .back .tc-stats dd {
-  height: 46px;
-  line-height: 46px;
+  height: 34px;
+  line-height: 34px;
   margin-top: 2px;
 }
 
-.tc-foot {
-  position: absolute;
-  left: 63px;
-  top: 384px;
-  display: flex;
-  gap: 15px;
-  align-items: center;
-}
-
-.tc-foot__img {
-  flex: none;
-  width: 80px;
-  height: 80px;
-}
-
-.tc-foot span {
-  display: block;
-  font-size: 10px;
-  line-height: 15px;
-}
-
-.tc-foot b {
-  display: block;
+/* The quote and fun fact are sentences: a normal-width face, sized by
+   FitBlock in ClosingSlide.tsx. */
+.tc-body dd.tc-text {
   margin-top: 4px;
+  font-family: var(--f-display);
+  font-weight: 500;
+  line-height: 1.35;
+  letter-spacing: 0;
+  text-wrap: pretty;
+}
+
+.tc-song {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: auto;
+  padding-top: 12px;
+  border-top: 1px solid color-mix(in srgb, var(--accent) 35%, transparent);
+}
+
+.tc-song__img {
+  flex: none;
+  width: 56px;
+  height: 56px;
+}
+
+.tc-song dl {
+  min-width: 0;
+}
+
+.tc-song dd {
+  margin-top: 2px;
   line-height: 1.15;
   white-space: nowrap;
+}
+
+.tc-song dd.tc-song__artist {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-family: var(--f-display);
+  font-size: 11px;
+  font-weight: 500;
+  font-stretch: normal;
+  font-variation-settings: normal;
+  letter-spacing: 0;
+  opacity: 0.8;
 }
 
 /* Chrome stars around the revealed card */

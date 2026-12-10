@@ -11,9 +11,9 @@ import type { SlideProps } from "./types";
 /*
  * The closing slide: a trading card. It launches up from below like the
  * reference card (black plate, gold tab, photo in a silver ring, name in
- * tall condensed type, two stats). Tapping it spins it twice; it turns
- * holographic and lands on its back, which holds the summary of the
- * student's Wrapped. After that a tap flips it, and the foil follows the
+ * tall condensed type, degree program and batch). Tapping it spins it twice;
+ * it turns holographic and lands on its back: standing, GWA or title award,
+ * quote, the fourth fun fact and the song. After that a tap flips it, and the foil follows the
  * pointer.
  *
  * Inside the card everything is laid out in card points on a 349 x 489
@@ -109,6 +109,34 @@ function Fit({ as: Tag, text, width, max, wrap = true, className }: FitProps) {
     <Tag ref={ref as never} className={className}>
       {text}
     </Tag>
+  );
+}
+
+/** Longer card text (the quote, the fun fact): wraps, and shrinks until it fits its box. */
+function FitBlock({ text, height, max }: { text: string; height: number; max: number }) {
+  const ref = useRef<HTMLElement>(null);
+  useLayoutEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const run = () => {
+      let size = max;
+      el.style.fontSize = `${size}px`;
+      while (size > 6 && (el.scrollHeight > height || el.scrollWidth > el.clientWidth)) {
+        size -= 0.5;
+        el.style.fontSize = `${size}px`;
+      }
+    };
+    run();
+    let alive = true;
+    document.fonts?.ready.then(() => alive && run());
+    return () => {
+      alive = false;
+    };
+  }, [text, height, max]);
+  return (
+    <dd ref={ref} className="tc-text">
+      {text}
+    </dd>
   );
 }
 
@@ -264,7 +292,6 @@ function Tab({ year, line, score }: { year: number; line: string; score: string 
       <span className="tc-ord" style={{ fontSize: Math.min(12, (140 - CARD_TRACKING * line.length) / (line.length * 0.86)) }}>
         {line}
       </span>
-      <span className="tc-hair" />
       <span className="tc-score">{score}</span>
     </div>
   );
@@ -275,7 +302,6 @@ export function ClosingSlide({ slide, onReplay, onShareWrapped }: SlideProps) {
   const isStatic = useContext(StaticContext);
   const motionOk = useMotionOk();
   const { achiever: a, standing: s, achievements, funFacts, moments } = data;
-  const song = data.hiddenSlides.includes("song") ? undefined : data.song;
   const closing = data.closingMessage ?? "See you next semester.";
   // The card wears the student's own colours, the three every slide uses
   // (theme primary, secondary, accent): tab, foil, glow and dust.
@@ -342,27 +368,22 @@ export function ClosingSlide({ slide, onReplay, onShareWrapped }: SlideProps) {
 
   // ---- What the card says ----
   const gwa = s.gwa !== undefined ? s.gwa.toFixed(s.gwaDecimals) : undefined;
+  const program = a.degreeProgram ?? a.college;
   const front: Stat[] = [
-    gwa ? { label: "GWA", value: gwa } : { label: "Fun facts", value: String(funFacts.length) },
-    { label: "Extra credit", value: String(achievements.length) },
+    ...(program ? [{ label: "Program", value: program }] : []),
+    ...(a.batch ? [{ label: "Batch", value: a.batch }] : []),
   ];
-  const pill = a.batch ? `Batch ${a.batch}` : String(data.year);
-  // The standing (or the award, for survivors) takes the full first row; the counts share a 2 x 2 grid.
-  const headline: Stat = gwa || !s.award ? { label: "Standing", value: s.label } : { label: "Title award", value: s.award };
-  const summary: Stat[] = [
-    gwa ? { label: "GWA", value: gwa } : { label: "Year", value: String(data.year) },
-    { label: "Extra credit", value: `${achievements.length}` },
-    { label: "Fun facts", value: `${funFacts.length}` },
-    moments.length > 0
-      ? { label: "Best moments", value: `${moments.length}` }
-      : a.batch
-        ? { label: "Batch", value: a.batch }
-        : { label: "Year", value: String(data.year) },
-  ];
+  const fullName = [a.nickname, a.surname].filter(Boolean).join(" ").toUpperCase();
+  // Survivors get their title award where honorific scholars get their GWA.
+  const result: Stat | undefined = gwa ? { label: "GWA", value: gwa } : s.award ? { label: "Title award", value: s.award } : undefined;
+  const quote = data.hiddenSlides.includes("quote") ? undefined : s.quote;
+  const fact = data.hiddenSlides.includes("funFacts") ? undefined : funFacts[3];
+  const song = data.hiddenSlides.includes("song") ? undefined : data.song;
+  // A GWA is short and sits beside the standing; a title award needs its own
+  // row, which leaves less height for the quote and the fun fact.
+  const stacked = result !== undefined && !gwa;
   const score = pad2(achievements.length + funFacts.length + moments.length);
   const line = s.label.toUpperCase();
-  const footLabel = song ? "Song of the semester" : (a.degreeProgram ?? a.college) ? "Program" : "Semester";
-  const footValue = song ? song.title : (a.degreeProgram ?? a.college ?? data.semester ?? String(data.year));
 
   const showStars = phase === "done" && !isStatic && motionOk;
   const hint = phase === "sealed" ? "Tap the card to reveal your semester" : phase === "done" ? "Tap to flip" : " ";
@@ -407,42 +428,58 @@ export function ClosingSlide({ slide, onReplay, onShareWrapped }: SlideProps) {
                         <Fit as="div" className="tc-name" text={a.nickname} width={262} max={70} wrap={false} />
                         <div className="tc-rule" />
                         <dl className="tc-stats">
-                          {front.map((st, i) => (
+                          {front.map((st) => (
                             <div key={st.label}>
                               <dt>{st.label}</dt>
-                              <Fit as="dd" text={st.value} width={118} max={44} />
-                              {i === 1 && <em>{pill}</em>}
+                              <Fit as="dd" text={st.value} width={st.label === "Batch" ? 80 : 160} max={44} />
                             </div>
                           ))}
                         </dl>
-                        <Tab year={data.year} line={line} score={score} />
+                        <Tab year={data.year} line={fullName} score={score} />
                       </div>
                     )}
 
-                    {/* Back: the summary of the Wrapped. */}
+                    {/* Back: standing, GWA or award, quote, the fourth fun fact and the song. */}
                     <div className="tc-face back">
                       <Shapes />
                       <Dust count={18} seed={11} />
-                      <Fit as="div" className="tc-name" text={a.nickname} width={250} max={64} wrap={false} />
+                      <Fit as="div" className="tc-name" text={a.nickname} width={256} max={58} wrap={false} />
                       <div className="tc-rule" />
-                      <dl className="tc-stats">
-                        <div className="tc-stats__wide">
-                          <dt>{headline.label}</dt>
-                          <Fit as="dd" text={headline.value} width={262} max={38} />
-                        </div>
-                        {summary.map((st, i) => (
-                          <div key={st.label}>
-                            <dt>{st.label}</dt>
-                            <Fit as="dd" text={st.value} width={i % 2 ? 122 : 132} max={38} />
+                      <div className="tc-body">
+                        <dl className={`tc-stats${result && !stacked ? " tc-stats--pair" : ""}`}>
+                          <div>
+                            <dt>Standing</dt>
+                            <Fit as="dd" text={s.label} width={result && !stacked ? 170 : 262} max={30} />
                           </div>
-                        ))}
-                      </dl>
-                      <div className="tc-foot">
-                        {song && <SafeImage src={song.image} alt="" seed={song.album ?? song.title} className="tc-foot__img" />}
-                        <div>
-                          <span>{footLabel}</span>
-                          <Fit as="b" text={footValue} width={song ? 180 : 262} max={28} />
-                        </div>
+                          {result && (
+                            <div>
+                              <dt>{result.label}</dt>
+                              <Fit as="dd" text={result.value} width={stacked ? 262 : 82} max={30} />
+                            </div>
+                          )}
+                        </dl>
+                        {quote && (
+                          <dl>
+                            <dt>Quote</dt>
+                            <FitBlock text={`“${quote}”`} height={stacked ? 48 : 72} max={17} />
+                          </dl>
+                        )}
+                        {fact && (
+                          <dl>
+                            <dt>{fact.title ?? "Fun fact"}</dt>
+                            <FitBlock text={fact.text} height={stacked ? 48 : 72} max={17} />
+                          </dl>
+                        )}
+                        {song && (
+                          <div className="tc-song">
+                            <SafeImage src={song.image} alt="" seed={song.album ?? song.title} className="tc-song__img" />
+                            <dl>
+                              <dt>Song of the semester</dt>
+                              <Fit as="dd" text={song.title} width={200} max={24} wrap={false} />
+                              {song.artist && <dd className="tc-song__artist">{song.artist}</dd>}
+                            </dl>
+                          </div>
+                        )}
                       </div>
                       <Tab year={data.year} line={line} score={score} />
                     </div>
