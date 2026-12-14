@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type PointerEvent as ReactPointerEvent } from "react";
 import { AnimatePresence, animate, motion, useMotionValue, useReducedMotion, useTransform } from "framer-motion";
 import { loadWrapped, DataError } from "../services/dataService";
 import { useAsync } from "../hooks/useAsync";
@@ -214,20 +214,20 @@ function Experience({ data }: { data: WrappedData }) {
         ? still
         : reduced
           ? { opacity: 1, zIndex: 2, transition: { duration: 0.2 } }
-          : { clipPath: "inset(0 0 0 0)", x: "0%", zIndex: 2, transition: { duration: 0.7, ease: [0.76, 0, 0.24, 1] as const } },
+          : { clipPath: "inset(0 0 0 0)", x: "0%", zIndex: 2, transition: { duration: 0.45, ease: [0.76, 0, 0.24, 1] as const } },
     exit: ({ d, dragged }: Travel) =>
       dragged
         ? { opacity: 0, zIndex: 1, transition: { duration: 0 } }
         : reduced
           ? { opacity: 0, zIndex: 1, transition: { duration: 0.2 } }
-          : { x: d > 0 ? "-18%" : "18%", opacity: 0.5, zIndex: 1, transition: { duration: 0.7, ease: [0.76, 0, 0.24, 1] as const } },
+          : { x: d > 0 ? "-18%" : "18%", opacity: 0.5, zIndex: 1, transition: { duration: 0.45, ease: [0.76, 0, 0.24, 1] as const } },
   };
   const travel: Travel = { d: nav.direction, dragged };
 
   return (
     <WrappedContext.Provider value={{ data, tones }}>
       <div className="app" style={themeStyle(data.theme)}>
-        <div className="viewport" aria-live="polite" {...viewportHandlers}>
+        <div className="viewport" aria-live="polite" style={{ "--travel": nav.direction } as CSSProperties} {...viewportHandlers}>
           {/* The track follows a drag; the neighbouring slide peeks in beside the current one. */}
           <motion.div className="viewport__track" style={{ x: drag.x }}>
             <AnimatePresence initial={false} custom={travel}>

@@ -1,7 +1,8 @@
-import { useEffect, useMemo, useRef, type CSSProperties } from "react";
+import { useContext, useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 // The light build: SVG renderer only, no expression engine (so no `eval`) and a smaller bundle.
 import lottie from "lottie-web/build/player/lottie_light";
 import { useMotionOk } from "./motion";
+import { IntroScrubContext } from "./context";
 import { useWrapped } from "./context";
 import type { Tone } from "../../utils/theme";
 import { COLOURWAY, type Ink } from "../../utils/inks";
@@ -44,6 +45,14 @@ interface Props {
 }
 
 /**
+ * Where the background art last was (0–1 through its timeline, and which way it
+ * was playing). The next slide's art picks up from here instead of frame 0, so
+ * the motion carries across a slide change; two slides sharing a file simply
+ * keep playing. `kind` is the last slide that arrived by the normal transition.
+ */
+const playhead = { p: 0, dir: 1 as 1 | -1, kind: "" };
+
+/**
  * Full-bleed Lottie behind a slide's content. Cover-fits the 9:16 frame,
  * ping-pongs, and holds one still frame when motion is off (reduced motion,
  * PNG export). SVG renderer, so html-to-image captures it.
@@ -54,6 +63,13 @@ export function SlideLottie({ kind, tone, ink, blur = 3, acid = true, still = 0.
   const box = useRef<HTMLDivElement>(null);
   const t = tone ? tones[tone] : null;
   const data = useSlideLottie(kind);
+  // A slide being dragged (or already dragged in) is on screen as it is: only a
+  // normal transition blooms the art in, and not when the previous slide used the same art.
+  const dragging = useContext(IntroScrubContext) !== null;
+  const [bloom] = useState(() => !dragging && playhead.kind !== kind);
+  useEffect(() => {
+    if (!dragging) playhead.kind = kind;
+  }, [kind, dragging]);
   // Rewrites the animation's own colour values, so the recolour is part of the artwork (and of PNG exports).
   const animation = useMemo(
     () => (data && ink ? recolorLottie(data, COLOURWAY[ink]) : data && t ? recolorLottie(data, [t.hl, t.alt, t.alt2]) : data),
@@ -78,7 +94,15 @@ export function SlideLottie({ kind, tone, ink, blur = 3, acid = true, still = 0.
     if (!ok) {
       anim.addEventListener("DOMLoaded", () => anim.goToAndStop(Math.round(anim.totalFrames * still), true));
     } else if (pingPong) {
-      let dir: 1 | -1 = 1;
+      let dir = playhead.dir;
+      anim.addEventListener("DOMLoaded", () => {
+        anim.setDirection(dir);
+        anim.goToAndPlay(Math.min(anim.totalFrames - 1, playhead.p * anim.totalFrames), true);
+      });
+      anim.addEventListener("enterFrame", () => {
+        playhead.p = anim.currentFrame / anim.totalFrames;
+        playhead.dir = dir;
+      });
       // Reached an end: turn around. The reversed run ends back at frame 0 and flips again.
       anim.addEventListener("complete", () => {
         dir = dir === 1 ? -1 : 1;
@@ -92,7 +116,7 @@ export function SlideLottie({ kind, tone, ink, blur = 3, acid = true, still = 0.
   return (
     <>
       <div className={`slide-lottie${acid ? " slide-lottie--acid" : ""}`} aria-hidden="true" style={blurStyle(blur)}>
-        <div ref={box} className="slide-lottie__art" />
+        <div ref={box} className={`slide-lottie__art${ok && bloom ? " slide-lottie__art--in" : ""}`} />
       </div>
       {acid && <span className="slide-lottie__grain" aria-hidden="true" />}
     </>

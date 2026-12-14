@@ -779,6 +779,25 @@ html:has(.app) body {
   mask-image: linear-gradient(to bottom, #000 0%, #000 16%, rgba(0, 0, 0, 0.06) 36%, rgba(0, 0, 0, 0.06) 62%, #000 82%, #000 100%);
 }
 
+/* A slide arriving by the normal transition: its art blooms in (fades up while
+   settling from slightly large and a little off to the side it came from), so the
+   outgoing and incoming art overlap instead of cutting. --travel is +1 / -1, set on the viewport. */
+.slide-lottie__art--in {
+  animation: lottie-bloom 0.9s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@keyframes lottie-bloom {
+  from {
+    opacity: 0;
+    transform: translateX(calc(var(--travel, 1) * 5%)) scale(1.1);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
 /* Small finish: a light lift and a slow liquid drift. No hue shimmer, so the
    art keeps the colourway paired with the slide's ink. */
 .slide-lottie--acid {
