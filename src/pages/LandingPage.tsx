@@ -156,7 +156,7 @@ export function LandingPage() {
             {state.status === "error" && <p className="sp-note">We couldn't load the profile list. Refresh to try again.</p>}
             {state.status === "ready" && people.length === 0 && (
               <p className="sp-note">
-                No Wrapped profiles are published yet. Add one in <code>public/data/people.json</code>.
+                No Wrapped profiles are published yet.
               </p>
             )}
             {state.status === "ready" && people.length > 0 && shown.length === 0 && <p className="sp-note">No one matches “{query.trim()}”.</p>}

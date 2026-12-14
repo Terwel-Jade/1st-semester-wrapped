@@ -1,8 +1,11 @@
 import { useEffect, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
 import { useReducedMotion } from "framer-motion";
-import { X } from "lucide-react";
+import { Volume2, VolumeX, X } from "lucide-react";
 import { useSlideNavigation } from "../hooks/useSlideNavigation";
 import { useSlideDrag } from "../hooks/useSlideDrag";
+import { useSlideMusic, type Track } from "../hooks/useSlideMusic";
+import { STORY_MUSIC } from "../brand";
+import { resolveAsset } from "../utils/assets";
 import { ProgressBar } from "../components/navigation/ProgressBar";
 import { LoadingScreen } from "../components/common/LoadingScreen";
 import { PX_H, PX_W, createStory, easeInOut, loadStoryFonts } from "../components/story/storyScenes";
@@ -24,6 +27,14 @@ export function StoryPage() {
   const nav = useSlideNavigation(COUNT);
   const drag = useSlideDrag({ index: nav.index, count: COUNT, enabled: true, onCommit: nav.jump });
   const reduced = useReducedMotion();
+  const tracks = useMemo(
+    () => STORY_MUSIC.map((t): Track | undefined => {
+      const src = resolveAsset(t?.src);
+      return src ? { src, start: t?.start } : undefined;
+    }),
+    [],
+  );
+  const music = useSlideMusic(tracks[nav.index], tracks[nav.index + 1], tracks[nav.index - 1]);
   const labels = useMemo(() => ["CBI Academic Wrapped", "1st Semester is a wrap", "Your top semester moments", "Every effort counts", "All about you", "Be part of it"], []);
 
   useEffect(() => {
@@ -106,6 +117,11 @@ export function StoryPage() {
         <canvas ref={canvas} className="story__canvas" width={PX_W} height={PX_H} role="img" aria-label={labels[nav.index]} />
       </div>
       <ProgressBar count={COUNT} index={nav.index} labels={labels} onSelect={nav.go} />
+      {music.available && (
+        <button type="button" className="story__close story__mute" data-ui onClick={music.toggleMute} aria-label={music.muted ? "Turn sound on" : "Mute"} aria-pressed={music.muted}>
+          {music.muted ? <VolumeX size={20} aria-hidden="true" /> : <Volume2 size={20} aria-hidden="true" />}
+        </button>
+      )}
       <a className="story__close" href={homeUrl()} data-ui aria-label="Close">
         <X size={20} aria-hidden="true" />
       </a>

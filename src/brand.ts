@@ -74,3 +74,20 @@ export const SLIDE_MUSIC: Partial<Record<SlideMusicKind, string>> = {
   funFact: "audio/slides/fun-facts.mp3",
   moments: "audio/slides/moments.mp3",
 };
+
+/**
+ * Sound for each slide of the Academic Wrapped promo (the landing page's play
+ * button), in slide order. Each loops while its slide shows and crossfades into
+ * the next. Paths are relative to public/; a missing file or an undefined
+ * entry means that slide is silent. `start` is where the track begins, in seconds
+ * (first visit only; coming back to a slide resumes where it left off).
+ * Visitors can mute it with the speaker button.
+ */
+export const STORY_MUSIC: ({ src: string; start?: number } | undefined)[] = [
+  { src: "audio/story/1-title.mp3", start: 60 }, // 1:00
+  { src: "audio/story/2-wrap.mp3", start: 69 }, // 1:09
+  { src: "audio/story/3-moments.mp3", start: 50 }, // 0:50
+  { src: "audio/story/4-effort.mp3", start: 50 }, // 0:50
+  { src: "audio/story/5-you.mp3", start: 51 }, // 0:51
+  { src: "audio/story/6-cta.mp3", start: 56 }, // 0:56
+];

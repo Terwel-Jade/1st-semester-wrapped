@@ -4876,3 +4876,10 @@ html:has(.app) body {
   color: #fff;
   background: rgb(0 0 0 / 0.35);
 }
+
+.story__mute {
+  right: 56px;
+  padding: 0;
+  border: 0;
+  cursor: pointer;
+}

@@ -67,7 +67,8 @@ export function useSlideMusic(current: Track | undefined, next: Track | undefine
     const from = el.volume;
     const t0 = performance.now();
     const step = (now: number) => {
-      const k = Math.min(1, (now - t0) / ms);
+      // rAF's timestamp can be a little before t0 on the first frame; a negative k would push volume below 0.
+      const k = Math.min(1, Math.max(0, (now - t0) / ms));
       el.volume = from + (to - from) * k;
       if (k < 1) fades.current.set(el, requestAnimationFrame(step));
       else {
