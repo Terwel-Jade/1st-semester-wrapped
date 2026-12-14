@@ -7,6 +7,7 @@ import { readPersonParam } from "./utils/url";
 // The Wrapped viewer (animations, Lottie player, slide music) is its own
 // download, so the landing page, where most visits start, loads only what it needs.
 const WrappedPage = lazy(() => import("./pages/WrappedPage").then((m) => ({ default: m.WrappedPage })));
+const StoryPage = lazy(() => import("./pages/StoryPage").then((m) => ({ default: m.StoryPage })));
 
 
 /**
@@ -14,6 +15,13 @@ const WrappedPage = lazy(() => import("./pages/WrappedPage").then((m) => ({ defa
  * work on any static host (including GitHub Pages) without server-side routing.
  */
 export default function App() {
+  if (new URLSearchParams(window.location.search).has("story")) {
+    return (
+      <Suspense fallback={<LoadingScreen />}>
+        <StoryPage />
+      </Suspense>
+    );
+  }
   const param = readPersonParam();
   switch (param.status) {
     case "none":

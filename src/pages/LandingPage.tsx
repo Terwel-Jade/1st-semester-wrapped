@@ -65,7 +65,6 @@ export function LandingPage() {
   const people = state.status === "ready" ? state.value : [];
   const q = query.trim().toLowerCase();
   const shown = useMemo(() => people.filter((p) => matches(p, q)), [people, q]);
-  const first = people[0];
 
   return (
     <main className="landing sp" style={themeStyle(DEFAULT_THEME)}>
@@ -105,11 +104,9 @@ export function LandingPage() {
                 <span className="sp-feature__meta">{SEMESTER}</span>
               </div>
               {logo && <img className="sp-feature__logo" src={logo} alt="" aria-hidden="true" />}
-              {first && (
-                <a className="sp-feature__play" href={personHref(first.slug)} aria-label={`Start with ${first.nickname}'s Wrapped`}>
-                  <Play size={22} fill="currentColor" aria-hidden="true" />
-                </a>
-              )}
+              <a className="sp-feature__play" href="?story" aria-label="Play CBI Academic Wrapped">
+                <Play size={22} fill="currentColor" aria-hidden="true" />
+              </a>
             </article>
 
             <Gallery photos={LANDING_GALLERY} />
