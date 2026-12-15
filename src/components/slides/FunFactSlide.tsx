@@ -1,5 +1,5 @@
 import { SlideFrame } from "../common/SlideFrame";
-import { SlideLottie } from "../common/SlideLottie";
+import { SlideBands } from "../common/SlideBands";
 import { FadeWords, Pop } from "../common/motion";
 import { useWrapped } from "../common/context";
 import { startsWithQuote } from "../../utils/format";
@@ -12,7 +12,7 @@ export function FunFactSlide({ slide }: SlideProps) {
   if (!fact) return null;
 
   return (
-    <SlideFrame tone={slide.tone} ink={slide.ink} background={<SlideLottie kind={slide.kind} tone={slide.tone} ink={slide.ink} />}>
+    <SlideFrame tone={slide.tone} ink={slide.ink} background={<SlideBands kind={slide.kind} ink={slide.ink} form={(slide.index ?? 0) % 2 ? "diagonal" : "glows"} />}>
       <div className="fact">
         {fact.title && (
           <Pop as="div" delay={0.2} rotate={-2} className="sticker fact__title">

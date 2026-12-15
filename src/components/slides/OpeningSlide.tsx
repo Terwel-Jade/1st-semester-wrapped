@@ -1,6 +1,6 @@
 import { ArrowRight } from "lucide-react";
 import { SlideFrame, fitStyle } from "../common/SlideFrame";
-import { SlideLottie } from "../common/SlideLottie";
+import { SlideBands } from "../common/SlideBands";
 import { Reveal, Words } from "../common/motion";
 import { useWrapped } from "../common/context";
 import { longestWord } from "../../utils/format";
@@ -12,7 +12,7 @@ export function OpeningSlide({ slide, onNext }: SlideProps) {
   const intro = data.intro ?? "Your semester, in full color.";
 
   return (
-    <SlideFrame tone={slide.tone} ink={slide.ink} background={<SlideLottie kind={slide.kind} tone={slide.tone} ink={slide.ink} />}>
+    <SlideFrame tone={slide.tone} ink={slide.ink} background={<SlideBands kind={slide.kind} ink={slide.ink} />}>
       <div className="open">
         <Reveal className="kicker" delay={0.1}>
           {data.semester ?? data.year}

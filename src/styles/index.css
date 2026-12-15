@@ -375,7 +375,7 @@ code {
 
 .app {
   /* Fixed 9:16 portrait frame, centred and letterboxed on any screen, so every
-     slide (and every Lottie) is composed for one aspect ratio. */
+     slide (and its band art) is composed for one aspect ratio. */
   position: fixed;
   inset: 0;
   margin: auto;
@@ -689,7 +689,7 @@ html:has(.app) body {
 }
 
 /* Readability tint: a light, even darkening over the background art (acid or
-   Lottie) and under the content, so text holds up whatever colours a student
+   bands) and under the content, so text holds up whatever colours a student
    picked. Slightly deeper at the top and bottom, where the brand, kickers and
    controls sit. A real element in SlideFrame (not ::after), so PNG exports
    always include it. */
@@ -754,59 +754,23 @@ html:has(.app) body {
   opacity: 0.45;
 }
 
-/* ---------- Lottie slide background (SlideLottie.tsx) ---------- */
+/* ---------- Contour-band slide background (SlideBands.tsx) ---------- */
 
-.slide-lottie {
+/* The small band canvas, upscaled to cover the slide. It overhangs the slide so
+   the blurred edges stay off-screen; the blur is what turns it into soft bands. */
+.slide-bands {
   position: absolute;
-  /* Overhangs the slide (set inline), so blurred edges and the drift stay off-screen. */
-  inset: calc(var(--overhang, 0px) * -1);
+  inset: -3cqmin;
+  width: calc(100% + 6cqmin);
+  height: calc(100% + 6cqmin);
   z-index: 0;
   pointer-events: none;
-  filter: blur(var(--blur, 0px));
+  object-fit: cover;
+  filter: blur(1.2cqmin);
 }
 
-.slide-lottie__art,
-.slide-lottie svg {
-  display: block;
-  width: 100%;
-  height: 100%;
-}
-
-/* Wrapped layout: the art lives in the top and bottom bands and bleeds off
-   the edges; it fades to the ground through the middle, where the text sits. */
-.stage .slide-lottie {
-  -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 16%, rgba(0, 0, 0, 0.06) 36%, rgba(0, 0, 0, 0.06) 62%, #000 82%, #000 100%);
-  mask-image: linear-gradient(to bottom, #000 0%, #000 16%, rgba(0, 0, 0, 0.06) 36%, rgba(0, 0, 0, 0.06) 62%, #000 82%, #000 100%);
-}
-
-/* A slide arriving by the normal transition: its art blooms in (fades up while
-   settling from slightly large and a little off to the side it came from), so the
-   outgoing and incoming art overlap instead of cutting. --travel is +1 / -1, set on the viewport. */
-.slide-lottie__art--in {
-  animation: lottie-bloom 0.9s cubic-bezier(0.16, 1, 0.3, 1) both;
-}
-
-@keyframes lottie-bloom {
-  from {
-    opacity: 0;
-    transform: translateX(calc(var(--travel, 1) * 5%)) scale(1.1);
-  }
-
-  to {
-    opacity: 1;
-    transform: none;
-  }
-}
-
-/* Small finish: a light lift and a slow liquid drift. No hue shimmer, so the
-   art keeps the colourway paired with the slide's ink. */
-.slide-lottie--acid {
-  filter: blur(var(--blur, 0px)) saturate(115%) contrast(110%);
-  animation: lottie-acid 14s ease-in-out infinite alternate;
-}
-
-/* Acid grain over the Lottie (unblurred), same as .acid__grain. */
-.slide-lottie__grain {
+/* Grain over the bands (unblurred), same as .acid__grain. */
+.slide-bands__grain {
   position: absolute;
   inset: 0;
   z-index: 0;
@@ -815,38 +779,6 @@ html:has(.app) body {
   mix-blend-mode: soft-light;
   background-image: var(--grain), var(--grain-mottle);
   background-size: 180px 180px, 600px 600px;
-}
-
-@keyframes lottie-acid {
-  from {
-    transform: translate(-1cqmin, 0.8cqmin) scale(1.02) rotate(-1.5deg);
-    filter: blur(var(--blur, 0px)) saturate(112%) contrast(110%);
-  }
-
-  to {
-    transform: translate(1.2cqmin, -1cqmin) scale(1.06) rotate(1.5deg);
-    filter: blur(var(--blur, 0px)) saturate(120%) contrast(112%);
-  }
-}
-
-/* Phones and tablets: the same drift, but the filter stays fixed instead of
-   being recomputed every frame (the hue shimmer is the only thing lost).
-   Moving a layer is cheap; re-filtering a full-screen one each frame is not. */
-@media (pointer: coarse) {
-  .slide-lottie--acid {
-    animation-name: lottie-acid-drift;
-    will-change: transform;
-  }
-}
-
-@keyframes lottie-acid-drift {
-  from {
-    transform: translate(-1cqmin, 0.8cqmin) scale(1.02) rotate(-1.5deg);
-  }
-
-  to {
-    transform: translate(1.2cqmin, -1cqmin) scale(1.06) rotate(1.5deg);
-  }
 }
 
 /* ---------- Acid background art (AcidField.tsx) ---------- */
@@ -3114,7 +3046,7 @@ html:has(.app) body {
 }
 
 .stage--static .acid__grain,
-.stage--static .slide-lottie__grain {
+.stage--static .slide-bands__grain {
   opacity: 0.25;
 }
 
@@ -4820,7 +4752,6 @@ html:has(.app) body {
   .eq__bar,
   .acid__pool,
   .acid__ring,
-  .slide-lottie--acid,
   .song__disc,
   .splash__mark,
   .spin,

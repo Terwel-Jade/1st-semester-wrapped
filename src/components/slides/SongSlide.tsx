@@ -1,5 +1,5 @@
 import { SlideFrame, fitStyle } from "../common/SlideFrame";
-import { SlideLottie } from "../common/SlideLottie";
+import { SlideBands } from "../common/SlideBands";
 import { Equalizer, Pop, Reveal, Words } from "../common/motion";
 import { SafeImage } from "../common/SafeImage";
 import { useWrapped } from "../common/context";
@@ -13,7 +13,7 @@ export function SongSlide({ slide }: SlideProps) {
   const byline = [song.artist, song.album].filter(Boolean).join(" by ");
 
   return (
-    <SlideFrame tone={slide.tone} ink={slide.ink} background={<SlideLottie kind={slide.kind} tone={slide.tone} ink={slide.ink} />}>
+    <SlideFrame tone={slide.tone} ink={slide.ink} background={<SlideBands kind={slide.kind} ink={slide.ink} />}>
       <div className="song">
         <div className="song__stage">
           <Reveal x={-90} y={0} delay={0.55} className="song__disc-wrap">

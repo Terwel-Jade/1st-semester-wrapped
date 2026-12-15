@@ -1,5 +1,5 @@
 import { SlideFrame } from "../common/SlideFrame";
-import { SlideLottie } from "../common/SlideLottie";
+import { SlideBands } from "../common/SlideBands";
 import { FadeWords, Pop, Reveal } from "../common/motion";
 import { useWrapped } from "../common/context";
 import { startsWithQuote } from "../../utils/format";
@@ -12,7 +12,7 @@ export function QuoteSlide({ slide }: SlideProps) {
   if (!quote) return null;
 
   return (
-    <SlideFrame tone={slide.tone} ink={slide.ink} background={<SlideLottie kind={slide.kind} tone={slide.tone} ink={slide.ink} />}>
+    <SlideFrame tone={slide.tone} ink={slide.ink} background={<SlideBands kind={slide.kind} ink={slide.ink} />}>
       <div className="message">
         <Pop as="div" delay={0.1} rotate={0} className="message__mark mega">
           “

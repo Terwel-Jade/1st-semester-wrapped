@@ -61,7 +61,7 @@ interface Props {
   acid?: number;
   /** The slide's one text colour (--w-ink, --w-soft). */
   ink?: Ink;
-  /** Replaces the acid art, e.g. a <SlideLottie>. */
+  /** Replaces the acid art, e.g. a <SlideBands>. */
   background?: ReactNode;
   children: ReactNode;
   className?: string;

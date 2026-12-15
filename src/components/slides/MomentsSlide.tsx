@@ -8,7 +8,7 @@ import {
   type PointerEvent as ReactPointerEvent,
 } from "react";
 import { SlideFrame, fitStyle } from "../common/SlideFrame";
-import { SlideLottie } from "../common/SlideLottie";
+import { SlideBands } from "../common/SlideBands";
 import { Reveal, Words } from "../common/motion";
 import { SafeImage } from "../common/SafeImage";
 import { StaticContext, useWrapped } from "../common/context";
@@ -123,7 +123,7 @@ export function MomentsSlide({ slide }: SlideProps) {
   const sentence = (isStatic ? moments[0] : current).caption ?? `Moment ${shown + 1} of ${count} with CeeBee.`;
 
   return (
-    <SlideFrame tone={slide.tone} ink={slide.ink} background={<SlideLottie kind={slide.kind} tone={slide.tone} ink={slide.ink} />}>
+    <SlideFrame tone={slide.tone} ink={slide.ink} background={<SlideBands kind={slide.kind} ink={slide.ink} />}>
       <div className="moments">
         <div className="moments__head">
           <Reveal delay={0.05} className="moments__rank">

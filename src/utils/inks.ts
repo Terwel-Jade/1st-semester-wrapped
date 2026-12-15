@@ -30,7 +30,7 @@ export const COLOURWAY: Record<Ink, string[]> = {
   mint: ["#173A3F", "#1DA993", "#38C9C3", "#4C9DF3", "#9CBDF7", "#BDF3FB", "#E3FFFC"],
 };
 
-const GROUND = "#1C1C1C";
+export const GROUND = "#1C1C1C";
 
 /** The ink as CSS variables: --w-ink for key content, --w-soft for sub-lines (same ink at 88%). */
 export function inkStyle(ink: Ink): CSSProperties {

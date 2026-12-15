@@ -4,7 +4,7 @@ import { NotFoundPage } from "./pages/NotFoundPage";
 import { LoadingScreen } from "./components/common/LoadingScreen";
 import { readPersonParam } from "./utils/url";
 
-// The Wrapped viewer (animations, Lottie player, slide music) is its own
+// The Wrapped viewer (animations, band art, slide music) is its own
 // download, so the landing page, where most visits start, loads only what it needs.
 const WrappedPage = lazy(() => import("./pages/WrappedPage").then((m) => ({ default: m.WrappedPage })));
 const StoryPage = lazy(() => import("./pages/StoryPage").then((m) => ({ default: m.StoryPage })));

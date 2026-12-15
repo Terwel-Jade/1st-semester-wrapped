@@ -1,7 +1,7 @@
 import { useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent, type RefObject } from "react";
 import { Link2, RotateCcw } from "lucide-react";
 import { SlideFrame } from "../common/SlideFrame";
-import { SlideLottie } from "../common/SlideLottie";
+import { SlideBands } from "../common/SlideBands";
 import { useMotionOk } from "../common/motion";
 import { SafeImage } from "../common/SafeImage";
 import { StaticContext, useWrapped } from "../common/context";
@@ -389,7 +389,7 @@ export function ClosingSlide({ slide, onReplay, onShareWrapped }: SlideProps) {
   const hint = phase === "sealed" ? "Tap the card to reveal your semester" : phase === "done" ? "Tap to flip" : " ";
 
   return (
-    <SlideFrame tone={slide.tone} ink={slide.ink} background={<SlideLottie kind={slide.kind} tone={slide.tone} ink={slide.ink} />}>
+    <SlideFrame tone={slide.tone} ink={slide.ink} background={<SlideBands kind={slide.kind} ink={slide.ink} />}>
       <div className={`finale ph-${phase}`}>
         <div className="finale__head">
           <h2 key={phase === "done" ? "done" : "sealed"} className="finale__title">
