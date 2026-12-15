@@ -1,4 +1,5 @@
 import type { Theme } from "../types/wrapped";
+import { INK_HEX, type Ink } from "./inks";
 
 export type Tone = "ink" | "primary" | "secondary" | "accent";
 
@@ -91,6 +92,19 @@ export function acidPalette(theme: Theme): [string, string, string] {
     return pick.c;
   });
   return out as [string, string, string];
+}
+
+/** The band colourway nearest in hue to each palette colour, distinct where possible. */
+export function paletteInks(palette: string[]): Ink[] {
+  const used = new Set<Ink>();
+  return palette.map((c) => {
+    const h = hueSat(c).h;
+    const dist = (k: Ink) => hueDistance(hueSat(INK_HEX[k]).h, h);
+    const ranked = (Object.keys(INK_HEX) as Ink[]).sort((a, b) => dist(a) - dist(b));
+    const pick = ranked.find((k) => !used.has(k)) ?? ranked[0];
+    used.add(pick);
+    return pick;
+  });
 }
 
 /**

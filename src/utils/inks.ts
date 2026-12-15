@@ -33,8 +33,7 @@ export const COLOURWAY: Record<Ink, string[]> = {
 export const GROUND = "#1C1C1C";
 
 /** The ink as CSS variables: --w-ink for key content, --w-soft for sub-lines (same ink at 88%). */
-export function inkStyle(ink: Ink): CSSProperties {
-  const hex = INK_HEX[ink];
+export function inkStyle(ink: Ink, hex = INK_HEX[ink]): CSSProperties {
   return {
     "--w-ink": hex,
     "--w-soft": `color-mix(in srgb, ${hex} 88%, ${GROUND})`,

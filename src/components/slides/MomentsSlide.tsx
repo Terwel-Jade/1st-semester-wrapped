@@ -123,7 +123,7 @@ export function MomentsSlide({ slide }: SlideProps) {
   const sentence = (isStatic ? moments[0] : current).caption ?? `Moment ${shown + 1} of ${count} with CeeBee.`;
 
   return (
-    <SlideFrame tone={slide.tone} ink={slide.ink} background={<SlideBands kind={slide.kind} ink={slide.ink} />}>
+    <SlideFrame tone={slide.tone} ink={slide.ink} color={slide.color} background={<SlideBands kind={slide.kind} ink={slide.ink} />}>
       <div className="moments">
         <div className="moments__head">
           <Reveal delay={0.05} className="moments__rank">

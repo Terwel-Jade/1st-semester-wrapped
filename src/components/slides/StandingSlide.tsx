@@ -12,7 +12,7 @@ export function StandingSlide({ slide }: SlideProps) {
   const nick = data.achiever.nickname;
 
   return (
-    <SlideFrame tone={slide.tone} ink={slide.ink} background={<SlideBands kind={slide.kind} ink={slide.ink} />}>
+    <SlideFrame tone={slide.tone} ink={slide.ink} color={slide.color} background={<SlideBands kind={slide.kind} ink={slide.ink} />}>
       <div className="standing">
         <div className="standing__visual">
           <Reveal y={60} className="standing__imgwrap">

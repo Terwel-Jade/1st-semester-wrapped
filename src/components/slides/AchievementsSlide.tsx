@@ -18,7 +18,7 @@ export function AchievementsSlide({ slide }: SlideProps) {
   if (items.length === 0) return null;
 
   return (
-    <SlideFrame tone={slide.tone} ink={slide.ink} background={<SlideBands kind={slide.kind} ink={slide.ink} />}>
+    <SlideFrame tone={slide.tone} ink={slide.ink} color={slide.color} background={<SlideBands kind={slide.kind} ink={slide.ink} />}>
       <div className={`achv${items.length > 5 ? " achv--long" : ""}`}>
         <div className="achv__head">
           <h2 className="achv__title" style={fitStyle(12, 1.02)}>

@@ -12,7 +12,7 @@ export function OpeningSlide({ slide, onNext }: SlideProps) {
   const intro = data.intro ?? "Your semester, in full color.";
 
   return (
-    <SlideFrame tone={slide.tone} ink={slide.ink} background={<SlideBands kind={slide.kind} ink={slide.ink} />}>
+    <SlideFrame tone={slide.tone} ink={slide.ink} color={slide.color} background={<SlideBands kind={slide.kind} ink={slide.ink} />}>
       <div className="open">
         <Reveal className="kicker" delay={0.1}>
           {data.semester ?? data.year}

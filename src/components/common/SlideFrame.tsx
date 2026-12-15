@@ -61,6 +61,8 @@ interface Props {
   acid?: number;
   /** The slide's one text colour (--w-ink, --w-soft). */
   ink?: Ink;
+  /** The profile colour to set the text in, instead of the ink's stock hex. */
+  color?: string;
   /** Replaces the acid art, e.g. a <SlideBands>. */
   background?: ReactNode;
   children: ReactNode;
@@ -72,13 +74,13 @@ interface Props {
  * and the small brand header. Sized by its container, so it fills the viewport
  * live and exactly 1080×1920 when exported.
  */
-export function SlideFrame({ tone, ink, acid = 0, background, children, className = "" }: Props) {
+export function SlideFrame({ tone, ink, color, acid = 0, background, children, className = "" }: Props) {
   const { tones } = useWrapped();
   const isStatic = useContext(StaticContext);
   return (
     <section
       className={`stage ${isStatic ? "stage--static" : ""} ${className}`}
-      style={{ ...toneStyle(tones[tone]), ...(ink ? inkStyle(ink) : null) }}
+      style={{ ...toneStyle(tones[tone]), ...(ink ? inkStyle(ink, color) : null) }}
       data-tone={tone}
       data-ink={ink}
     >

@@ -12,7 +12,7 @@ export function FunFactSlide({ slide }: SlideProps) {
   if (!fact) return null;
 
   return (
-    <SlideFrame tone={slide.tone} ink={slide.ink} background={<SlideBands kind={slide.kind} ink={slide.ink} form={(slide.index ?? 0) % 2 ? "diagonal" : "glows"} />}>
+    <SlideFrame tone={slide.tone} ink={slide.ink} color={slide.color} background={<SlideBands kind={slide.kind} ink={slide.ink} form={(slide.index ?? 0) % 2 ? "diagonal" : "glows"} />}>
       <div className="fact">
         {fact.title && (
           <Pop as="div" delay={0.1} rotate={-2} className="sticker fact__title">

@@ -389,7 +389,7 @@ export function ClosingSlide({ slide, onReplay, onShareWrapped }: SlideProps) {
   const hint = phase === "sealed" ? "Tap the card to reveal your semester" : phase === "done" ? "Tap to flip" : " ";
 
   return (
-    <SlideFrame tone={slide.tone} ink={slide.ink} background={<SlideBands kind={slide.kind} ink={slide.ink} />}>
+    <SlideFrame tone={slide.tone} ink={slide.ink} color={slide.color} background={<SlideBands kind={slide.kind} ink={slide.ink} />}>
       <div className={`finale ph-${phase}`}>
         <div className="finale__head">
           <h2 key={phase === "done" ? "done" : "sealed"} className="finale__title">

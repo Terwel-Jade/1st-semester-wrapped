@@ -1,6 +1,6 @@
 import type { WrappedData } from "../types/wrapped";
 import type { Ink } from "./inks";
-import type { Tone } from "./theme";
+import { acidPalette, paletteInks, type Tone } from "./theme";
 
 export type SlideKind = "opening" | "profile" | "standing" | "quote" | "achievements" | "funFact" | "moments" | "song" | "closing";
 
@@ -16,6 +16,8 @@ export interface SlideDef {
   total?: number;
   /** The slide's one text colour; its background art takes the paired colourway. */
   ink: Ink;
+  /** The profile colour the slide's text is set in. */
+  color: string;
 }
 
 /**
@@ -26,7 +28,7 @@ export interface SlideDef {
 export function buildSlides(d: WrappedData): SlideDef[] {
   const hidden = new Set(d.hiddenSlides);
   const a = d.achiever;
-  const slides: Omit<SlideDef, "tone" | "ink">[] = [{ id: "opening", kind: "opening", label: "Opening" }];
+  const slides: Omit<SlideDef, "tone" | "ink" | "color">[] = [{ id: "opening", kind: "opening", label: "Opening" }];
 
   if (!hidden.has("profile") && (a.surname || a.batch || a.college || a.degreeProgram)) {
     slides.push({ id: "achiever", kind: "profile", label: "Achiever" });
@@ -65,29 +67,13 @@ export function buildSlides(d: WrappedData): SlideDef[] {
   };
   const factTones: Tone[] = ["accent", "secondary", "primary", "ink"];
 
-  // Inks: each kind has its own; fun facts rotate; neighbours never share one.
-  const baseInk: Partial<Record<SlideKind, Ink>> = {
-    opening: "lime",
-    profile: "lavender",
-    standing: "mint",
-    quote: "lime",
-    achievements: "coral",
-    moments: "coral",
-    song: "lavender",
-    closing: "lime",
-  };
-  const factInks: Ink[] = ["lavender", "mint", "lime", "coral"];
-  const inkOf = (s: Omit<SlideDef, "tone" | "ink">): Ink =>
-    s.kind === "funFact" ? factInks[(s.index ?? 0) % factInks.length] : (baseInk[s.kind] ?? "lavender");
+  // Inks follow the profile's own palette: slides cycle primary, secondary, accent
+  // (three distinct colours), so neighbours never share one.
+  const colors = acidPalette(d.theme);
+  const inks = paletteInks(colors);
 
   const out: SlideDef[] = [];
   slides.forEach((s, i) => {
-    const prevInk = out[i - 1]?.ink;
-    const nextInk = slides[i + 1] ? inkOf(slides[i + 1]) : undefined;
-    let ink = inkOf(s);
-    if (ink === prevInk || (s.kind === "funFact" && ink === nextInk)) {
-      ink = (["lavender", "lime", "coral", "mint"] as Ink[]).find((k) => k !== prevInk && k !== nextInk) ?? ink;
-    }
     const prev = out[i - 1]?.tone;
     const next = slides[i + 1] ? baseTone[slides[i + 1].kind] : undefined; // fixed tone of what follows, if any
     let tone: Tone = baseTone[s.kind] ?? "ink";
@@ -100,7 +86,7 @@ export function buildSlides(d: WrappedData): SlideDef[] {
     } else if (tone === prev) {
       tone = (["primary", "secondary", "accent", "ink"] as Tone[]).find((t) => t !== prev && t !== next) ?? tone;
     }
-    out.push({ ...s, tone, ink });
+    out.push({ ...s, tone, ink: inks[i % 3], color: colors[i % 3] });
   });
   return out;
 }

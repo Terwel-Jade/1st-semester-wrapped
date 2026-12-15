@@ -13,7 +13,7 @@ export function SongSlide({ slide }: SlideProps) {
   const byline = [song.artist, song.album].filter(Boolean).join(" by ");
 
   return (
-    <SlideFrame tone={slide.tone} ink={slide.ink} background={<SlideBands kind={slide.kind} ink={slide.ink} />}>
+    <SlideFrame tone={slide.tone} ink={slide.ink} color={slide.color} background={<SlideBands kind={slide.kind} ink={slide.ink} />}>
       <div className="song">
         <div className="song__stage">
           <Reveal x={-90} y={0} delay={0.55} className="song__disc-wrap">
