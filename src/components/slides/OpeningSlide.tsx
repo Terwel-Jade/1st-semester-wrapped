@@ -18,14 +18,14 @@ export function OpeningSlide({ slide, onNext }: SlideProps) {
           {data.semester ?? data.year}
         </Reveal>
         <div className="open__stack">
-          <Reveal className="open__year" x={-60} y={0} delay={0.05}>
+          <Reveal className="open__year" delay={0.05}>
             <span aria-hidden="true">{data.year}</span>
           </Reveal>
           <h1 className="mega open__name" style={fitStyle(longestWord(name), 1)}>
             <Words text={name} delay={0.2} />
           </h1>
         </div>
-        <Reveal className="lede open__intro" delay={0.8}>
+        <Reveal className="lede open__intro" delay={0.9}>
           {intro}
         </Reveal>
         {onNext && (

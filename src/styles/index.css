@@ -685,7 +685,7 @@ html:has(.app) body {
   pointer-events: none;
   background-image: var(--grain-rough);
   background-size: 240px 240px;
-  opacity: 0.09;
+  opacity: 0.045;
 }
 
 /* Readability tint: a light, even darkening over the background art (acid or
@@ -769,16 +769,33 @@ html:has(.app) body {
   filter: blur(1.2cqmin);
 }
 
-/* Grain over the bands (unblurred), same as .acid__grain. */
+/* Grain over the bands (unblurred), same texture as .acid__grain. It steps to a
+   new position 12 times a second, never tweened, so the film keeps moving. */
 .slide-bands__grain {
   position: absolute;
   inset: 0;
   z-index: 0;
   pointer-events: none;
-  opacity: 0.43;
+  opacity: 0.22;
   mix-blend-mode: soft-light;
   background-image: var(--grain), var(--grain-mottle);
   background-size: 180px 180px, 600px 600px;
+  animation: grain-step 1s steps(1) infinite;
+}
+
+@keyframes grain-step {
+  0% { background-position: 0px 0px; }
+  8.33% { background-position: -47px 31px; }
+  16.66% { background-position: 83px -59px; }
+  25% { background-position: -19px 97px; }
+  33.33% { background-position: 131px 13px; }
+  41.66% { background-position: -71px -43px; }
+  50% { background-position: 29px 149px; }
+  58.33% { background-position: 109px -89px; }
+  66.66% { background-position: -97px 67px; }
+  75% { background-position: 53px -17px; }
+  83.33% { background-position: -139px 113px; }
+  91.66% { background-position: 7px -127px; }
 }
 
 /* ---------- Acid background art (AcidField.tsx) ---------- */
@@ -1219,7 +1236,9 @@ html:has(.app) body {
   flex: 1;
   display: flex;
   flex-direction: column;
-  gap: var(--sp-5);
+  /* Title and list centre as one block, so the title sits below the top rings. */
+  justify-content: safe center;
+  gap: var(--sp-6);
   color: var(--a-ink);
 }
 
@@ -1242,7 +1261,6 @@ html:has(.app) body {
 }
 
 .achv__list {
-  flex: 1;
   list-style: none;
   margin: 0;
   padding: 0;
@@ -3042,12 +3060,16 @@ html:has(.app) body {
 }
 
 .stage--static::before {
-  opacity: 0.05;
+  opacity: 0.025;
 }
 
-.stage--static .acid__grain,
-.stage--static .slide-bands__grain {
+.stage--static .acid__grain {
   opacity: 0.25;
+}
+
+.stage--static .slide-bands__grain {
+  opacity: 0.13;
+  animation: none;
 }
 
 /* ---------- Slides: centred text ----------
@@ -4751,6 +4773,7 @@ html:has(.app) body {
   .btn--pulse,
   .eq__bar,
   .acid__pool,
+  .slide-bands__grain,
   .acid__ring,
   .song__disc,
   .splash__mark,

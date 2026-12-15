@@ -134,7 +134,7 @@ export function MomentsSlide({ slide }: SlideProps) {
           <h2 className="moments__title" style={fitStyle(longestWord(TITLE), 1.02)}>
             <Words text={TITLE} delay={0.15} />
           </h2>
-          <Reveal delay={0.35} className="moments__sub">
+          <Reveal delay={0.9} className="moments__sub">
             with CeeBee · {count} {count === 1 ? "photo" : "photos"}
           </Reveal>
         </div>
@@ -178,7 +178,7 @@ export function MomentsSlide({ slide }: SlideProps) {
         </Reveal>
 
         <div className="moments__foot">
-          <Reveal delay={0.9} className="moments__caption">
+          <Reveal delay={1.0} className="moments__caption">
             <p key={shown} aria-live="polite">
               <Highlighted text={sentence} />
             </p>

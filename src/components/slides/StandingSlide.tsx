@@ -36,18 +36,18 @@ export function StandingSlide({ slide }: SlideProps) {
             <Words text={s.label} delay={0.25} />
           </h2>
           {s.gwa !== undefined && (
-            <Reveal delay={0.7} className="standing__stat">
+            <Reveal delay={0.9} className="standing__stat">
               <small>General weighted average</small>
               <Counter
                 className="standing__gwa"
                 value={s.gwa}
                 format={(n) => n.toFixed(s.gwaDecimals)}
-                delay={0.8}
+                delay={1.0}
               />
             </Reveal>
           )}
           {s.award && (
-            <Reveal delay={0.9} className="standing__stat">
+            <Reveal delay={1.0} className="standing__stat">
               <small>Title award</small>
               <span className="lede hang standing__award">“{s.award}”</span>
             </Reveal>

@@ -33,13 +33,13 @@ export function SongSlide({ slide }: SlideProps) {
             <Words text={song.title} delay={0.25} />
           </h2>
           {byline && (
-            <Reveal delay={0.6} className="song__artist">
+            <Reveal delay={0.9} className="song__artist">
               <Equalizer />
               <span>{byline}</span>
             </Reveal>
           )}
           {song.note && (
-            <Reveal delay={0.8} className="lede hang song__note">
+            <Reveal delay={1.0} className="lede hang song__note">
               “{song.note}”
             </Reveal>
           )}

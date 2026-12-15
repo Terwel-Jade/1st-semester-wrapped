@@ -135,9 +135,10 @@ const STILL_T = 2.5;
 /**
  * Draws a band field on `cv` and keeps it moving (about 24 fps). With
  * `still`, paints one settled frame synchronously and stops, so exports have
- * it on the first pass. Returns a function that stops it.
+ * it on the first pass. `y` moves the art down (pt, negative is up), e.g. to
+ * sit a halo behind a photo. Returns a function that stops it.
  */
-export function mountBands(cv: HTMLCanvasElement, form: BandForm, ink: Ink, still = false): () => void {
+export function mountBands(cv: HTMLCanvasElement, form: BandForm, ink: Ink, still = false, y = 0): () => void {
   cv.width = W;
   cv.height = H;
   const ctx = cv.getContext("2d");
@@ -148,8 +149,8 @@ export function mountBands(cv: HTMLCanvasElement, form: BandForm, ink: Ink, stil
   const paint = (t: number) => {
     const breathe = 1 + 0.04 * Math.sin(t * 1.9); // a slow swell, never a beat
     const d = img.data;
-    for (let y = 0, i = 0; y < H; y++) {
-      const dy = (y - H / 2) * K;
+    for (let row = 0, i = 0; row < H; row++) {
+      const dy = (row - H / 2) * K - y;
       for (let x = 0; x < W; x++, i += 4) {
         const v = field((x - W / 2) * K, dy, t) * breathe;
         const k = (v <= 0 ? 0 : v >= 1 ? 255 : (v * 255) | 0) * 3;

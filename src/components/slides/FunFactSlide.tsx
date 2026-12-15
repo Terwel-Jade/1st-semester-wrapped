@@ -1,6 +1,6 @@
 import { SlideFrame } from "../common/SlideFrame";
 import { SlideBands } from "../common/SlideBands";
-import { FadeWords, Pop } from "../common/motion";
+import { FadeText, Pop } from "../common/motion";
 import { useWrapped } from "../common/context";
 import { startsWithQuote } from "../../utils/format";
 import type { SlideProps } from "./types";
@@ -15,12 +15,12 @@ export function FunFactSlide({ slide }: SlideProps) {
     <SlideFrame tone={slide.tone} ink={slide.ink} background={<SlideBands kind={slide.kind} ink={slide.ink} form={(slide.index ?? 0) % 2 ? "diagonal" : "glows"} />}>
       <div className="fact">
         {fact.title && (
-          <Pop as="div" delay={0.2} rotate={-2} className="sticker fact__title">
+          <Pop as="div" delay={0.1} rotate={-2} className="sticker fact__title">
             {fact.title}
           </Pop>
         )}
         <div className={`fact__text${startsWithQuote(fact.text) ? " hang" : ""}`}>
-          <FadeWords text={fact.text} delay={0.4} />
+          <FadeText text={fact.text} delay={0.2} />
         </div>
       </div>
     </SlideFrame>

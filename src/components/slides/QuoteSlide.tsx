@@ -1,6 +1,6 @@
 import { SlideFrame } from "../common/SlideFrame";
 import { SlideBands } from "../common/SlideBands";
-import { FadeWords, Pop, Reveal } from "../common/motion";
+import { FadeText, Pop, Reveal } from "../common/motion";
 import { useWrapped } from "../common/context";
 import { startsWithQuote } from "../../utils/format";
 import type { SlideProps } from "./types";
@@ -18,9 +18,9 @@ export function QuoteSlide({ slide }: SlideProps) {
           “
         </Pop>
         <div className={`lede message__text${startsWithQuote(quote) ? " hang" : ""}`}>
-          <FadeWords text={quote} delay={0.35} />
+          <FadeText text={quote} delay={0.15} />
         </div>
-        <Reveal delay={1.3} x={50} y={0} className="message__sign">
+        <Reveal delay={0.9} className="message__sign">
           — {data.achiever.nickname}
         </Reveal>
       </div>

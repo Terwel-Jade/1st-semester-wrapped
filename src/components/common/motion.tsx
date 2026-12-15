@@ -19,19 +19,20 @@ export function useMotionOk(): boolean {
   return !isStatic && !reduced;
 }
 
+/*
+ * Entrance choreography follows the wrapped-2026-design skill (references/art-and-motion.md 8):
+ * headline at about +0.1 s, the band art growing from +0.1 to +1.2 s, the aside at +0.9 s,
+ * rows 100 ms apart. Text only rises and fades, as one block: no scale, bounce or blur.
+ * Objects (photos, covers, stickers) may tilt and spring. Delays at call sites are in seconds.
+ */
 export const EASE = [0.16, 1, 0.3, 1] as const;
 const easeOut = cubicBezier(...EASE);
 /** Overshoots a little past 1, like the springy Pop. */
 const easeBack = cubicBezier(0.34, 1.56, 0.64, 1);
-
-/**
- * Overall pace of slide entrances. Delays (and staggers) are stretched more
- * than durations, so elements come in one after another rather than together.
- */
-const DELAY_PACE = 1.6;
-const DURATION_PACE = 1.2;
-const at = (delay: number) => delay * DELAY_PACE;
-const lasting = (duration: number) => duration * DURATION_PACE;
+/** rise-in: 500 to 700 ms. */
+const RISE = 0.65;
+/** fade-only: body text, 0 to 6 pt of rise. */
+const FADE = 0.6;
 
 /**
  * How much of a slide's entrance timeline (in seconds) a full drag plays.
@@ -69,17 +70,21 @@ interface RevealProps {
   style?: CSSProperties;
 }
 
-/** Fade + slide in. Renders a plain div when motion is off. */
+/**
+ * Rise + fade in. An object (given a `rotate` or `scale`) also settles from a
+ * slight tilt and shrink; text just rises. Renders a plain div when motion is off.
+ */
 export function Reveal({ children, delay = 0, y = 36, x = 0, scale = 1, rotate = 0, className, style }: RevealProps) {
   const ok = useMotionOk();
-  const p = useScrub(at(delay), lasting(0.9));
+  const p = useScrub(delay, RISE);
+  const object = rotate !== 0 || scale !== 1;
   if (!ok) {
     const still = rotate || scale !== 1 ? { transform: `rotate(${rotate}deg) scale(${scale})`, ...style } : style;
     return <div className={className} style={still}>{children}</div>;
   }
   if (p) {
     return (
-      <ScrubReveal p={p} y={y} x={x} scale={scale} rotate={rotate} className={className} style={style}>
+      <ScrubReveal p={p} y={y} x={x} scale={scale} rotate={rotate} object={object} className={className} style={style}>
         {children}
       </ScrubReveal>
     );
@@ -88,21 +93,21 @@ export function Reveal({ children, delay = 0, y = 36, x = 0, scale = 1, rotate =
     <motion.div
       className={className}
       style={style as MotionStyle}
-      initial={{ opacity: 0, y, x, scale: scale * 0.9, rotate: rotate - 8 }}
+      initial={{ opacity: 0, y, x, scale: object ? scale * 0.9 : scale, rotate: object ? rotate - 8 : rotate }}
       animate={{ opacity: 1, y: 0, x: 0, scale, rotate }}
-      transition={{ duration: lasting(0.9), delay: at(delay), ease: EASE }}
+      transition={{ duration: RISE, delay, ease: EASE }}
     >
       {children}
     </motion.div>
   );
 }
 
-function ScrubReveal({ p, children, y, x, scale, rotate, className, style }: { p: MotionValue<number> } & Required<Pick<RevealProps, "y" | "x" | "scale" | "rotate">> & RevealProps) {
+function ScrubReveal({ p, children, y, x, scale, rotate, object, className, style }: { p: MotionValue<number>; object: boolean } & Required<Pick<RevealProps, "y" | "x" | "scale" | "rotate">> & RevealProps) {
   const opacity = useTransform(p, (v) => clamp01(v));
   const ty = useTransform(p, (v) => mix(y, 0, v));
   const tx = useTransform(p, (v) => mix(x, 0, v));
-  const s = useTransform(p, (v) => mix(scale * 0.9, scale, v));
-  const r = useTransform(p, (v) => mix(rotate - 8, rotate, v));
+  const s = useTransform(p, (v) => mix(object ? scale * 0.9 : scale, scale, v));
+  const r = useTransform(p, (v) => mix(object ? rotate - 8 : rotate, rotate, v));
   return (
     <motion.div className={className} style={{ ...(style as MotionStyle), opacity, y: ty, x: tx, scale: s, rotate: r }}>
       {children}
@@ -112,44 +117,56 @@ function ScrubReveal({ p, children, y, x, scale, rotate, className, style }: { p
 
 interface WordsProps {
   text: string;
-  className?: string;
-  style?: CSSProperties;
   delay?: number;
-  stagger?: number;
 }
 
-/** Headline where each word rises out of a mask. Keeps the text as one accessible string. */
-export function Words({ text, className, style, delay = 0, stagger = 0.07 }: WordsProps) {
+/**
+ * Headline that rises in as one block, however many lines it wraps to. Each
+ * word stays an unbreakable box, so a long word never splits mid-way.
+ * Keeps the text as one accessible string.
+ */
+export function Words({ text, delay = 0 }: WordsProps) {
   const ok = useMotionOk();
   const words = text.split(/\s+/).filter(Boolean);
+  const content = words.map((w, i) => (
+    <Fragment key={i}>
+      <span className="word-mask" aria-hidden="true">
+        <span className="word-inner">{w}</span>
+      </span>
+      {i < words.length - 1 ? " " : ""}
+    </Fragment>
+  ));
+  if (!ok) return <span aria-label={text}>{content}</span>;
   return (
-    <span className={className} style={style} aria-label={text}>
-      {words.map((w, i) => (
-        <Fragment key={i}>
-          <span className="word-mask" aria-hidden="true">
-            {ok ? <RisingWord word={w} delay={at(delay + i * stagger)} /> : <span className="word-inner">{w}</span>}
-          </span>
-          {i < words.length - 1 ? " " : ""}
-        </Fragment>
-      ))}
-    </span>
+    <Rise delay={delay} y={48} duration={RISE} label={text}>
+      {content}
+    </Rise>
   );
 }
 
-function RisingWord({ word, delay }: { word: string; delay: number }) {
-  const p = useScrub(delay, lasting(0.85));
+/** A block of text rising (and fading) in as one unit; scrubbed when the slide is being dragged. */
+function Rise({ children, delay, y, duration, label }: { children: ReactNode; delay: number; y: number; duration: number; label: string }) {
+  const p = useScrub(delay, duration);
   const idle = useMotionValue(0);
-  const y = useTransform(p ?? idle, (v) => `${mix(135, 0, v)}%`);
+  const opacity = useTransform(p ?? idle, (v) => clamp01(v));
+  const ty = useTransform(p ?? idle, (v) => mix(y, 0, v));
+  // Block, not inline: an inline box cannot be moved, and the block keeps the parent's centring.
   if (p) {
     return (
-      <motion.span className="word-inner" style={{ y }}>
-        {word}
+      <motion.span aria-label={label} style={{ display: "block", opacity, y: ty }}>
+        {children}
       </motion.span>
     );
   }
   return (
-    <motion.span className="word-inner" initial={{ y: "135%" }} animate={{ y: "0%" }} transition={{ duration: lasting(0.85), delay, ease: EASE }}>
-      {word}
+    <motion.span
+      aria-label={label}
+      style={{ display: "block" }}
+      initial={{ opacity: 0, y }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration, delay, ease: EASE }}
+    >
+      {children}
     </motion.span>
   );
 }
@@ -163,10 +180,14 @@ interface CounterProps {
   style?: CSSProperties;
 }
 
-/** Counts up from 0. Shows the final value immediately when motion is off. */
-export function Counter({ value, format = (n) => String(Math.round(n)), duration = 2, delay = 0.3, className, style }: CounterProps) {
+/** single count-up: ease-in-out with a long tail, holding at the end with no snap. */
+const COUNT_EASE = [0.45, 0, 0.2, 1] as const;
+const countEase = cubicBezier(...COUNT_EASE);
+
+/** Counts up from 0 (skill default: 1.73 s). Shows the final value immediately when motion is off. */
+export function Counter({ value, format = (n) => String(Math.round(n)), duration = 1.73, delay = 0.3, className, style }: CounterProps) {
   const ok = useMotionOk();
-  const p = useScrub(at(delay), lasting(duration));
+  const p = useScrub(delay, duration, countEase);
   const idle = useMotionValue(0);
   const [shown, setShown] = useState(() => (!ok ? value : p ? value * p.get() : 0));
 
@@ -181,9 +202,9 @@ export function Counter({ value, format = (n) => String(Math.round(n)), duration
     }
     setShown(0);
     const controls = animate(0, value, {
-      duration: lasting(duration),
-      delay: at(delay),
-      ease: EASE,
+      duration,
+      delay,
+      ease: COUNT_EASE,
       onUpdate: (v: number) => setShown(v),
     });
     return () => controls.stop();
@@ -210,7 +231,7 @@ interface PopProps {
 /** Springy scale-in with a little overshoot, for stickers and badges. */
 export function Pop({ children, delay = 0, rotate = -3, className, as = "span" }: PopProps) {
   const ok = useMotionOk();
-  const p = useScrub(at(delay), lasting(0.6), easeBack);
+  const p = useScrub(delay, 0.6, easeBack);
   if (!ok) {
     const Tag = as;
     return <Tag className={className}>{children}</Tag>;
@@ -228,7 +249,7 @@ export function Pop({ children, delay = 0, rotate = -3, className, as = "span" }
       className={className}
       initial={{ opacity: 0, scale: 0.2, rotate: rotate - 25 }}
       animate={{ opacity: 1, scale: 1, rotate }}
-      transition={{ type: "spring", stiffness: 420, damping: 13, delay: at(delay) }}
+      transition={{ type: "spring", stiffness: 420, damping: 13, delay }}
     >
       {children}
     </M>
@@ -247,55 +268,14 @@ function ScrubPop({ p, children, rotate, className, as }: { p: MotionValue<numbe
   );
 }
 
-interface FadeWordsProps {
-  text: string;
-  delay?: number;
-  /** Whole reveal stays under this many seconds, however long the text is. */
-  maxDuration?: number;
-}
-
-/** Body text where words fade up one after another. Plain text when motion is off. */
-export function FadeWords({ text, delay = 0, maxDuration = 1.4 }: FadeWordsProps) {
+/** Body text that fades in as one block with a few px of rise (fade-only). Plain text when motion is off. */
+export function FadeText({ text, delay = 0 }: { text: string; delay?: number }) {
   const ok = useMotionOk();
   if (!ok) return <>{text}</>;
-  const words = text.split(/\s+/).filter(Boolean);
-  const stagger = Math.min(0.08, maxDuration / Math.max(words.length, 1));
   return (
-    <span aria-label={text}>
-      {words.map((w, i) => (
-        <Fragment key={i}>
-          <FadingWord word={w} delay={at(delay + i * stagger)} />
-          {i < words.length - 1 ? " " : ""}
-        </Fragment>
-      ))}
-    </span>
-  );
-}
-
-function FadingWord({ word, delay }: { word: string; delay: number }) {
-  const p = useScrub(delay, lasting(0.6));
-  const idle = useMotionValue(0);
-  const src = p ?? idle;
-  const opacity = useTransform(src, (v) => clamp01(v));
-  const y = useTransform(src, (v) => `${mix(0.35, 0, v)}em`);
-  const filter = useTransform(src, (v) => `blur(${mix(6, 0, clamp01(v))}px)`);
-  if (p) {
-    return (
-      <motion.span aria-hidden="true" style={{ display: "inline-block", opacity, y, filter }}>
-        {word}
-      </motion.span>
-    );
-  }
-  return (
-    <motion.span
-      aria-hidden="true"
-      style={{ display: "inline-block" }}
-      initial={{ opacity: 0, y: "0.35em", filter: "blur(6px)" }}
-      animate={{ opacity: 1, y: "0em", filter: "blur(0px)" }}
-      transition={{ duration: lasting(0.6), delay, ease: EASE }}
-    >
-      {word}
-    </motion.span>
+    <Rise delay={delay} y={6} duration={FADE} label={text}>
+      {text}
+    </Rise>
   );
 }
 
@@ -309,7 +289,7 @@ export function Burst({ delay = 0, count = 10, className = "" }: { delay?: numbe
         const angle = (360 / count) * i;
         return (
           <span key={i} className="burst__ray" style={{ transform: `rotate(${angle}deg)` }}>
-            <BurstDot alt={i % 2 === 1} delay={at(delay) + (i % 3) * 0.03} />
+            <BurstDot alt={i % 2 === 1} delay={delay + (i % 3) * 0.03} />
           </span>
         );
       })}
@@ -352,7 +332,7 @@ export function Confetti({ count = 26, delay = 0.4 }: { count?: number; delay?: 
       spin: (Math.random() - 0.5) * 720,
       size: 1.2 + Math.random() * 1.6,
       dur: 2.2 + Math.random() * 1.6,
-      wait: at(delay) + Math.random() * 0.9,
+      wait: delay + Math.random() * 0.9,
       color: ["var(--hl)", "var(--alt)", "var(--alt2)", "var(--fg)"][i % 4],
       round: i % 3 === 0,
     })),
