@@ -30,6 +30,18 @@ export const COLOURWAY: Record<Ink, string[]> = {
   mint: ["#173A3F", "#1DA993", "#38C9C3", "#4C9DF3", "#9CBDF7", "#BDF3FB", "#E3FFFC"],
 };
 
+/**
+ * Smooth ramps for the soft glow forms (halo, spot), from the ground inward:
+ * one hue family per ink with a warm or cool turn near the core, like the
+ * reference's violet field with its pink and teal heart. Blended, never banded.
+ */
+export const SOFT_RAMP: Record<Ink, string[]> = {
+  lavender: ["#221C55", "#3A2FA6", "#5E4FD8", "#8C6CE8", "#C08AD8", "#9FD3D8"],
+  lime: ["#1C2E1E", "#2C5E36", "#3C9468", "#6FBF7E", "#A8DB78", "#DDF2A0"],
+  coral: ["#341820", "#6E2440", "#B23A62", "#E0607A", "#F59A8A", "#FFD0B0"],
+  mint: ["#12303A", "#1B6470", "#2BA3A8", "#4CC8D8", "#8ADCF2", "#D2F6F8"],
+};
+
 export const GROUND = "#1C1C1C";
 
 /** The ink as CSS variables: --w-ink for key content, --w-soft for sub-lines (same ink at 88%). */

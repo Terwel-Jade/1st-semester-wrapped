@@ -2,7 +2,7 @@ import type { WrappedData } from "../types/wrapped";
 import type { Ink } from "./inks";
 import { acidPalette, paletteInks, type Tone } from "./theme";
 
-export type SlideKind = "opening" | "profile" | "standing" | "quote" | "achievements" | "funFact" | "moments" | "song" | "closing";
+export type SlideKind = "opening" | "profile" | "standing" | "quote" | "achievements" | "funFact" | "moments" | "gift" | "song" | "closing";
 
 export interface SlideDef {
   id: string;
@@ -50,6 +50,9 @@ export function buildSlides(d: WrappedData): SlideDef[] {
   if (!hidden.has("moments") && d.moments.length > 0) {
     slides.push({ id: "moments", kind: "moments", label: "Best moments" });
   }
+  if (!hidden.has("semesterItem") && d.semesterItem) {
+    slides.push({ id: "semester-item", kind: "gift", label: "Semester item" });
+  }
   if (!hidden.has("song") && d.song) {
     slides.push({ id: "song", kind: "song", label: "Song" });
   }
@@ -62,6 +65,7 @@ export function buildSlides(d: WrappedData): SlideDef[] {
     quote: "secondary",
     achievements: "ink",
     moments: "secondary",
+    gift: "accent",
     song: "primary",
     closing: "ink",
   };

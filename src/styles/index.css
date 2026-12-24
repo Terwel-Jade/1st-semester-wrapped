@@ -96,10 +96,7 @@
      noise in exported PNGs. */
   --grain: url("data:image/svg+xml,%3Csvg viewBox=%270 0 180 180%27 xmlns=%27http://www.w3.org/2000/svg%27%3E%3Cfilter id=%27n%27%3E%3CfeTurbulence type=%27fractalNoise%27 baseFrequency=%27.9%27 numOctaves=%273%27 stitchTiles=%27stitch%27/%3E%3C/filter%3E%3Crect width=%27100%25%27 height=%27100%25%27 filter=%27url%28%23n%29%27 opacity=%27.5%27/%3E%3C/svg%3E");
 
-  /* Rough print texture: high-contrast speckle plus large mottled blotches.
-     Laid over the ink (never over text) with a normal blend, because grain in
-     soft-light vanishes on true black. */
-  --grain-rough: url("data:image/svg+xml,%3Csvg viewBox=%270 0 240 240%27 xmlns=%27http://www.w3.org/2000/svg%27%3E%3Cfilter id=%27r%27%3E%3CfeTurbulence type=%27fractalNoise%27 baseFrequency=%27.75%27 numOctaves=%274%27 stitchTiles=%27stitch%27/%3E%3CfeColorMatrix type=%27saturate%27 values=%270%27/%3E%3CfeComponentTransfer%3E%3CfeFuncA type=%27table%27 tableValues=%270 0 .9 1%27/%3E%3C/feComponentTransfer%3E%3C/filter%3E%3Crect width=%27100%25%27 height=%27100%25%27 filter=%27url%28%23r%29%27/%3E%3C/svg%3E");
+  --grain-film: url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%27180%27 height=%27180%27%3E%3Cfilter id=%27g%27 color-interpolation-filters=%27sRGB%27%3E%3CfeTurbulence type=%27fractalNoise%27 baseFrequency=%270.8%27 numOctaves=%272%27 stitchTiles=%27stitch%27/%3E%3CfeColorMatrix type=%27saturate%27 values=%270%27/%3E%3CfeComponentTransfer%3E%3CfeFuncA type=%27linear%27 slope=%270%27 intercept=%271%27/%3E%3C/feComponentTransfer%3E%3C/filter%3E%3Crect width=%27100%25%27 height=%27100%25%27 filter=%27url%28%23g%29%27/%3E%3C/svg%3E");
   --grain-mottle: url("data:image/svg+xml,%3Csvg viewBox=%270 0 600 600%27 xmlns=%27http://www.w3.org/2000/svg%27%3E%3Cfilter id=%27m%27%3E%3CfeTurbulence type=%27fractalNoise%27 baseFrequency=%27.012%27 numOctaves=%273%27 stitchTiles=%27stitch%27/%3E%3CfeColorMatrix type=%27saturate%27 values=%270%27/%3E%3C/filter%3E%3Crect width=%27100%25%27 height=%27100%25%27 filter=%27url%28%23m%29%27/%3E%3C/svg%3E");
 
   /* Defaults for UI outside a slide (sheet, buttons on pages) */
@@ -669,24 +666,7 @@ html:has(.app) body {
   background: var(--fg);
 }
 
-/* ---------- Rough texture ---------- */
-
-/* Every surface gets the same two layers:
-   1. ::before  rough speckle over the ink (normal blend)
-   2. ::after   fine grain + large mottle in soft-light (slides get this from
-                .acid__grain inside their acid layer instead)
-
-   Slides: the speckle sits above the acid art and below the content. */
-.stage::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: 1;
-  pointer-events: none;
-  background-image: var(--grain-rough);
-  background-size: 240px 240px;
-  opacity: 0.045;
-}
+/* ---------- Surface texture ---------- */
 
 /* Readability tint: a light, even darkening over the background art (acid or
    bands) and under the content, so text holds up whatever colours a student
@@ -706,8 +686,8 @@ html:has(.app) body {
 
 /* Pages and floating surfaces (landing, error and loading screens, share
    sheet, toast). isolation makes each one its own stacking context, so the
-   z-index: -1 layers sit above its background but below all of its content,
-   and the soft-light layer blends with the surface's own colour. */
+   z-index: -1 grain sits above its background but below all of its content
+   and blends with the surface's own colour. */
 .landing,
 .screen,
 .sheet,
@@ -719,10 +699,6 @@ html:has(.app) body {
   position: relative;
 }
 
-.landing::before,
-.screen::before,
-.sheet::before,
-.toast::before,
 .landing::after,
 .screen::after,
 .sheet::after,
@@ -733,15 +709,6 @@ html:has(.app) body {
   z-index: -1;
   pointer-events: none;
   border-radius: inherit;
-}
-
-.landing::before,
-.screen::before,
-.sheet::before,
-.toast::before {
-  background-image: var(--grain-rough);
-  background-size: 240px 240px;
-  opacity: 0.09;
 }
 
 .landing::after,
@@ -769,17 +736,23 @@ html:has(.app) body {
   filter: blur(1.2cqmin);
 }
 
-/* Grain over the bands (unblurred), same texture as .acid__grain. It steps to a
-   new position 12 times a second, never tweened, so the film keeps moving. */
+/* Soft glow forms: a far wider blur so the light spreads like one smooth field. */
+.slide-bands--soft {
+  filter: blur(7cqmin);
+}
+
+/* Film grain from the reference design: monochrome noise in overlay, above the
+   art, tint and type. It steps to a new position 12 times a second, never
+   tweened, so the film keeps moving. */
 .slide-bands__grain {
   position: absolute;
   inset: 0;
-  z-index: 0;
+  z-index: 5;
   pointer-events: none;
-  opacity: 0.22;
-  mix-blend-mode: soft-light;
-  background-image: var(--grain), var(--grain-mottle);
-  background-size: 180px 180px, 600px 600px;
+  opacity: 0.3;
+  mix-blend-mode: overlay;
+  background-image: var(--grain-film);
+  background-size: 180px 180px;
   animation: grain-step 1s steps(1) infinite;
 }
 
@@ -3059,16 +3032,12 @@ html:has(.app) body {
   --pb: var(--sp-8);
 }
 
-.stage--static::before {
-  opacity: 0.025;
-}
-
 .stage--static .acid__grain {
   opacity: 0.25;
 }
 
 .stage--static .slide-bands__grain {
-  opacity: 0.13;
+  opacity: 0.16;
   animation: none;
 }
 
@@ -4836,4 +4805,181 @@ html:has(.app) body {
   padding: 0;
   border: 0;
   cursor: pointer;
+}
+
+/* ---------- Slide: Semester item (gift box) ----------
+   Same type as Best Moments: extra-wide title, one ink for every word.
+   Text holds the top and bottom; the box (then the item) sits on the halo. */
+
+.gift {
+  --m-ink: var(--w-ink);
+  --m-ink-soft: var(--w-soft);
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--sp-4);
+  color: var(--m-ink);
+}
+
+.gift__head {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--sp-1);
+  flex-shrink: 0;
+  min-height: 18cqh;
+  justify-content: flex-start;
+  padding-top: 4cqh;
+}
+
+.gift__headline,
+.gift__title {
+  --fitw: 88cqw;
+  margin: 0;
+  font-family: "Anybody", sans-serif;
+  font-stretch: 150%;
+  font-weight: 800;
+  line-height: 0.95;
+  letter-spacing: -0.01em;
+  text-transform: none;
+  text-wrap: balance;
+}
+
+.gift__headline {
+  font-size: max(22px, 6.4cqw) !important;
+  max-width: 82cqw;
+}
+
+.gift__sub {
+  font-family: "Anybody", sans-serif;
+  font-stretch: 150%;
+  font-weight: 700;
+  font-size: max(13px, 3.6cqw);
+  color: var(--m-ink-soft);
+}
+
+/* The stage is a size container: the box and item fit whatever height the
+   text leaves, so a three-line title or a long description shrinks the object
+   instead of pushing anything off the slide. */
+.gift__stage {
+  position: relative;
+  flex: 1 1 0;
+  width: 100%;
+  min-height: 24cqh;
+  container-type: size;
+  display: grid;
+  place-items: center;
+}
+
+.gift__glow {
+  position: absolute;
+  width: min(84cqw, 110cqh);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(circle, var(--gift-glow, var(--w-ink)) 0 30%, transparent 70%);
+  filter: blur(4cqmin);
+  pointer-events: none;
+}
+
+.gift__box-wrap,
+.gift__item {
+  width: min(76cqw, 92cqh);
+  aspect-ratio: 1;
+}
+
+.gift__item {
+  position: relative;
+}
+
+.gift__box {
+  all: unset;
+  display: block;
+  width: 100%;
+  height: 100%;
+  cursor: grab;
+  touch-action: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.gift__box:active {
+  cursor: grabbing;
+}
+
+.gift__box:focus-visible {
+  outline: 2px dashed var(--w-ink);
+  outline-offset: 1cqmin;
+  border-radius: 2cqmin;
+}
+
+.gift__svg,
+.gift__img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  filter: drop-shadow(0 2cqmin 4cqmin color-mix(in srgb, var(--alt) 40%, transparent));
+}
+
+/* Item images are transparent PNGs: no cover backdrop, no crop, so the drop shadow follows the art. */
+.gift__img {
+  background: transparent;
+  overflow: visible;
+}
+
+.gift__img > img {
+  object-fit: contain;
+}
+
+/* Slow float for the object at rest (objects move; text never bounces). */
+.gift__float {
+  width: 100%;
+  height: 100%;
+  animation: gift-float 3.2s ease-in-out infinite;
+}
+
+@keyframes gift-float {
+  50% {
+    transform: translateY(-2.4cqmin) rotate(1.5deg);
+  }
+}
+
+.gift__foot {
+  flex-shrink: 0;
+  min-height: 16cqh;
+  max-width: 82cqw;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+}
+
+.gift__desc p,
+.gift__hint {
+  margin: 0;
+  font-size: max(13px, 3.8cqw);
+  font-weight: 500;
+  line-height: 1.35;
+  text-wrap: balance;
+  color: var(--m-ink-soft);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gift__float {
+    animation: none;
+  }
+}
+
+/* Box, then item, share one cell so the item rises out of where the box was. */
+.gift__stage > .gift__box-wrap,
+.gift__stage > .gift__item {
+  grid-area: 1 / 1;
+}
+
+.gift__fill {
+  width: 100%;
+  height: 100%;
+}
+
+/* The lid and the light leave the viewBox while opening. */
+.gift__svg {
+  overflow: visible;
 }

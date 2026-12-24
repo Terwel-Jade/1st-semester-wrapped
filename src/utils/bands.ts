@@ -5,7 +5,7 @@
  * contours. CSS blurs the upscaled canvas so no band has a hard edge.
  * Field coordinates are pt on a 440 × 956 story, centred on the middle.
  */
-import { COLOURWAY, GROUND, type Ink } from "./inks";
+import { COLOURWAY, GROUND, SOFT_RAMP, type Ink } from "./inks";
 
 const smooth = (a: number, b: number, x: number) => {
   const t = Math.min(1, Math.max(0, (x - a) / (b - a)));
@@ -16,19 +16,21 @@ const hex = (h: string) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16))
 
 // 256 entries. Each stop holds a plateau and blends into the next over the middle
 // third of its segment, which is what makes a band stack instead of a plain gradient.
-const lutCache = new Map<Ink, Uint8ClampedArray>();
-function lut(ink: Ink): Uint8ClampedArray {
-  const hit = lutCache.get(ink);
+// Soft forms instead blend each stop fully into the next: a smooth glow, no contours.
+const lutCache = new Map<string, Uint8ClampedArray>();
+function lut(ink: Ink, soft: boolean): Uint8ClampedArray {
+  const key = `${ink}:${soft}`;
+  const hit = lutCache.get(key);
   if (hit) return hit;
-  const stops = [GROUND, ...COLOURWAY[ink]].map(hex);
+  const stops = [GROUND, ...(soft ? SOFT_RAMP : COLOURWAY)[ink]].map(hex);
   const out = new Uint8ClampedArray(256 * 3);
   for (let i = 0; i < 256; i++) {
     const p = (i / 255) * (stops.length - 1);
     const k = Math.min(stops.length - 2, Math.floor(p));
-    const f = smooth(0.3, 0.7, p - k);
+    const f = soft ? smooth(0, 1, p - k) : smooth(0.3, 0.7, p - k);
     for (let c = 0; c < 3; c++) out[i * 3 + c] = stops[k][c] + (stops[k + 1][c] - stops[k][c]) * f;
   }
-  lutCache.set(ink, out);
+  lutCache.set(key, out);
   return out;
 }
 
@@ -108,22 +110,24 @@ const corners: Field = (dx, dy, t) => {
   return Math.min(0.27, Math.max(0, (a + c) * 0.62 - 0.13)) * smooth(0, 0.9, t);
 };
 
-// Halo: one centred band stack behind a hero object or a big cover.
+// Halo: one wide, soft glow behind a hero object or a big cover, spreading to the edges.
 const halo: Field = (dx, dy, t) => {
   const grow = smooth(0, 0.9, t);
-  const r = Math.hypot(dx, (dy + 20) * 0.92);
-  return Math.exp(-Math.pow(r / (205 * grow * (1 + 0.05 * Math.sin(t * 1.3)) + 1), 2)) * grow * 0.92;
+  const r = Math.hypot(dx * 0.9, (dy + 20) * 0.8);
+  return Math.exp(-Math.pow(r / (255 * grow * (1 + 0.05 * Math.sin(t * 1.3)) + 1), 2)) * grow * 0.84;
 };
 
-// Spot: a tight band stack with a steep edge, so text around it stays on ground.
+// Spot: a soft glow, brighter at its heart than the halo but fading just as gently.
 const spot: Field = (dx, dy, t) => {
   const grow = smooth(0, 0.8, t);
-  const r = Math.hypot(dx * 0.95, dy + 56);
-  return Math.exp(-Math.pow(r / (178 * grow * (1 + 0.04 * Math.sin(t * 1.3)) + 1), 4)) * grow * 0.92;
+  const r = Math.hypot(dx * 0.95, (dy + 56) * 0.85);
+  return Math.exp(-Math.pow(r / (250 * grow * (1 + 0.04 * Math.sin(t * 1.3)) + 1), 2)) * grow * 0.92;
 };
 
 export const FORMS = { arcs, diagonal, glows, rings, corners, halo, spot };
 export type BandForm = keyof typeof FORMS;
+/** Forms drawn as one smooth, heavily blurred glow instead of contour bands (see SOFT_RAMP). */
+export const SOFT_FORMS: ReadonlySet<BandForm> = new Set<BandForm>(["halo", "spot"]);
 
 // 0.4 scale: the CSS blur hides the difference, and the field costs far less per frame.
 const W = 176,
@@ -144,7 +148,7 @@ export function mountBands(cv: HTMLCanvasElement, form: BandForm, ink: Ink, stil
   const ctx = cv.getContext("2d");
   if (!ctx) return () => {};
   const field = FORMS[form];
-  const table = lut(ink);
+  const table = lut(ink, SOFT_FORMS.has(form));
   const img = ctx.createImageData(W, H);
   const paint = (t: number) => {
     const breathe = 1 + 0.04 * Math.sin(t * 1.9); // a slow swell, never a beat
