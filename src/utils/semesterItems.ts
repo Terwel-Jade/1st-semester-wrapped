@@ -25,9 +25,9 @@ export interface SemesterItem {
 
 export const SEMESTER_ITEMS: readonly SemesterItem[] = [
   { id: "item-1", image: "images/items/item-1.png", subtitle: "Your semester item", title: "Smartphone", description: 'You refreshed the AMIS portal 1,420 times this year—making it your #1 "most streamed" adrenaline rush.', shape: "orb" },
-  { id: "item-2", image: "images/items/item-2.png", subtitle: "Your semester item", title: "Headphones", description: 'You listened to 3,210 minutes of music this year. Just vibin\' while walking ang datingan.', shape: "star" },
+  { id: "item-2", image: "images/items/item-2.png", subtitle: "Your semester item", title: "Headphones", description: 'You listened to 3,210 minutes of music this year. Just vibin\' while walking—ang datingan.', shape: "star" },
   { id: "item-3", image: "images/items/item-3.png", subtitle: "Your semester item", title: "Pen", description: 'You were in the top 0.1% of note-takers at laging nawawalan ng ballpen.', shape: "diamond" },
   { id: "item-4", image: "images/items/item-4.png", subtitle: "Your semester item", title: "Pad Paper", description: 'Your top genre was "Emergency Distribution"—98% of your sheets went straight to classmates who whispered, "Pahingi one-fourth."', shape: "hexagon" },
-  { id: "item-5", image: "images/items/item-5.png", subtitle: "Your semester item", title: "Laptop", description: 'You logged 400+ hours of midnight Google Docs sessions, para lang i-clutch and 11:59 deadline.', shape: "triangle" },
+  { id: "item-5", image: "images/items/item-5.png", subtitle: "Your semester item", title: "Laptop", description: 'You logged 400+ hours of midnight Google Docs sessions, para lang i-clutch and 11:59PM deadline.', shape: "triangle" },
   { id: "item-6", image: "images/items/item-6.png", subtitle: "Your semester item", title: "Umbrella", description: 'You survived 50+ sudden Elbi downpours and scorching sun, uulan-aaraw bigla, ano na Elbi weather?"', shape: "clover" },
 ];

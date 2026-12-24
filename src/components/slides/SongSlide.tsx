@@ -13,7 +13,7 @@ export function SongSlide({ slide }: SlideProps) {
   const ok = useMotionOk();
   const song = data.song;
   if (!song) return null;
-  const byline = [song.artist, song.album].filter(Boolean).join(" · ");
+  const byline = [song.album, song.artist].filter(Boolean).join(" by ");
 
   const background = (
     <>
