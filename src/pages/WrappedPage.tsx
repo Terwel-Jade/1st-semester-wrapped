@@ -218,7 +218,7 @@ function Experience({ data }: { data: WrappedData }) {
   const travel: Travel = { d: nav.direction, dragged };
 
   return (
-    <WrappedContext.Provider value={{ data, tones }}>
+    <WrappedContext.Provider value={{ data, tones, muted: music.muted }}>
       <div className="app" style={themeStyle(data.theme)}>
         <div className="viewport" aria-live="polite" style={{ "--travel": nav.direction } as CSSProperties} {...viewportHandlers}>
           {/* The track follows a drag; the neighbouring slide peeks in beside the current one. */}

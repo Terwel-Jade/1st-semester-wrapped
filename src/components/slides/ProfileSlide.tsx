@@ -18,7 +18,7 @@ export function ProfileSlide({ slide }: SlideProps) {
     <SlideFrame tone={slide.tone} ink={slide.ink} color={slide.color} background={<SlideBands kind={slide.kind} ink={slide.ink} />}>
       <div className="who">
         <div className="who__top">
-          <Reveal className="kicker">Meet the achiever</Reveal>
+          <Reveal className="kicker">Meet the </Reveal>
           <Pop delay={0.55} rotate={6} className="sticker who__sticker">
             Main character
           </Pop>

@@ -18,7 +18,7 @@ import type { SlideProps } from "./types";
 const TITLE = "Best Moments";
 
 /** Sets the numbers in a sentence in the bright ink ("812 commits in 96 days"). */
-function Highlighted({ text }: { text: string }) {
+export function Highlighted({ text }: { text: string }) {
   return (
     <>
       {text.split(/(\d[\d,.:]*)/).map((part, i) =>
@@ -134,9 +134,6 @@ export function MomentsSlide({ slide }: SlideProps) {
           <h2 className="moments__title" style={fitStyle(longestWord(TITLE), 1.02)}>
             <Words text={TITLE} delay={0.15} />
           </h2>
-          <Reveal delay={0.9} className="moments__sub">
-            with CeeBee · {count} {count === 1 ? "photo" : "photos"}
-          </Reveal>
         </div>
 
         <Reveal delay={0.45} y={40} className="moments__frame">

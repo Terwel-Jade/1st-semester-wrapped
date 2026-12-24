@@ -197,8 +197,7 @@ code {
    centre it (see "Slides: centred text" further down, which overrides these).
    Giant type: capitals carry side bearing that grows with size, so at 100px+
    a headline looks indented next to a small label above it. Pull it back. */
-.mega,
-.standing__gwa {
+.mega {
   margin-inline-start: -0.045em;
 }
 
@@ -229,7 +228,6 @@ code {
 .open__intro,
 .message__text,
 .song__note,
-.standing__award,
 .fact__text {
   text-wrap: balance;
 }
@@ -741,6 +739,11 @@ html:has(.app) body {
   filter: blur(7cqmin);
 }
 
+/* Streaks: just enough blur to melt their nested bands together. */
+.slide-bands--sharp {
+  filter: blur(0.45cqmin);
+}
+
 /* Film grain from the reference design: monochrome noise in overlay, above the
    art, tint and type. It steps to a new position 12 times a second, never
    tweened, so the film keeps moving. */
@@ -1104,100 +1107,48 @@ html:has(.app) body {
 
 /* ---------- Slide: Academic standing ---------- */
 
+/* One centred column over the streaks: headline, square photo, a short line. */
 .standing {
   flex: 1;
   display: flex;
   flex-direction: column;
+  align-items: center;
+  justify-content: center;
   gap: var(--sp-6);
 }
 
-.standing__visual {
-  flex: 1 1 0;
-  min-height: 0;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-}
-
-/* The photo is the biggest square that fits whatever room the text leaves. */
 .standing__imgwrap {
+  flex: none;
   position: relative;
-  height: 100%;
-  max-width: 100%;
-  max-height: 100cqw;
+  width: 56cqw;
   aspect-ratio: 1;
-}
-
-.standing__offset {
-  position: absolute;
-  inset: 0;
-  transform: translate(3cqmin, 3cqmin);
-  background: var(--hl);
-  border-radius: 999px 999px 2.4cqmin 2.4cqmin;
 }
 
 .standing__img {
   position: absolute;
   inset: 0;
-  border-radius: 999px 999px 2.4cqmin 2.4cqmin;
-}
-
-.standing__bob {
-  position: absolute;
-  inset: 0;
-}
-
-.standing__badge-anchor {
-  position: absolute;
-  top: 1cqmin;
-  left: -1.5cqmin;
-  z-index: 2;
-}
-
-.standing__badge {
-  position: relative;
-  display: inline-block;
-  transform: rotate(-8deg);
 }
 
 .standing__text {
   display: flex;
   flex-direction: column;
   gap: var(--sp-2);
-}
-
-.standing__label {
-  line-height: 0.88;
-}
-
-.standing__stat {
-  display: flex;
-  flex-direction: column;
-  gap: var(--sp-1);
-  margin-top: var(--sp-4);
-}
-
-.standing__stat small {
-  font-family: var(--f-mono);
+  max-width: 78cqw;
+  font-family: var(--f-display);
   font-weight: 500;
-  font-size: var(--fs-sm);
-  letter-spacing: 0.02em;
-  opacity: 0.85;
+  font-size: max(14px, 3.9cqw);
+  line-height: 1.35;
+  text-wrap: balance;
 }
 
-.standing__gwa {
-  font-weight: 900;
-  font-size: var(--fs-lg);
-  line-height: 0.9;
-  letter-spacing: -0.07em;
-  color: var(--hl);
+.standing__text p {
+  margin: 0;
+}
+
+.standing__key {
+  font-weight: 800;
   font-variant-numeric: tabular-nums;
-}
-
-.standing__award {
-  font-size: var(--fs-md);
-  line-height: 1.25;
-  max-width: 20em;
+  color: var(--w-ink);
 }
 
 /* ---------- Slide: Achievements (ranked list) ---------- */
@@ -2453,12 +2404,10 @@ html:has(.app) body {
 
 /* Wide display: the giant headlines, in mixed case like the reference. */
 .stage .mega,
-.stage .standing__gwa,
 .stage .open__year,
 .stage .message__text,
 .stage .fact__text,
-.stage .facts dd,
-.stage .standing__award {
+.stage .facts dd {
   font-family: "Anybody", var(--f-display);
   font-stretch: 150%;
   font-weight: 800;
@@ -2486,8 +2435,7 @@ html:has(.app) body {
 
 /* Kickers: the wide face at medium weight, above the headline. */
 .stage .open .kicker,
-.stage .who .kicker,
-.stage .standing .kicker {
+.stage .who .kicker {
   font-family: "Anybody", var(--f-display);
   font-stretch: 150%;
   font-weight: 500;
@@ -2498,7 +2446,6 @@ html:has(.app) body {
 
 /* Normal-width supporting text: labels, ledes, signatures. */
 .stage .facts dt,
-.stage .standing__stat small,
 .stage .message__sign,
 .stage .song__artist,
 .stage .open__intro,
@@ -2513,17 +2460,6 @@ html:has(.app) body {
 .stage .facts dd {
   font-size: max(14px, 4.4cqw);
   line-height: 1.15;
-  color: var(--w-ink);
-}
-
-.stage .standing__gwa {
-  letter-spacing: -0.02em;
-  color: var(--w-ink);
-}
-
-.stage .standing__award {
-  font-size: max(14px, 4.4cqw);
-  line-height: 1.2;
   color: var(--w-ink);
 }
 
@@ -2546,7 +2482,6 @@ html:has(.app) body {
 /* Objects pick up the slide's ink: stickers and the equalizer. */
 .stage .open .sticker,
 .stage .who .sticker,
-.stage .standing .sticker,
 .stage .fact .sticker,
 .stage .song .sticker {
   background: var(--w-ink);
@@ -3055,8 +2990,6 @@ html:has(.app) body {
 .open__stack,
 .who,
 .who__name,
-.standing__text,
-.standing__stat,
 .achv__head,
 .song__text,
 .fact,
@@ -3067,7 +3000,6 @@ html:has(.app) body {
 
 /* No optical left pull or hung quote marks when centred. */
 .stage .mega,
-.stage .standing__gwa,
 .stage .open__year {
   margin-inline-start: 0;
 }
@@ -4809,7 +4741,7 @@ html:has(.app) body {
 
 /* ---------- Slide: Semester item (gift box) ----------
    Same type as Best Moments: extra-wide title, one ink for every word.
-   Text holds the top and bottom; the box (then the item) sits on the halo. */
+   Text holds the top and bottom; the box (then the item) sits on a dim haze. */
 
 .gift {
   --m-ink: var(--w-ink);
@@ -4870,16 +4802,6 @@ html:has(.app) body {
   container-type: size;
   display: grid;
   place-items: center;
-}
-
-.gift__glow {
-  position: absolute;
-  width: min(84cqw, 110cqh);
-  aspect-ratio: 1;
-  border-radius: 50%;
-  background: radial-gradient(circle, var(--gift-glow, var(--w-ink)) 0 30%, transparent 70%);
-  filter: blur(4cqmin);
-  pointer-events: none;
 }
 
 .gift__box-wrap,

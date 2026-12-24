@@ -13,6 +13,7 @@ import {
   type ValidationResult,
   type WrappedData,
 } from "../types/wrapped";
+import { SEMESTER_ITEMS } from "./semesterItems";
 
 /** Fallback palettes, used when a profile has no `theme` (or only part of one). One per standing. */
 export const DEFAULT_THEMES: Record<StandingType, Theme> = {
@@ -288,6 +289,13 @@ export function validateWrapped(raw: unknown, requestedSlug?: string): Validatio
     if (song && !song.title) song = undefined;
   }
 
+  // Semester item (gift box slide)
+  let semesterItem = text(raw.semesterItem, c, "semesterItem");
+  if (semesterItem && !SEMESTER_ITEMS.some((i) => i.id === semesterItem)) {
+    c.warn("semesterItem", `unknown item "${semesterItem}". Options: ${SEMESTER_ITEMS.map((i) => i.id).join(", ")}`);
+    semesterItem = undefined;
+  }
+
   // Hidden slides
   const hiddenSlides: SlideKey[] = [];
   list(raw.hiddenSlides, c, "hiddenSlides").forEach((k, i) => {
@@ -307,6 +315,7 @@ export function validateWrapped(raw: unknown, requestedSlug?: string): Validatio
     achievements,
     funFacts: funFacts.slice(0, 4),
     moments: moments.slice(0, MAX_MOMENTS),
+    semesterItem,
     song,
     hiddenSlides,
   };

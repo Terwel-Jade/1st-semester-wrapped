@@ -7,6 +7,8 @@ import type { Tone, ToneColors } from "../../utils/theme";
 export interface WrappedContextValue {
   data: WrappedData;
   tones: Record<Tone, ToneColors>;
+  /** The visitor muted the Wrapped: slides must not play sound effects. */
+  muted?: boolean;
 }
 
 export const WrappedContext = createContext<WrappedContextValue | null>(null);

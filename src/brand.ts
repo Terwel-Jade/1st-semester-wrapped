@@ -53,7 +53,7 @@ export const LANDING_GALLERY: GalleryPhoto[] = [
 ];
 
 /** Slide kinds that share one background track across every student's Wrapped. */
-export type SlideMusicKind = "opening" | "profile" | "standing" | "quote" | "achievements" | "funFact" | "moments";
+export type SlideMusicKind = "opening" | "profile" | "standing" | "quote" | "achievements" | "funFact" | "moments" | "gift";
 
 /**
  * Background music inside a Wrapped, one track per kind of slide, the same
@@ -73,6 +73,7 @@ export const SLIDE_MUSIC: Partial<Record<SlideMusicKind, string>> = {
   achievements: "audio/slides/extra-credit.mp3",
   funFact: "audio/slides/fun-facts.mp3",
   moments: "audio/slides/moments.mp3",
+  gift: "audio/slides/moments.mp3", // shortcut: carries the moments track on; give it its own file if you have one
 };
 
 /**

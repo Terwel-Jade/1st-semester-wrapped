@@ -4,6 +4,7 @@
   "achiever": {
     "nickname": "Sample"
   },
+  "semesterItem": "item-1",
   "standing": {
     "type": "honor-roll",
     "gwa": 1.75

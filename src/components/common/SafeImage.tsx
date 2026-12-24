@@ -1,4 +1,4 @@
-import { useContext, useState, type CSSProperties } from "react";
+import { useContext, useState, type CSSProperties, type ReactNode } from "react";
 import { ImageMapContext } from "./context";
 import { resolveAsset } from "../../utils/assets";
 import { hash, initials } from "../../utils/format";
@@ -11,6 +11,8 @@ interface Props {
   className?: string;
   /** Defer the download until the image is near view (e.g. later photos in a carousel). */
   lazy?: boolean;
+  /** Shown instead of the generated art when the image is missing or fails to load. */
+  fallback?: ReactNode;
 }
 
 const COMBOS: [string, string, string][] = [
@@ -37,7 +39,7 @@ function Fallback({ seed }: { seed: string }) {
 }
 
 /** Image with graceful fallback. In export mode it reads from the pre-fetched data-URL map. */
-export function SafeImage({ src, alt, seed, className = "", lazy = false }: Props) {
+export function SafeImage({ src, alt, seed, className = "", lazy = false, fallback }: Props) {
   const map = useContext(ImageMapContext);
   const [failedUrl, setFailedUrl] = useState<string | null>(null);
 
@@ -59,7 +61,7 @@ export function SafeImage({ src, alt, seed, className = "", lazy = false }: Prop
           onError={() => setFailedUrl(url ?? null)}
         />
       ) : (
-        <Fallback seed={seed} />
+        (fallback ?? <Fallback seed={seed} />)
       )}
     </div>
   );

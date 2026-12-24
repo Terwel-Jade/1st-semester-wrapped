@@ -5,6 +5,7 @@ import { ImageMapContext, StaticContext, WrappedContext } from "../common/contex
 import { SlideRenderer } from "../slides/SlideRenderer";
 import { resolveAsset } from "../../utils/assets";
 import { BRAND_LOGO } from "../../brand";
+import { SEMESTER_ITEMS } from "../../utils/semesterItems";
 import { INK, buildTones, themeStyle } from "../../utils/theme";
 import type { SlideDef } from "../../utils/buildSlides";
 import type { WrappedData } from "../../types/wrapped";
@@ -16,7 +17,8 @@ export const EXPORT_HEIGHT = 1920;
 const imageMapCache = new Map<string, Map<string, string | null>>();
 
 function imageUrls(data: WrappedData): string[] {
-  const all = [data.standing.photo, data.song?.image, ...data.moments.map((m) => m.image), BRAND_LOGO];
+  const item = SEMESTER_ITEMS.find((i) => i.id === data.semesterItem);
+  const all = [data.standing.photo, data.song?.image, item?.image, ...data.moments.map((m) => m.image), BRAND_LOGO];
   return [...new Set(all.map((p) => resolveAsset(p)).filter((u): u is string => Boolean(u)))];
 }
 

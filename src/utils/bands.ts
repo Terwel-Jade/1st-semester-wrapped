@@ -110,24 +110,26 @@ const corners: Field = (dx, dy, t) => {
   return Math.min(0.27, Math.max(0, (a + c) * 0.62 - 0.13)) * smooth(0, 0.9, t);
 };
 
-// Halo: one wide, soft glow behind a hero object or a big cover, spreading to the edges.
-const halo: Field = (dx, dy, t) => {
-  const grow = smooth(0, 0.9, t);
-  const r = Math.hypot(dx * 0.9, (dy + 20) * 0.8);
-  return Math.exp(-Math.pow(r / (255 * grow * (1 + 0.05 * Math.sin(t * 1.3)) + 1), 2)) * grow * 0.84;
+// Haze: dim light in the top-right corner and along the bottom, with a faint halo behind the hero object.
+// Stays in the dark half of the ramp, so the object is always the brightest thing on the slide.
+const haze: Field = (dx, dy, t) => {
+  const b = 1 + 0.08 * Math.sin(t * 0.8);
+  const light = (x: number, y: number, r: number) => Math.exp(-(x * x + y * y) / (r * r * b));
+  const v = 0.52 * light((dx - 150) * 0.8, dy + 480, 190) + 0.52 * light((dx + 80) * 0.6, dy - 500, 170) + 0.24 * light(dx * 0.9, dy - 20, 190);
+  return v * smooth(0, 0.9, t);
 };
 
-// Spot: a soft glow, brighter at its heart than the halo but fading just as gently.
+// Spot: a soft glow, bright at its heart and fading gently.
 const spot: Field = (dx, dy, t) => {
   const grow = smooth(0, 0.8, t);
   const r = Math.hypot(dx * 0.95, (dy + 56) * 0.85);
   return Math.exp(-Math.pow(r / (250 * grow * (1 + 0.04 * Math.sin(t * 1.3)) + 1), 2)) * grow * 0.92;
 };
 
-export const FORMS = { arcs, diagonal, glows, rings, corners, halo, spot };
+export const FORMS = { arcs, diagonal, glows, rings, corners, haze, spot };
 export type BandForm = keyof typeof FORMS;
 /** Forms drawn as one smooth, heavily blurred glow instead of contour bands (see SOFT_RAMP). */
-export const SOFT_FORMS: ReadonlySet<BandForm> = new Set<BandForm>(["halo", "spot"]);
+export const SOFT_FORMS: ReadonlySet<BandForm> = new Set<BandForm>(["haze", "spot"]);
 
 // 0.4 scale: the CSS blur hides the difference, and the field costs far less per frame.
 const W = 176,
@@ -140,7 +142,7 @@ const STILL_T = 2.5;
  * Draws a band field on `cv` and keeps it moving (about 24 fps). With
  * `still`, paints one settled frame synchronously and stops, so exports have
  * it on the first pass. `y` moves the art down (pt, negative is up), e.g. to
- * sit a halo behind a photo. Returns a function that stops it.
+ * sit a spot behind a photo. Returns a function that stops it.
  */
 export function mountBands(cv: HTMLCanvasElement, form: BandForm, ink: Ink, still = false, y = 0): () => void {
   cv.width = W;

@@ -100,6 +100,10 @@
         }
       }
     },
+    "semesterItem": {
+      "description": "Which gift-box item this person unwraps (see src/utils/semesterItems.ts).",
+      "enum": ["item-1", "item-2", "item-3", "item-4", "item-5", "item-6"]
+    },
     "song": {
       "description": "Song of the semester. Only title is required.",
       "type": "object",
@@ -118,7 +122,7 @@
     "hiddenSlides": {
       "type": "array",
       "uniqueItems": true,
-      "items": { "enum": ["profile", "standing", "quote", "achievements", "funFacts", "moments", "song"] }
+      "items": { "enum": ["profile", "standing", "quote", "achievements", "funFacts", "moments", "semesterItem", "song"] }
     }
   },
   "definitions": {

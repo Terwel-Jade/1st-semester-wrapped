@@ -91,9 +91,9 @@ export interface Moment {
 }
 
 /** Slide kinds that can be switched off with `hiddenSlides`. */
-export type SlideKey = "profile" | "standing" | "quote" | "achievements" | "funFacts" | "moments" | "song";
+export type SlideKey = "profile" | "standing" | "quote" | "achievements" | "funFacts" | "moments" | "semesterItem" | "song";
 
-export const SLIDE_KEYS: readonly SlideKey[] = ["profile", "standing", "quote", "achievements", "funFacts", "moments", "song"];
+export const SLIDE_KEYS: readonly SlideKey[] = ["profile", "standing", "quote", "achievements", "funFacts", "moments", "semesterItem", "song"];
 
 export interface WrappedData {
   slug: string;
@@ -110,6 +110,8 @@ export interface WrappedData {
   funFacts: FunFact[];
   /** Photos for the swipeable "Best Moments with CeeBee" slide. */
   moments: Moment[];
+  /** Id of the gift-box item (see src/utils/semesterItems.ts), e.g. "item-3". */
+  semesterItem?: string;
   song?: SemesterSong;
   hiddenSlides: SlideKey[];
 }
