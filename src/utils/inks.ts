@@ -31,7 +31,7 @@ export const COLOURWAY: Record<Ink, string[]> = {
 };
 
 /**
- * Smooth ramps for the soft glow forms (haze, spot), from the ground inward:
+ * Smooth ramps for the soft glow forms (haze, spot, sweep), from the ground inward:
  * one hue family per ink with a warm or cool turn near the core, like the
  * reference's violet field with its pink and teal heart. Blended, never banded.
  */

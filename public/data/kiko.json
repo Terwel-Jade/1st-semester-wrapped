@@ -1,0 +1,81 @@
+{
+  "slug": "kiko",
+  "year": 2026,
+  "semester": "1st Semester, AY 2026–2027",
+  "intro": "Eighteen units walked in. You walked out.",
+  "closingMessage": "Still standing. That counts for everything.",
+  "theme": {
+    "primary": "#5DD8FF",
+    "secondary": "#FF807B",
+    "accent": "#FFE55B",
+    "background": "#0E0E0E",
+    "text": "#F5F1E8"
+  },
+  "achiever": {
+    "nickname": "Kiko",
+    "surname": "Ramirez",
+    "batch": "2024",
+    "college": "College of Agriculture and Food Science",
+    "degreeProgram": "BS Agricultural Biotechnology"
+  },
+  "standing": {
+    "type": "semester-survivor",
+    "award": "Lifetime Achievement in Cramming",
+    "quote": "I came, I saw, I asked for an extension.",
+    "photo": "images/achievers/kiko.webp"
+  },
+  "achievements": [
+    {
+      "title": "Kept every lab plant alive",
+      "description": "Except Gerald. We miss you, Gerald."
+    },
+    {
+      "title": "Champion, Org Week Basketball",
+      "description": "Mostly from the bench, always with heart."
+    }
+  ],
+  "funFacts": [
+    {
+      "title": "Longest study streak",
+      "text": "Forty-two minutes, including the snack break."
+    },
+    {
+      "title": "Most-ordered meal",
+      "text": "Tapsilog, extra rice, eaten at 2 AM."
+    },
+    {
+      "title": "Hidden talent",
+      "text": "Finding a parking spot five minutes before class."
+    },
+    {
+      "title": "Semester plot twist",
+      "text": "Studied the wrong chapter and still passed."
+    }
+  ],
+  "moments": [
+    {
+      "image": "images/moments/kiko-1.webp",
+      "caption": "Proof that I attended orientation."
+    },
+    {
+      "image": "images/moments/kiko-2.webp",
+      "caption": "Org Week champions, somehow."
+    },
+    {
+      "image": "images/moments/kiko-3.webp",
+      "caption": "CeeBee after the last final exam."
+    }
+  ],
+  "semesterItem": "item-5",
+  "song": {
+    "title": "Running on Two Percent",
+    "artist": "The Night Shift",
+    "album": "Low Battery",
+    "image": "images/songs/kiko-song.webp",
+    "video": "videos/songs/kiko-song.mp4",
+    "note": "The title is also my phone, my sleep and my motivation.",
+    "audio": "audio/songs/kiko-song.mp3",
+    "start": 52.5
+  },
+  "hiddenSlides": []
+}

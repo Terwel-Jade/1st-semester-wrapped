@@ -126,10 +126,19 @@ const spot: Field = (dx, dy, t) => {
   return Math.exp(-Math.pow(r / (250 * grow * (1 + 0.04 * Math.sin(t * 1.3)) + 1), 2)) * grow * 0.92;
 };
 
-export const FORMS = { arcs, diagonal, glows, rings, corners, haze, spot };
+// Sweep: dim slanted light over the top-left and bottom-right corners, its edge rolling slowly; the middle stays ground.
+const sweep: Field = (dx, dy, t) => {
+  const q = dx * 0.42 + dy * 0.91; // across the slant: negative is top-left, positive is bottom-right
+  const u = dx * 0.91 - dy * 0.42; // along it
+  const top = -q + 34 * Math.sin(u / 130 + t * 0.55) + 24 * Math.sin(t * 0.8);
+  const bottom = q + 34 * Math.sin(u / 130 - t * 0.5 + 2) + 24 * Math.sin(t * 0.7 + 1.5);
+  return 0.56 * (smooth(130, 500, top) + smooth(170, 510, bottom)) * smooth(0, 0.9, t);
+};
+
+export const FORMS = { arcs, diagonal, glows, rings, corners, haze, spot, sweep };
 export type BandForm = keyof typeof FORMS;
 /** Forms drawn as one smooth, heavily blurred glow instead of contour bands (see SOFT_RAMP). */
-export const SOFT_FORMS: ReadonlySet<BandForm> = new Set<BandForm>(["haze", "spot"]);
+export const SOFT_FORMS: ReadonlySet<BandForm> = new Set<BandForm>(["haze", "spot", "sweep"]);
 
 // 0.4 scale: the CSS blur hides the difference, and the field costs far less per frame.
 const W = 176,

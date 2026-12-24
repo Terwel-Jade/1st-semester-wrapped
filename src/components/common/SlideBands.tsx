@@ -21,7 +21,7 @@ const SLIDE_ART: Record<SlideKind, { form: BandForm | "streaks"; y?: number }> =
   moments: { form: "corners" },
   gift: { form: "haze" }, // dim, so the gift box and the item stand out
   song: { form: "spot", y: -87 }, // behind the cover
-  closing: { form: "spot", y: 40 }, // behind the card; the steep edge keeps the title and buttons on ground
+  closing: { form: "sweep" }, // light in two corners only, so the card is the brightest thing on the slide
 };
 
 interface Props {
@@ -51,10 +51,11 @@ export function SlideBands({ kind, ink, form }: Props) {
   );
 
   const look = art.form === "streaks" ? " slide-bands--sharp" : SOFT_FORMS.has(art.form) ? " slide-bands--soft" : "";
+  const bleed = art.form === "sweep" ? " slide-bands--bleed" : "";
 
   return (
     <>
-      <canvas ref={cv} className={`slide-bands${look}`} aria-hidden="true" />
+      <canvas ref={cv} className={`slide-bands${look}${bleed}`} aria-hidden="true" />
       <span className="slide-bands__grain" aria-hidden="true" />
     </>
   );

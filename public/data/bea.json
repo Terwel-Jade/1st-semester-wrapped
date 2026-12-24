@@ -1,0 +1,80 @@
+{
+  "slug": "bea",
+  "year": 2026,
+  "semester": "1st Semester, AY 2026–2027",
+  "intro": "Color-coded notes, zero regrets.",
+  "closingMessage": "You earned the long nap. See you next semester.",
+  "theme": {
+    "primary": "#B8F45C",
+    "secondary": "#9C95FF",
+    "accent": "#FF807B",
+    "background": "#0E0E0E",
+    "text": "#F5F1E8"
+  },
+  "achiever": {
+    "nickname": "Bea",
+    "surname": "Villanueva",
+    "batch": "2025",
+    "college": "College of Economics and Management",
+    "degreeProgram": "BS Economics"
+  },
+  "standing": {
+    "type": "college-scholar",
+    "gwa": "1.50",
+    "quote": "Supply was low, demand was high, and I was the supply.",
+    "photo": "images/achievers/bea.webp"
+  },
+  "achievements": [
+    {
+      "title": "Best Paper, Undergraduate Research Forum",
+      "description": "Written in one week. Do not tell the panel."
+    },
+    {
+      "title": "Events Committee Head",
+      "description": "Three events, two venue changes, one working mic."
+    }
+  ],
+  "funFacts": [
+    {
+      "title": "Highlighters emptied",
+      "text": "Nine. The yellow one never stood a chance."
+    },
+    {
+      "title": "Most-used excuse",
+      "text": "\"I'm on my way.\" I was still in bed."
+    },
+    {
+      "title": "Favorite study spot",
+      "text": "Any café with free water and a forgiving barista."
+    },
+    {
+      "title": "Semester plot twist",
+      "text": "The subject I feared most became my highest grade."
+    }
+  ],
+  "moments": [
+    {
+      "image": "images/moments/bea-1.webp",
+      "caption": "First general assembly of the semester."
+    },
+    {
+      "image": "images/moments/bea-2.webp",
+      "caption": "Team building, minus the building."
+    },
+    {
+      "image": "images/moments/bea-3.webp",
+      "caption": "Year-end party with CeeBee."
+    }
+  ],
+  "semesterItem": "item-2",
+  "song": {
+    "title": "Paper Lanterns",
+    "artist": "Velvet Avenue",
+    "album": "Late Bus Home",
+    "image": "images/songs/bea-song.webp",
+    "note": "It played on every jeepney ride home after an exam.",
+    "audio": "audio/songs/bea-song.mp3",
+    "start": 30
+  },
+  "hiddenSlides": []
+}

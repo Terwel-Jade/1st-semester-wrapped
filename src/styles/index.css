@@ -63,6 +63,8 @@
   --fs-sm: 0.75rem;
 
   --f-display: "Inter", "Helvetica Neue", Arial, system-ui, sans-serif;
+  /* The semester card: condensed for names and values, normal width for sentences. */
+  --f-card: "Archivo", "Arial Narrow", Arial, sans-serif;
   --f-mono: "DM Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
 
   /* Motion */
@@ -737,6 +739,13 @@ html:has(.app) body {
 /* Soft glow forms: a far wider blur so the light spreads like one smooth field. */
 .slide-bands--soft {
   filter: blur(7cqmin);
+}
+
+/* Light that runs off the slide: enough overhang that the blur never fades its edges. */
+.slide-bands--bleed {
+  inset: -16cqmin;
+  width: calc(100% + 32cqmin);
+  height: calc(100% + 32cqmin);
 }
 
 /* Streaks: just enough blur to melt their nested bands together. */
@@ -1619,10 +1628,9 @@ html:has(.app) body {
   height: 100%;
   transform-style: preserve-3d;
   transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
-  font-family: "Anybody", var(--f-display);
+  font-family: var(--f-card);
+  word-spacing: 0.06em;
   text-align: left;
-  /* All card text is tracked out 2px (the fitting in ClosingSlide.tsx allows for it). */
-  letter-spacing: 2px;
 }
 
 .tc.holo {
@@ -1859,14 +1867,14 @@ html:has(.app) body {
   background: radial-gradient(38% 30% at 32% 24%, rgba(255, 255, 255, 0.45), rgba(255, 255, 255, 0) 70%);
 }
 
-/* Type: tall condensed for names and values, tiny wide caps for labels. */
+/* Type: tight condensed Archivo for names and values; tiny wide caps for
+   labels, in the same Anybody as the slide headlines. */
 .tc-name,
 .tc-stats dd,
 .tc-song dd,
 .tc-wm {
-  font-stretch: 50%;
-  font-weight: 620;
-  font-variation-settings: "wdth" 50, "wght" 620;
+  font-stretch: 62%;
+  font-weight: 700;
 }
 
 .tc-name {
@@ -1878,7 +1886,6 @@ html:has(.app) body {
   align-items: flex-end;
   line-height: 1;
   white-space: nowrap;
-  letter-spacing: 2px;
 }
 
 .tc-rule {
@@ -1916,9 +1923,10 @@ html:has(.app) body {
 .tc-body dt,
 .tc-ord,
 .tc-score {
+  font-family: "Anybody", var(--f-display);
   font-stretch: 150%;
   font-weight: 650;
-  font-variation-settings: "wdth" 150, "wght" 650;
+  word-spacing: 0;
   text-transform: uppercase;
 }
 
@@ -1983,16 +1991,13 @@ html:has(.app) body {
   width: 64px;
   writing-mode: vertical-rl;
   white-space: nowrap;
-  font-size: 41px;
+  font-size: 34px;
   line-height: 64px;
-  font-variation-settings: "wdth" 50, "wght" 700;
-  font-weight: 700;
 }
 
 .tc-wm b {
   margin-inline-end: 6px;
-  font-variation-settings: "wdth" 50, "wght" 900;
-  font-weight: 900;
+  font-weight: 800;
 }
 
 .tc-ord,
@@ -2012,6 +2017,7 @@ html:has(.app) body {
 .tc-score {
   top: 412px;
   font-size: 15px;
+  letter-spacing: 2px;
 }
 
 /* Back: plate mirrored, tab on the left, summary on the right. */
@@ -2082,10 +2088,8 @@ html:has(.app) body {
    FitBlock in ClosingSlide.tsx. */
 .tc-body dd.tc-text {
   margin-top: 4px;
-  font-family: var(--f-display);
   font-weight: 500;
   line-height: 1.35;
-  letter-spacing: 0;
   text-wrap: pretty;
 }
 
@@ -2108,6 +2112,10 @@ html:has(.app) body {
   min-width: 0;
 }
 
+.tc-song dt {
+  white-space: nowrap;
+}
+
 .tc-song dd {
   margin-top: 2px;
   line-height: 1.15;
@@ -2117,12 +2125,9 @@ html:has(.app) body {
 .tc-song dd.tc-song__artist {
   overflow: hidden;
   text-overflow: ellipsis;
-  font-family: var(--f-display);
   font-size: 11px;
   font-weight: 500;
   font-stretch: normal;
-  font-variation-settings: normal;
-  letter-spacing: 0;
   opacity: 0.8;
 }
 

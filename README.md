@@ -237,7 +237,7 @@ Data (`public/data`), presentation (`components`, `styles`) and application logi
 
 ## Design system in brief
 
-- **Type:** Bricolage Grotesque for shouting display type, Instrument Serif italic for the editorial voice, Space Mono for labels and credits (loaded from Google Fonts in `index.html`; to self-host, drop font files in `public/fonts/` and add `@font-face` rules).
+- **Type:** Anybody (extra-wide) for headlines and card labels, Inter for supporting text, DM Mono for page labels, and Archivo on the semester card: condensed for names and values, normal width for sentences (loaded from Google Fonts in `index.html`; to self-host, drop font files in `public/fonts/` and add `@font-face` rules).
 - **Colour:** a profile supplies five colours; four "tones" (ink / primary / secondary / accent) are derived, each with a computed readable text colour.
 - **Layout:** slides size themselves from their container (`cqmin`, `cqw`, `cqh`), so the same markup serves phones, desktops and the 1080×1350 export. Landscape screens switch to side-by-side compositions via a container query.
 - **Motion:** one easing curve, text rising out of masks, counters, wipe transitions, drifting shapes.

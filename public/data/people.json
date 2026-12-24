@@ -12,6 +12,18 @@
       "tagline": "Semester Survivor, certified"
     },
     {
+      "slug": "bea",
+      "nickname": "Bea",
+      "tagline": "College Scholar, highlighter enthusiast",
+      "image": "images/achievers/bea.webp"
+    },
+    {
+      "slug": "kiko",
+      "nickname": "Kiko",
+      "tagline": "Semester Survivor, professional crammer",
+      "image": "images/achievers/kiko.webp"
+    },
+    {
       "slug": "sample",
       "nickname": "Sample",
       "tagline": "The smallest possible Wrapped"

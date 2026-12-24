@@ -30,8 +30,8 @@ interface Stat {
   value: string;
 }
 
-/** Letter spacing on all card text, in card points (see .tc in the CSS). */
-const CARD_TRACKING = 2;
+/** Letter spacing on the tab line, in card points (see .tc-ord in the CSS). */
+const TAB_TRACKING = 2;
 
 /** One line below this share of the full size is too small: wrap instead. */
 const WRAP_BELOW = 0.72;
@@ -64,8 +64,7 @@ interface FitProps {
 
 /**
  * Card text sized from its measured width. It is laid out once at `max` on
- * one line, then scaled to `width` (tracking is a fixed 2 points a letter,
- * so it is taken out before scaling). When one line would fall below
+ * one line, then scaled to `width`. When one line would fall below
  * WRAP_BELOW of `max`, the words split into two balanced lines at a larger
  * size instead (data-wrap, styled in the CSS). Re-measures once fonts load,
  * so exports are sized with the real face.
@@ -83,14 +82,14 @@ function Fit({ as: Tag, text, width, max, wrap = true, className }: FitProps) {
       const natural = el.offsetWidth;
       el.style.width = "";
       const n = Math.max(text.length, 1);
-      const perPx = Math.max(0.01, (natural - CARD_TRACKING * n) / max); // glyph width per px of font size
-      const one = Math.min(max, (width - CARD_TRACKING * n) / perPx);
+      const perPx = Math.max(0.01, natural / max); // glyph width per px of font size
+      const one = Math.min(max, width / perPx);
       let size = one;
       const words = text.split(/\s+/).filter(Boolean);
       if (wrap && one < max * WRAP_BELOW && words.length > 1) {
         const half = longestHalf(words);
         const share = half.length / n; // glyph width of the longer line, by its share of the letters
-        const two = Math.min(max * WRAP_MAX, (width - CARD_TRACKING * half.length) / (perPx * share));
+        const two = Math.min(max * WRAP_MAX, width / (perPx * share));
         if (two > one) {
           size = two;
           el.setAttribute("data-wrap", "");
@@ -289,7 +288,7 @@ function Tab({ year, line, score }: { year: number; line: string; score: string 
       <span className="tc-wm">
         <b>{year}</b>CEEBEE
       </span>
-      <span className="tc-ord" style={{ fontSize: Math.min(12, (140 - CARD_TRACKING * line.length) / (line.length * 0.86)) }}>
+      <span className="tc-ord" style={{ fontSize: Math.min(12, (140 - TAB_TRACKING * line.length) / (line.length * 0.86)) }}>
         {line}
       </span>
       <span className="tc-score">{score}</span>
