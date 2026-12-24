@@ -1,4 +1,4 @@
-import { useContext, useEffect, useId, useRef, useState, type CSSProperties } from "react";
+import { useContext, useEffect, useId, useRef, useState } from "react";
 import { AnimatePresence, motion, useMotionValue, useTransform } from "framer-motion";
 import { SlideFrame, fitStyle } from "../common/SlideFrame";
 import { SlideBands } from "../common/SlideBands";
@@ -193,7 +193,7 @@ export function GiftSlide({ slide }: SlideProps) {
 
   return (
     <SlideFrame tone={slide.tone} ink={slide.ink} color={slide.color} background={<SlideBands kind={slide.kind} ink={slide.ink} />}>
-      <div className="gift" style={{ "--gift-glow": item.glow } as CSSProperties}>
+      <div className="gift">
         <div className="gift__head" aria-live="polite">
           {phase === "open" ? (
             // Mounted after the intro has run: animate on its own clock, not the slide's scrubbed one.
@@ -215,16 +215,6 @@ export function GiftSlide({ slide }: SlideProps) {
         </div>
 
         <div className="gift__stage">
-          {ok && (
-            <motion.span
-              className="gift__glow"
-              aria-hidden="true"
-              initial={false}
-              animate={{ opacity: phase === "closed" ? 0 : 0.55, scale: phase === "closed" ? 0.5 : 1 }}
-              transition={{ duration: 1.2, ease: "easeOut" }}
-            />
-          )}
-
           <AnimatePresence>
             {phase !== "open" && (
               <motion.div
