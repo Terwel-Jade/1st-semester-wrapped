@@ -1,4 +1,4 @@
-import { Fragment, useContext, useEffect, useState, type CSSProperties, type ReactNode } from "react";
+import { Fragment, useContext, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import {
   animate,
   cubicBezier,
@@ -142,6 +142,56 @@ export function Words({ text, delay = 0 }: WordsProps) {
       {content}
     </Rise>
   );
+}
+
+/** Seconds between one line of a FadeLines slide starting to fade in and the next. */
+const LINE_STEP = 0.3;
+/** Each line's own fade: slow and even, so neighbouring lines overlap. */
+const LINE_FADE = 1.4;
+const LINE_EASE = [0.4, 0, 0.4, 1] as const;
+const lineEase = cubicBezier(...LINE_EASE);
+
+/**
+ * Text that fades in line by line, as the lines actually wrap. Lines are counted
+ * from the top of the slide across every FadeLines on it, so the whole slide
+ * reads as one top-to-bottom sequence however long each text is.
+ */
+export function FadeLines({ text }: { text: string }) {
+  const ok = useMotionOk();
+  const ref = useRef<HTMLSpanElement>(null);
+  const [lines, setLines] = useState<number[] | null>(null);
+  const words = text.split(/\s+/).filter(Boolean);
+
+  // Layout effect: the lines are known before the first paint, so nothing flashes.
+  useLayoutEffect(() => {
+    const top = (el: Element) => (el as HTMLElement).offsetTop;
+    const all = ref.current?.closest(".stage__content")?.querySelectorAll("[data-line-word]");
+    if (!ref.current || !all) return;
+    const tops = [...new Set(Array.from(all, top))].sort((a, b) => a - b);
+    setLines(Array.from(ref.current.querySelectorAll("[data-line-word]"), (el) => tops.indexOf(top(el))));
+  }, [text, ok]);
+
+  if (!ok) return <>{text}</>;
+  return (
+    <span ref={ref} aria-label={text}>
+      {words.map((w, i) => (
+        <Fragment key={i}>
+          <span className="word-inner" data-line-word aria-hidden="true">
+            {lines ? <FadeWord word={w} delay={0.1 + (lines[i] ?? 0) * LINE_STEP} /> : <span style={{ opacity: 0 }}>{w}</span>}
+          </span>
+          {i < words.length - 1 ? " " : ""}
+        </Fragment>
+      ))}
+    </span>
+  );
+}
+
+/** One word of a FadeLines line; scrubbed when the slide is being dragged. */
+function FadeWord({ word, delay }: { word: string; delay: number }) {
+  const p = useScrub(delay, LINE_FADE, lineEase);
+  if (p) return <motion.span style={{ opacity: p }}>{word}</motion.span>;
+  // CSS, not framer-motion: framer drops the opacity to 0 for a frame as each fade ends.
+  return <span style={{ animation: `line-fade ${LINE_FADE}s cubic-bezier(${LINE_EASE.join()}) ${delay}s both` }}>{word}</span>;
 }
 
 /** A block of text rising (and fading) in as one unit; scrubbed when the slide is being dragged. */

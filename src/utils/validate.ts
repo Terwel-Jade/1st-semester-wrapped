@@ -54,8 +54,8 @@ export function isSafeImagePath(value: string): boolean {
   return !v.split(/[\\/]/).includes("..");
 }
 
-/** Same rules as images, minus data: URLs (audio is always a file or https link). */
-export function isSafeAudioPath(value: string): boolean {
+/** Same rules as images, minus data: URLs (audio and video are always a file or https link). */
+export function isSafeMediaPath(value: string): boolean {
   return !/^data:/i.test(value.trim()) && isSafeImagePath(value);
 }
 
@@ -88,11 +88,11 @@ function image(v: unknown, c: Collector, path: string): string | undefined {
   return s;
 }
 
-function audio(v: unknown, c: Collector, path: string): string | undefined {
+function media(v: unknown, c: Collector, path: string, effect: string): string | undefined {
   const s = text(v, c, path);
   if (!s) return undefined;
-  if (!isSafeAudioPath(s)) {
-    c.warn(path, `unsupported audio path "${s}", no music will play`);
+  if (!isSafeMediaPath(s)) {
+    c.warn(path, `unsupported path "${s}", ${effect}`);
     return undefined;
   }
   return s;
@@ -280,8 +280,9 @@ export function validateWrapped(raw: unknown, requestedSlug?: string): Validatio
           artist: text(raw.song.artist, c, "song.artist"),
           album: text(raw.song.album, c, "song.album"),
           image: image(raw.song.image, c, "song.image"),
+          video: media(raw.song.video, c, "song.video", "the cover will be shown"),
           note: text(raw.song.note, c, "song.note"),
-          audio: audio(raw.song.audio, c, "song.audio"),
+          audio: media(raw.song.audio, c, "song.audio", "no music will play"),
           start: seconds(raw.song.start, c, "song.start"),
         };
       } else c.warn("song", 'missing "title", the song slide is skipped');

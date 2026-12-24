@@ -135,6 +135,8 @@ for (const file of files) {
   images.filter((p) => !localImageExists(p)).forEach((p) => console.warn(`  ! image not found in public/: ${p} (fallback art will be used)`));
   const songAudio = data.song?.audio;
   if (songAudio && !localImageExists(songAudio)) console.warn(`  ! song audio not found in public/: ${songAudio} (no music will play)`);
+  const songVideo = data.song?.video;
+  if (songVideo && !localImageExists(songVideo)) console.warn(`  ! song video not found in public/: ${songVideo} (the cover will be shown)`);
 }
 
 console.log("• slide music (src/brand.ts)");

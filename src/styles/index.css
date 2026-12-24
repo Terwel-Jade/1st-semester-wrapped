@@ -900,13 +900,6 @@ html:has(.app) body {
   }
 }
 
-/* Used by the song slide's record. */
-@keyframes vinyl-spin {
-  to {
-    transform: rotate(360deg);
-  }
-}
-
 /* ---------- Art + fallback ---------- */
 
 .art {
@@ -1260,95 +1253,52 @@ html:has(.app) body {
 
 /* ---------- Slide: Song for the semester ---------- */
 
+/* The cover or video, full-bleed. */
+.song__bg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  pointer-events: none;
+}
+
+/* Dark at the bottom for the words, and a little at the top for the header. */
+.song__shade {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    linear-gradient(to bottom, rgb(12 12 14 / 0.55), transparent 20%),
+    linear-gradient(to top, rgb(12 12 14) 4%, rgb(12 12 14 / 0.92) 22%, rgb(12 12 14 / 0.78) 42%, transparent 68%);
+}
+
+/* The shade replaces the all-over tint, so the picture keeps its own colours. */
+.stage--photo .stage__tint {
+  display: none;
+}
+
 .song {
   flex: 1;
   display: flex;
   flex-direction: column;
-  justify-content: safe center;
-  gap: var(--sp-6);
-}
-
-.song__stage {
-  position: relative;
-  align-self: center;
-  width: min(94%, 46cqh);
-  aspect-ratio: 1.28;
-}
-
-.song__cover-wrap {
-  position: absolute;
-  left: 0;
-  top: 0;
-  width: 73%;
-  z-index: 2;
-}
-
-.song__cover {
-  width: 100%;
-  aspect-ratio: 1;
-  box-shadow: 1.2cqmin 1.2cqmin 0 var(--hl);
-}
-
-.song__badge {
-  position: absolute;
-  bottom: -1.5cqmin;
-  left: -1.5cqmin;
-  z-index: 3;
-}
-
-.song__disc-wrap {
-  position: absolute;
-  right: 0;
-  top: 6%;
-  width: 68%;
-  aspect-ratio: 1;
-}
-
-.song__disc {
-  position: relative;
-  display: block;
-  width: 100%;
-  aspect-ratio: 1;
-  border-radius: 50%;
-  background: repeating-radial-gradient(circle, #1c1c1c 0 1.1%, #090909 1.1% 2.2%);
-  box-shadow: 0 0 6cqmin color-mix(in srgb, var(--alt) 45%, transparent);
-  animation: vinyl-spin 40s linear infinite;
-}
-
-.song__disc::after {
-  content: "";
-  position: absolute;
-  inset: 36%;
-  border-radius: 50%;
-  background: var(--hl);
-  box-shadow: 0 0 0 1.4cqmin color-mix(in srgb, var(--alt) 35%, var(--bg));
-}
-
-.song__text {
-  display: flex;
-  flex-direction: column;
-  gap: var(--sp-2);
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--sp-3);
 }
 
 .song__title {
-  line-height: 0.88;
+  --fs-lg: 9.5cqw;
 }
 
 .song__artist {
-  display: flex;
-  align-items: center;
-  gap: var(--sp-2);
-  font-family: var(--f-mono);
-  font-weight: 500;
-  font-size: var(--fs-sm);
-  letter-spacing: 0.02em;
+  font-size: max(14px, 4cqw);
 }
 
 .song__note {
-  font-size: var(--fs-md);
-  line-height: 1.3;
-  max-width: 22em;
-  margin-top: var(--sp-2);
+  font-size: max(13px, 3.4cqw);
+  line-height: 1.35;
+  max-width: 78cqw;
 }
 
 /* ---------- Slide: Fun fact ---------- */
@@ -2435,7 +2385,8 @@ html:has(.app) body {
 
 /* Kickers: the wide face at medium weight, above the headline. */
 .stage .open .kicker,
-.stage .who .kicker {
+.stage .who .kicker,
+.stage .song .kicker {
   font-family: "Anybody", var(--f-display);
   font-stretch: 150%;
   font-weight: 500;
@@ -2454,6 +2405,13 @@ html:has(.app) body {
   font-weight: 600;
   letter-spacing: -0.01em;
   color: var(--w-soft);
+}
+
+/* Over a photo, only the kicker keeps the ink; the rest is paper, readable on any cover. */
+.stage .song__title,
+.stage .song__artist,
+.stage .song__note {
+  color: var(--paper);
 }
 
 /* Highlighted values in the ink, one weight heavier than their labels. */
@@ -2479,20 +2437,15 @@ html:has(.app) body {
   color: var(--w-ink);
 }
 
-/* Objects pick up the slide's ink: stickers and the equalizer. */
+/* Objects pick up the slide's ink: stickers. */
 .stage .open .sticker,
 .stage .who .sticker,
-.stage .fact .sticker,
-.stage .song .sticker {
+.stage .fact .sticker {
   background: var(--w-ink);
   color: #1c1c1c;
   font-family: var(--f-display);
   font-weight: 700;
   letter-spacing: 0;
-}
-
-.stage .song .eq__bar {
-  background: var(--w-ink);
 }
 
 /* ---------- Chrome (outside the slide; never exported) ---------- */
@@ -2991,7 +2944,6 @@ html:has(.app) body {
 .who,
 .who__name,
 .achv__head,
-.song__text,
 .fact,
 .message,
 .moments__head {
@@ -3023,10 +2975,6 @@ html:has(.app) body {
   grid-template-columns: minmax(0, 1fr);
   justify-items: center;
   gap: var(--sp-1);
-}
-
-.song__artist {
-  justify-content: center;
 }
 
 /* Moments: caption above centred dots. */
@@ -4542,24 +4490,10 @@ html:has(.app) body {
 
 /* ---------- Extra slide motion ---------- */
 
-/* Gentle idle float for photos and covers. */
-.bob {
-  animation: bob 5s ease-in-out 1.2s infinite;
-}
-
-.song__bob {
-  position: relative;
-}
-
-@keyframes bob {
-
-  0%,
-  100% {
-    transform: translateY(0) rotate(0deg);
-  }
-
-  50% {
-    transform: translateY(-1.4cqmin) rotate(0.8deg);
+/* Used by FadeLines (motion.tsx). */
+@keyframes line-fade {
+  from {
+    opacity: 0;
   }
 }
 
@@ -4625,7 +4559,7 @@ html:has(.app) body {
   display: block;
 }
 
-/* Equalizer next to the song's artist. Bars rest at mixed heights when still. */
+/* Equalizer on the landing player. Bars rest at mixed heights when still. */
 .eq {
   display: inline-flex;
   align-items: flex-end;
@@ -4670,13 +4604,11 @@ html:has(.app) body {
     scroll-behavior: auto !important;
   }
 
-  .bob,
   .btn--pulse,
   .eq__bar,
   .acid__pool,
   .slide-bands__grain,
   .acid__ring,
-  .song__disc,
   .splash__mark,
   .spin,
   .action-menu,

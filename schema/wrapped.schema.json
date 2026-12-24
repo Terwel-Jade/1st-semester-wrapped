@@ -114,6 +114,7 @@
         "artist": { "type": "string", "minLength": 1 },
         "album": { "type": "string", "minLength": 1 },
         "image": { "$ref": "#/definitions/path" },
+        "video": { "description": "Muted MP4 that fills the song slide in place of the cover, e.g. videos/songs/song.mp4.", "$ref": "#/definitions/path" },
         "note": { "description": "Why this song?", "type": "string", "minLength": 1 },
         "audio": { "description": "MP3 played from the song slide to the end, e.g. audio/songs/song.mp3.", "$ref": "#/definitions/path" },
         "start": { "description": "Where the music starts, in seconds.", "type": "number", "minimum": 0 }

@@ -74,8 +74,10 @@ export interface SemesterSong {
   title: string;
   artist?: string;
   album?: string;
-  /** Cover art. */
+  /** Cover art; fills the song slide. */
   image?: string;
+  /** MP4 that plays, muted, in place of the cover on the live song slide. */
+  video?: string;
   /** Why this song? */
   note?: string;
   /** Audio file (e.g. "audio/songs/umbrella.mp3"), played from the song slide to the end. */
