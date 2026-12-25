@@ -1,0 +1,42 @@
+{
+  "slug": "gelo",
+  "year": 2026,
+  "semester": "1st Semester, AY 2026–2027",
+  "theme": {
+    "primary": "#6BB8FF",
+    "secondary": "#FFE55B",
+    "accent": "#FF9A7B",
+    "background": "#0E0E0E",
+    "text": "#F5F1E8"
+  },
+  "achiever": {
+    "nickname": "Gelo",
+    "surname": "Ines",
+    "batch": "2025",
+    "college": "CAS",
+    "degreeProgram": "BS Computer Science"
+  },
+  "standing": {
+    "type": "university-scholar",
+    "quote": "mlb sinasalanta lagi"
+  },
+  "funFacts": [
+    {
+      "title": "Number of Red Flag Profs taken",
+      "text": "1 (thx sa magic)"
+    },
+    {
+      "title": "Number of “Bukas Nalang”",
+      "text": "all the time"
+    },
+    {
+      "title": "Number of Topnotched Exams",
+      "text": "0 basta masaya"
+    },
+    {
+      "title": "Wrapped personality",
+      "text": "Listening Age: 19: The Forever Freshie (laging updated sa mga hits)"
+    }
+  ],
+  "semesterItem": "item-2"
+}

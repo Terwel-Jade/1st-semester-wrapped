@@ -230,6 +230,7 @@ code {
 .open__intro,
 .message__text,
 .song__note,
+.fact__label,
 .fact__text {
   text-wrap: balance;
 }
@@ -1318,23 +1319,15 @@ html:has(.app) body {
   flex-direction: column;
   justify-content: center;
   justify-content: safe center;
-  gap: var(--sp-3);
+  gap: var(--sp-2);
 }
 
-.fact__title {
-  font-size: var(--fs-sm);
-  transform: rotate(-2deg);
-}
-
-.fact__text {
-  font-size: var(--fs-md);
-  font-weight: 800;
-  line-height: 1.12;
-  letter-spacing: -0.03em;
-  max-width: 15em;
+.fact__note {
+  margin-top: var(--sp-3);
+  max-width: 74cqw;
+  font-size: max(12px, 3.6cqw);
+  line-height: 1.35;
   text-wrap: balance;
-  overflow-wrap: break-word;
-  margin-top: var(--sp-2);
 }
 
 /* ---------- Slide: Message ---------- */
@@ -2361,6 +2354,7 @@ html:has(.app) body {
 .stage .mega,
 .stage .open__year,
 .stage .message__text,
+.stage .fact__label,
 .stage .fact__text,
 .stage .facts dd {
   font-family: "Anybody", var(--f-display);
@@ -2426,7 +2420,7 @@ html:has(.app) body {
   color: var(--w-ink);
 }
 
-/* Statements: the quote and the fun fact are the story. */
+/* Statements: the quote is the story. */
 .stage .message__mark {
   font-family: "Anybody", var(--f-display);
   font-stretch: 150%;
@@ -2434,7 +2428,7 @@ html:has(.app) body {
 }
 
 .stage .message__text,
-.stage .fact__text {
+.stage .fact__label {
   font-size: max(17px, 5.6cqw);
   line-height: 1.15;
   letter-spacing: -0.005em;
@@ -2442,10 +2436,17 @@ html:has(.app) body {
   color: var(--w-ink);
 }
 
+/* Fun facts read as a stat: the answer is giant between its label and unit (sized in FunFactSlide). */
+.stage .fact__text {
+  line-height: 1;
+  letter-spacing: -0.01em;
+  max-width: 88cqw;
+  color: var(--w-ink);
+}
+
 /* Objects pick up the slide's ink: stickers. */
 .stage .open .sticker,
-.stage .who .sticker,
-.stage .fact .sticker {
+.stage .who .sticker {
   background: var(--w-ink);
   color: #1c1c1c;
   font-family: var(--f-display);

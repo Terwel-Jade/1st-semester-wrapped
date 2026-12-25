@@ -1,0 +1,43 @@
+{
+  "slug": "pogi",
+  "year": 2026,
+  "semester": "1st Semester, AY 2026–2027",
+  "theme": {
+    "primary": "#8BEA5A",
+    "secondary": "#FFD84D",
+    "accent": "#FF8F7A",
+    "background": "#0E0E0E",
+    "text": "#F5F1E8"
+  },
+  "achiever": {
+    "nickname": "Pogi",
+    "surname": "Damasco",
+    "batch": "2024",
+    "college": "CEM",
+    "degreeProgram": "BS Agribusiness Management and Entrepreneurship"
+  },
+  "standing": {
+    "type": "semester-survivor",
+    "award": "Three pointer",
+    "quote": "Battleworld!"
+  },
+  "funFacts": [
+    {
+      "title": "Times Doomscrolled > Doing Assignment",
+      "text": "8"
+    },
+    {
+      "title": "Assignments Turned In at 11:59 PM",
+      "text": "All"
+    },
+    {
+      "title": "Number of Topnotched Exams",
+      "text": "Lahat"
+    },
+    {
+      "title": "Wrapped personality",
+      "text": "Sound Status: \"CFO Music Enjoyer\": Aktibidad Goer (puro INC Originals ang pinakikinggan<3)"
+    }
+  ],
+  "semesterItem": "item-1"
+}

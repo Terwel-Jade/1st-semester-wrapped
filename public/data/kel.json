@@ -1,0 +1,42 @@
+{
+  "slug": "kel",
+  "year": 2026,
+  "semester": "1st Semester, AY 2026–2027",
+  "theme": {
+    "primary": "#F5F1E8",
+    "secondary": "#B9BDC7",
+    "accent": "#FFE55B",
+    "background": "#0E0E0E",
+    "text": "#F5F1E8"
+  },
+  "achiever": {
+    "nickname": "Kel",
+    "surname": "Sanchez",
+    "batch": "2026",
+    "college": "CAS",
+    "degreeProgram": "BS Mathematics and Science Teaching"
+  },
+  "standing": {
+    "type": "university-scholar",
+    "quote": "Tama kana, Chem 18"
+  },
+  "funFacts": [
+    {
+      "title": "Number of nabagsak na LE sa Chem 18",
+      "text": "1"
+    },
+    {
+      "title": "Number of payong na nawala",
+      "text": "1 (ibalik niyo na)"
+    },
+    {
+      "title": "Number of “Bukas Nalang”",
+      "text": "99"
+    },
+    {
+      "title": "Wrapped personality",
+      "text": "Listening Age: 19: The Forever Freshie (laging updated sa mga hits)"
+    }
+  ],
+  "semesterItem": "item-2"
+}

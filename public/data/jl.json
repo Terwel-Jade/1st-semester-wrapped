@@ -1,0 +1,42 @@
+{
+  "slug": "jl",
+  "year": 2026,
+  "semester": "1st Semester, AY 2026–2027",
+  "theme": {
+    "primary": "#8FD3FF",
+    "secondary": "#D6ECFF",
+    "accent": "#5FE0D0",
+    "background": "#010B13",
+    "text": "#F5F1E8"
+  },
+  "achiever": {
+    "nickname": "JL",
+    "surname": "Balmes",
+    "batch": "2026",
+    "college": "CAS",
+    "degreeProgram": "BS Chemistry"
+  },
+  "standing": {
+    "type": "college-scholar",
+    "quote": "bone-dry bitter and hollow"
+  },
+  "funFacts": [
+    {
+      "title": "Longest Library Sleeping Time (in minutes)",
+      "text": "3.14159E+39"
+    },
+    {
+      "title": "Assignments Turned In at 11:59 PM",
+      "text": "0 #earlybird ;)"
+    },
+    {
+      "title": "Number of “Bukas Nalang”",
+      "text": "TNTC"
+    },
+    {
+      "title": "Wrapped personality",
+      "text": "Sound Status: Kakayanin pa! (bawi next sem...)"
+    }
+  ],
+  "semesterItem": "item-5"
+}

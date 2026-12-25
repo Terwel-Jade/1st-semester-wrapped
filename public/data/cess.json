@@ -1,0 +1,42 @@
+{
+  "slug": "cess",
+  "year": 2026,
+  "semester": "1st Semester, AY 2026–2027",
+  "theme": {
+    "primary": "#FFF1A1",
+    "secondary": "#A9DDFF",
+    "accent": "#FFB3A7",
+    "background": "#0E0E0E",
+    "text": "#F5F1E8"
+  },
+  "achiever": {
+    "nickname": "Cess",
+    "surname": "Malvecino",
+    "batch": "2024",
+    "college": "CHE",
+    "degreeProgram": "BS Nutrition"
+  },
+  "standing": {
+    "type": "college-scholar",
+    "quote": "Life finds a way"
+  },
+  "funFacts": [
+    {
+      "title": "Number of “I'll Wake Up Early to Finish This”",
+      "text": "99+"
+    },
+    {
+      "title": "Most Consecutive Days Surviving on No Food",
+      "text": "2"
+    },
+    {
+      "title": "Number of “Bukas Nalang”",
+      "text": "1000"
+    },
+    {
+      "title": "Wrapped personality",
+      "text": "Sound Status: Kakayanin pa! (bawi next sem...)"
+    }
+  ],
+  "semesterItem": "item-5"
+}

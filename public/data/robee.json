@@ -1,0 +1,48 @@
+{
+  "slug": "robee",
+  "year": 2026,
+  "semester": "1st Semester, AY 2026–2027",
+  "theme": {
+    "primary": "#FF7A7A",
+    "secondary": "#FFC36B",
+    "accent": "#FFF1DC",
+    "background": "#0E0E0E",
+    "text": "#F5F1E8"
+  },
+  "achiever": {
+    "nickname": "Robee",
+    "surname": "Pagtakhan",
+    "batch": "2026",
+    "college": "CEAT",
+    "degreeProgram": "BS Chemical Engineering"
+  },
+  "standing": {
+    "type": "university-scholar",
+    "gwa": 1.24,
+    "quote": "Don't follow your dreams, follow my TikTok."
+  },
+  "achievements": [
+    {
+      "title": "2nd Place - HeadAChES 2026: The Ultimate Summer Project-Inator"
+    }
+  ],
+  "funFacts": [
+    {
+      "title": "Number of tapilok sa hagdan ng PhySci Bldg",
+      "text": "4"
+    },
+    {
+      "title": "Assignments Turned In at 11:59 PM",
+      "text": "3"
+    },
+    {
+      "title": "Times Doomscrolled > Doing Assignment",
+      "text": "Lahat"
+    },
+    {
+      "title": "Wrapped personality",
+      "text": "Sound Status: Kakayanin pa! (bawi next sem...)"
+    }
+  ],
+  "semesterItem": "item-5"
+}

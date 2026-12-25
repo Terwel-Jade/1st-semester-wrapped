@@ -1,0 +1,43 @@
+{
+  "slug": "jeia-lance-kendall",
+  "year": 2026,
+  "semester": "1st Semester, AY 2026–2027",
+  "theme": {
+    "primary": "#FF8FC7",
+    "secondary": "#FFFFFF",
+    "accent": "#8CF07A",
+    "background": "#0E0E0E",
+    "text": "#F5F1E8"
+  },
+  "achiever": {
+    "nickname": "Jeia Lance Kendall",
+    "surname": "Joya",
+    "batch": "2023",
+    "college": "CAFS",
+    "degreeProgram": "BS Food Science and Technology"
+  },
+  "standing": {
+    "type": "college-scholar",
+    "gwa": 1.6,
+    "quote": "Sidequestmaxxing"
+  },
+  "funFacts": [
+    {
+      "title": "Number of “I'll Wake Up Early to Finish This”",
+      "text": "150"
+    },
+    {
+      "title": "Times Doomscrolled > Doing Assignment",
+      "text": "14678"
+    },
+    {
+      "title": "Assignments Turned In at 11:59 PM",
+      "text": "25"
+    },
+    {
+      "title": "Wrapped personality",
+      "text": "No Listening Place Match: Mr./Ms. Mystery (lowkey lng, hirap hulaan ang vibe)"
+    }
+  ],
+  "semesterItem": "item-4"
+}

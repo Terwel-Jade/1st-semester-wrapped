@@ -1,0 +1,43 @@
+{
+  "slug": "khei",
+  "year": 2026,
+  "semester": "1st Semester, AY 2026–2027",
+  "theme": {
+    "primary": "#FF94C9",
+    "secondary": "#FFE55B",
+    "accent": "#8FE3FF",
+    "background": "#0E0E0E",
+    "text": "#F5F1E8"
+  },
+  "achiever": {
+    "nickname": "Khei",
+    "surname": "Talosig",
+    "batch": "2026",
+    "college": "CAS",
+    "degreeProgram": "BA Communication Arts"
+  },
+  "standing": {
+    "type": "college-scholar",
+    "gwa": 1.5,
+    "quote": "when olivia rodrigo said \"wala na tayong magagawa, nangyari na\", i felt that"
+  },
+  "funFacts": [
+    {
+      "title": "Times Doomscrolled > Doing Assignment",
+      "text": "67"
+    },
+    {
+      "title": "Number of Red Flag Profs taken",
+      "text": "g***** survivor"
+    },
+    {
+      "title": "Number of “Bukas Nalang”",
+      "text": "ewan, bukas nalang"
+    },
+    {
+      "title": "Wrapped personality",
+      "text": "Time Machine Rewinder: The Chill Guy (basta pasado kaya nostalgic music ang hanap)"
+    }
+  ],
+  "semesterItem": "item-3"
+}

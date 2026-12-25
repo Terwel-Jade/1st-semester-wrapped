@@ -1,0 +1,42 @@
+{
+  "slug": "gill",
+  "year": 2026,
+  "semester": "1st Semester, AY 2026–2027",
+  "theme": {
+    "primary": "#FF9EC7",
+    "secondary": "#FFFFFF",
+    "accent": "#FF7D8E",
+    "background": "#0E0E0E",
+    "text": "#F5F1E8"
+  },
+  "achiever": {
+    "nickname": "Gill",
+    "surname": "Ignacio",
+    "batch": "2025",
+    "college": "CEM",
+    "degreeProgram": "BS Economics"
+  },
+  "standing": {
+    "type": "college-scholar",
+    "quote": "ecoNoMore"
+  },
+  "funFacts": [
+    {
+      "title": "Number of “I'll Wake Up Early to Finish This”",
+      "text": "♾️"
+    },
+    {
+      "title": "Times Doomscrolled > Doing Assignment",
+      "text": "Pwede po bang infinite nalang din? HAHAHA"
+    },
+    {
+      "title": "Number of Topnotched Exams",
+      "text": "Zero"
+    },
+    {
+      "title": "Wrapped personality",
+      "text": "Sound Status: Kakayanin pa! (bawi next sem...)"
+    }
+  ],
+  "semesterItem": "item-5"
+}

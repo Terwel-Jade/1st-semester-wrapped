@@ -1,0 +1,42 @@
+{
+  "slug": "carl",
+  "year": 2026,
+  "semester": "1st Semester, AY 2026–2027",
+  "theme": {
+    "primary": "#58C7FF",
+    "secondary": "#A7F0E0",
+    "accent": "#FFD166",
+    "background": "#0E0E0E",
+    "text": "#F5F1E8"
+  },
+  "achiever": {
+    "nickname": "Carl",
+    "surname": "Bala",
+    "batch": "2025",
+    "college": "CEAT",
+    "degreeProgram": "BS Civil Engineering"
+  },
+  "standing": {
+    "type": "college-scholar",
+    "quote": "CBI UPLB - Continue Being Inspired Under Pressuring Life Burdens"
+  },
+  "funFacts": [
+    {
+      "title": "Assignments Turned In at 11:59 PM",
+      "text": "4"
+    },
+    {
+      "title": "Longest Library Sleeping Time (in minutes)",
+      "text": "30"
+    },
+    {
+      "title": "Number of “Bukas Nalang”",
+      "text": "Marami"
+    },
+    {
+      "title": "Wrapped personality",
+      "text": "Top 0.001% Listener: The Feed Flooder (laging naka-loop ang top song)"
+    }
+  ],
+  "semesterItem": "item-6"
+}

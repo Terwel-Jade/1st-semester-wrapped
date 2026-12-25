@@ -120,7 +120,7 @@ export function MomentsSlide({ slide }: SlideProps) {
 
   /** The photo on show (exports always show the first). */
   const shown = isStatic ? 0 : Math.min(index, count - 1);
-  const sentence = (isStatic ? moments[0] : current).caption ?? `Moment ${shown + 1} of ${count} with CeeBee.`;
+  const sentence = (isStatic ? moments[0] : current).caption ?? ``;
 
   return (
     <SlideFrame tone={slide.tone} ink={slide.ink} color={slide.color} background={<SlideBands kind={slide.kind} ink={slide.ink} />}>

@@ -1,0 +1,47 @@
+{
+  "slug": "feb",
+  "year": 2026,
+  "semester": "1st Semester, AY 2026–2027",
+  "theme": {
+    "primary": "#5FB4FF",
+    "secondary": "#CFE6FF",
+    "accent": "#9C95FF",
+    "background": "#0E0E0E",
+    "text": "#F5F1E8"
+  },
+  "achiever": {
+    "nickname": "Feb",
+    "surname": "Liangco",
+    "batch": "2022",
+    "college": "CHE",
+    "degreeProgram": "BS Nutrition"
+  },
+  "standing": {
+    "type": "university-scholar",
+    "quote": "ZzZzZzZzZzZzZz"
+  },
+  "achievements": [
+    {
+      "title": "Best Actor - CNFP Post-Assessment (1S2627)"
+    }
+  ],
+  "funFacts": [
+    {
+      "title": "Breakdown-to-Coffee Ratio",
+      "text": "100:00:00"
+    },
+    {
+      "title": "Number of “Bukas Nalang”",
+      "text": "0"
+    },
+    {
+      "title": "Most Consecutive Days Surviving on No Food",
+      "text": "7 days"
+    },
+    {
+      "title": "Wrapped personality",
+      "text": "Listening Age: 19: The Forever Freshie (laging updated sa mga hits)"
+    }
+  ],
+  "semesterItem": "item-2"
+}

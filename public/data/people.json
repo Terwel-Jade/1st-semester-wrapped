@@ -1,32 +1,10 @@
 {
   "people": [
     {
-      "slug": "migs",
-      "nickname": "Migs",
-      "tagline": "University Scholar, 4-cup-a-day believer",
-      "image": "images/achievers/migs.webp"
-    },
-    {
-      "slug": "jana",
-      "nickname": "Jana",
-      "tagline": "Semester Survivor, certified"
-    },
-    {
-      "slug": "bea",
-      "nickname": "Bea",
-      "tagline": "College Scholar, highlighter enthusiast",
-      "image": "images/achievers/bea.webp"
-    },
-    {
-      "slug": "kiko",
-      "nickname": "Kiko",
-      "tagline": "Semester Survivor, professional crammer",
-      "image": "images/achievers/kiko.webp"
-    },
-    {
-      "slug": "sample",
-      "nickname": "Sample",
-      "tagline": "The smallest possible Wrapped"
+      "slug": "psyd",
+      "nickname": "Psyd",
+      "tagline": "Honor Roll, BS Forestry",
+      "image": "images/achievers/psyd.webp"
     }
   ]
 }

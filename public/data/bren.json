@@ -1,0 +1,43 @@
+{
+  "slug": "bren",
+  "year": 2026,
+  "semester": "1st Semester, AY 2026–2027",
+  "theme": {
+    "primary": "#5DD8FF",
+    "secondary": "#B8F45C",
+    "accent": "#FF8FB8",
+    "background": "#0E0E0E",
+    "text": "#F5F1E8"
+  },
+  "achiever": {
+    "nickname": "Bren",
+    "surname": "Menancio",
+    "batch": "Power Batch",
+    "college": "CHE",
+    "degreeProgram": "BS Nutrition"
+  },
+  "standing": {
+    "type": "semester-survivor",
+    "award": "Semester Survivor",
+    "quote": "Katapusan ko na 😆"
+  },
+  "funFacts": [
+    {
+      "title": "Number of lessons learned",
+      "text": "Wala"
+    },
+    {
+      "title": "Times Doomscrolled > Doing Assignment",
+      "text": "Lahat"
+    },
+    {
+      "title": "Number of “Bukas Nalang”",
+      "text": "Lahat"
+    },
+    {
+      "title": "Wrapped personality",
+      "text": "No Listening Place Match: Mr./Ms. Mystery (lowkey lng, hirap hulaan ang vibe)"
+    }
+  ],
+  "semesterItem": "item-4"
+}

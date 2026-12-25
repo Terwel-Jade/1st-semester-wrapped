@@ -17,7 +17,8 @@ export function QuoteSlide({ slide }: SlideProps) {
         <Pop as="div" delay={0.1} rotate={0} className="message__mark mega">
           “
         </Pop>
-        <div className={`lede message__text${startsWithQuote(quote) ? " hang" : ""}`}>
+        {/* Very long quotes would run off the slide at the normal size. */}
+        <div className={`lede message__text${startsWithQuote(quote) ? " hang" : ""}`} style={quote.length > 200 ? { fontSize: "4cqw" } : undefined}>
           <FadeText text={quote} delay={0.15} />
         </div>
         <Reveal delay={0.9} className="message__sign">

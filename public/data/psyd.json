@@ -1,0 +1,55 @@
+{
+    "slug": "psyd",
+    "year": 2026,
+    "semester": "1st Semester, AY 2026–2027",
+    "theme": {
+        "primary": "#7BE36B",
+        "secondary": "#FFE55B",
+        "accent": "#5DD8FF",
+        "background": "#0E0E0E",
+        "text": "#F5F1E8"
+    },
+    "achiever": {
+        "nickname": "Psyd",
+        "surname": "Pangilinan",
+        "batch": "2026",
+        "college": "CFNR",
+        "degreeProgram": "BS Forestry"
+    },
+    "standing": {
+        "type": "honor-roll",
+        "gwa": "1.88",
+        "quote": "Lichens and Moths are beneficial! COCODRUPE! INFLORESCENCE!",
+        "photo": "images/achievers/psyd.webp"
+    },
+    "funFacts": [
+        {
+            "title": "Locked-in!",
+            "text": "Longest Study Time in Library: 7hrs"
+        },
+        {
+            "title": "Late Night Moments",
+            "text": "Latest Time umuwi from CFNR: 9PM"
+        }
+    ],
+    "moments": [
+        {
+            "image": "images/moments/psyd-1.webp"
+        },
+        {
+            "image": "images/moments/psyd-2.webp"
+        },
+        {
+            "image": "images/moments/psyd-3.webp"
+        }
+    ],
+    "semesterItem": "item-6",
+    "song": {
+        "title": "Agora Hills",
+        "artist": "Doja Cat",
+        "image": "images/songs/psyd-song.webp",
+        "audio": "audio/songs/psyd-song.mp3",
+        "start": 13
+    },
+    "hiddenSlides": []
+}

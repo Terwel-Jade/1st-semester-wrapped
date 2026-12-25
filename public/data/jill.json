@@ -1,0 +1,43 @@
+{
+  "slug": "jill",
+  "year": 2026,
+  "semester": "1st Semester, AY 2026–2027",
+  "theme": {
+    "primary": "#7FEA8B",
+    "secondary": "#FF9BCB",
+    "accent": "#FFE98A",
+    "background": "#0E0E0E",
+    "text": "#F5F1E8"
+  },
+  "achiever": {
+    "nickname": "Jill",
+    "surname": "Silva",
+    "batch": "2024",
+    "college": "CVM",
+    "degreeProgram": "Doctor of Veterinary Medicine"
+  },
+  "standing": {
+    "type": "semester-survivor",
+    "award": "Home Buddy",
+    "quote": "Toyo, suka, asukal, paminta"
+  },
+  "funFacts": [
+    {
+      "title": "Most Consecutive Days Surviving on No Food",
+      "text": "0"
+    },
+    {
+      "title": "Time sa dorm > Time sa klase",
+      "text": "152 minutes"
+    },
+    {
+      "title": "Number of di nagrereply kasi nagccram",
+      "text": "91"
+    },
+    {
+      "title": "Wrapped personality",
+      "text": "Sound Status: Kakayanin pa! (bawi next sem...)"
+    }
+  ],
+  "semesterItem": "item-5"
+}

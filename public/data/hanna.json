@@ -1,0 +1,47 @@
+{
+  "slug": "hanna",
+  "year": 2026,
+  "semester": "1st Semester, AY 2026–2027",
+  "theme": {
+    "primary": "#6FE58A",
+    "secondary": "#F5F1E8",
+    "accent": "#C8F45C",
+    "background": "#0E0E0E",
+    "text": "#F5F1E8"
+  },
+  "achiever": {
+    "nickname": "Hanna",
+    "surname": "Mora",
+    "batch": "2024",
+    "college": "CHE",
+    "degreeProgram": "BS Human Ecology"
+  },
+  "standing": {
+    "type": "college-scholar",
+    "quote": "sinagad ko ulti agad"
+  },
+  "achievements": [
+    {
+      "title": "Philippine Daily Inquirer column contributor"
+    }
+  ],
+  "funFacts": [
+    {
+      "title": "Number of Red Flag Profs taken",
+      "text": "3"
+    },
+    {
+      "title": "Number of Topnotched Exams",
+      "text": "-7"
+    },
+    {
+      "title": "Number of “Bukas Nalang”",
+      "text": "67"
+    },
+    {
+      "title": "Wrapped personality",
+      "text": "Time Machine Rewinder: The Chill Guy (basta pasado kaya nostalgic music ang hanap)"
+    }
+  ],
+  "semesterItem": "item-3"
+}

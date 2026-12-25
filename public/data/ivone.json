@@ -1,0 +1,43 @@
+{
+  "slug": "ivone",
+  "year": 2026,
+  "semester": "1st Semester, AY 2026–2027",
+  "theme": {
+    "primary": "#FF9BD0",
+    "secondary": "#C4A0FF",
+    "accent": "#FFE27A",
+    "background": "#0E0E0E",
+    "text": "#F5F1E8"
+  },
+  "achiever": {
+    "nickname": "Ivone",
+    "surname": "Bartolo",
+    "batch": "2026",
+    "college": "CFNR",
+    "degreeProgram": "BS Forestry"
+  },
+  "standing": {
+    "type": "college-scholar",
+    "gwa": 1.5,
+    "quote": "peanut is not a nut"
+  },
+  "funFacts": [
+    {
+      "title": "Most Consecutive Days Surviving on No Food",
+      "text": "2 days"
+    },
+    {
+      "title": "Number of Red Flag Profs taken",
+      "text": "Wala"
+    },
+    {
+      "title": "Number of “Bukas Nalang”",
+      "text": "Lahat"
+    },
+    {
+      "title": "Wrapped personality",
+      "text": "Sound Status: Kakayanin pa! (bawi next sem...)"
+    }
+  ],
+  "semesterItem": "item-5"
+}

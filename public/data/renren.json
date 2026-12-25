@@ -1,0 +1,42 @@
+{
+  "slug": "renren",
+  "year": 2026,
+  "semester": "1st Semester, AY 2026–2027",
+  "theme": {
+    "primary": "#FFFFFF",
+    "secondary": "#9FD8FF",
+    "accent": "#C9B8FF",
+    "background": "#0E0E0E",
+    "text": "#F5F1E8"
+  },
+  "achiever": {
+    "nickname": "Renren",
+    "surname": "Diozon",
+    "batch": "2026",
+    "college": "CEM",
+    "degreeProgram": "BS Economics"
+  },
+  "standing": {
+    "type": "college-scholar",
+    "quote": "Tatagos ba yan erp?"
+  },
+  "funFacts": [
+    {
+      "title": "Number of “I'll Wake Up Early to Finish This”",
+      "text": "1"
+    },
+    {
+      "title": "Number of Red Flag Profs taken",
+      "text": "1"
+    },
+    {
+      "title": "Assignments Turned In at 11:59 PM",
+      "text": "1"
+    },
+    {
+      "title": "Wrapped personality",
+      "text": "Time Machine Rewinder: The Chill Guy (basta pasado kaya nostalgic music ang hanap)"
+    }
+  ],
+  "semesterItem": "item-3"
+}

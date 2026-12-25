@@ -1,0 +1,43 @@
+{
+  "slug": "ans",
+  "year": 2026,
+  "semester": "1st Semester, AY 2026–2027",
+  "theme": {
+    "primary": "#7CC4FF",
+    "secondary": "#FF9F6B",
+    "accent": "#C8F56A",
+    "background": "#0E0E0E",
+    "text": "#F5F1E8"
+  },
+  "achiever": {
+    "nickname": "Ans",
+    "surname": "Legaspi",
+    "batch": "2024",
+    "college": "CAS",
+    "degreeProgram": "BS Biology"
+  },
+  "standing": {
+    "type": "college-scholar",
+    "gwa": 1.63,
+    "quote": "Hi. I'm Ans from Las Vegas. Meowdels.  Were hiring new promohtional mowdels to work en Las Vegas, Yuwezay. Are you etin to tweynty one yirs old? Do you have gewd english iskillz? A plesing fersonality and desar for an exciting new life? Ep so, dees offurtunity mee bee for you.  If dis sounds intereseting, please emel us so we can errends a personal enterview.  Tenkssss."
+  },
+  "funFacts": [
+    {
+      "title": "Longest Sleeping Time During Lecture",
+      "text": "> 1 hour"
+    },
+    {
+      "title": "Assignments Turned In at 11:59 PM",
+      "text": "99"
+    },
+    {
+      "title": "Times Doomscrolled > Doing Assignment",
+      "text": "99"
+    },
+    {
+      "title": "Wrapped personality",
+      "text": "No Listening Place Match: Mr./Ms. Mystery (lowkey lng, hirap hulaan ang vibe)"
+    }
+  ],
+  "semesterItem": "item-4"
+}

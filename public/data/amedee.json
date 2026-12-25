@@ -1,0 +1,43 @@
+{
+  "slug": "amedee",
+  "year": 2026,
+  "semester": "1st Semester, AY 2026–2027",
+  "theme": {
+    "primary": "#6FC3FF",
+    "secondary": "#BBA0FF",
+    "accent": "#FFB3D9",
+    "background": "#0E0E0E",
+    "text": "#F5F1E8"
+  },
+  "achiever": {
+    "nickname": "Amedee",
+    "surname": "De Leon",
+    "batch": "2026",
+    "college": "CVM",
+    "degreeProgram": "Doctor of Veterinary Medicine"
+  },
+  "standing": {
+    "type": "college-scholar",
+    "gwa": 1.5,
+    "quote": "#firstseminuplb 🤗 #lastseminuplb 😞"
+  },
+  "funFacts": [
+    {
+      "title": "Times Doomscrolled > Doing Assignment",
+      "text": "Infinity and beyond"
+    },
+    {
+      "title": "Number of “Bukas Nalang”",
+      "text": "Siguro mga 67"
+    },
+    {
+      "title": "Number of Topnotched Exams",
+      "text": "Wala YOOHOOO LESHGOW #mahalagapumasa"
+    },
+    {
+      "title": "Wrapped personality",
+      "text": "No Listening Place Match: Mr./Ms. Mystery (lowkey lng, hirap hulaan ang vibe)"
+    }
+  ],
+  "semesterItem": "item-4"
+}

@@ -1,0 +1,43 @@
+{
+  "slug": "rian",
+  "year": 2026,
+  "semester": "1st Semester, AY 2026–2027",
+  "theme": {
+    "primary": "#FFA24D",
+    "secondary": "#FFE08A",
+    "accent": "#5DD8FF",
+    "background": "#0E0E0E",
+    "text": "#F5F1E8"
+  },
+  "achiever": {
+    "nickname": "Rian",
+    "surname": "Intal",
+    "batch": "2025",
+    "college": "CAS",
+    "degreeProgram": "BA Philosophy"
+  },
+  "standing": {
+    "type": "college-scholar",
+    "gwa": 1.63,
+    "quote": "Make the most of what God blessed you with."
+  },
+  "funFacts": [
+    {
+      "title": "Number of “I'll Wake Up Early to Finish This”",
+      "text": "0"
+    },
+    {
+      "title": "Number of “Bukas Nalang”",
+      "text": "∞"
+    },
+    {
+      "title": "Times Doomscrolled > Doing Assignment",
+      "text": "9"
+    },
+    {
+      "title": "Wrapped personality",
+      "text": "No Listening Place Match: Mr./Ms. Mystery (lowkey lng, hirap hulaan ang vibe)"
+    }
+  ],
+  "semesterItem": "item-4"
+}

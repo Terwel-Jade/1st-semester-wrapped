@@ -1,0 +1,42 @@
+{
+  "slug": "sam",
+  "year": 2026,
+  "semester": "1st Semester, AY 2026–2027",
+  "theme": {
+    "primary": "#FFF0C9",
+    "secondary": "#FFBE86",
+    "accent": "#A8E0B0",
+    "background": "#0E0E0E",
+    "text": "#F5F1E8"
+  },
+  "achiever": {
+    "nickname": "Sam",
+    "surname": "Malabuyoc",
+    "batch": "2026",
+    "college": "CAFS",
+    "degreeProgram": "BS Agriculture"
+  },
+  "standing": {
+    "type": "honor-roll",
+    "quote": "Ok na toh"
+  },
+  "funFacts": [
+    {
+      "title": "Assignments Turned In at 11:59 PM",
+      "text": "Marami"
+    },
+    {
+      "title": "Times Doomscrolled > Doing Assignment",
+      "text": "All the time"
+    },
+    {
+      "title": "Number of “Bukas Nalang”",
+      "text": "Infinity"
+    },
+    {
+      "title": "Wrapped personality",
+      "text": "No Listening Place Match: Mr./Ms. Mystery (lowkey lng, hirap hulaan ang vibe)"
+    }
+  ],
+  "semesterItem": "item-4"
+}

@@ -11,7 +11,7 @@ import { playGiftSound } from "../../utils/giftSound";
 import { SEMESTER_ITEMS, type PlaceholderShape } from "../../utils/semesterItems";
 import type { SlideProps } from "./types";
 
-const HEADLINE = "The semester left you a gift";
+const HEADLINE = "Let's see what helped you through this sem";
 
 type Phase = "closed" | "opening" | "open";
 

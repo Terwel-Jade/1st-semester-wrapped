@@ -29,5 +29,5 @@ export const SEMESTER_ITEMS: readonly SemesterItem[] = [
   { id: "item-3", image: "images/items/item-3.png", subtitle: "Your semester item", title: "Pen", description: 'You were in the top 0.1% of note-takers at laging nawawalan ng ballpen.', shape: "diamond" },
   { id: "item-4", image: "images/items/item-4.png", subtitle: "Your semester item", title: "Pad Paper", description: 'Your top genre was "Emergency Distribution"—98% of your sheets went straight to classmates who whispered, "Pahingi one-fourth."', shape: "hexagon" },
   { id: "item-5", image: "images/items/item-5.png", subtitle: "Your semester item", title: "Laptop", description: 'You logged 400+ hours of midnight Google Docs sessions, para lang i-clutch and 11:59PM deadline.', shape: "triangle" },
-  { id: "item-6", image: "images/items/item-6.png", subtitle: "Your semester item", title: "Umbrella", description: 'You survived 50+ sudden Elbi downpours and scorching sun, uulan-aaraw bigla, ano na Elbi weather?"', shape: "clover" },
+  { id: "item-6", image: "images/items/item-6.png", subtitle: "Your semester item", title: "Umbrella", description: 'You survived 50+ sudden Elbi downpours and scorching sun, uulan-aaraw bigla, ano na Elbi weather?', shape: "clover" },
 ];

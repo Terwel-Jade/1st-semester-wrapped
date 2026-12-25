@@ -23,7 +23,7 @@ export function StandingSlide({ slide }: SlideProps) {
         <Reveal delay={0.9} className="standing__text">
           {s.gwa !== undefined && (
             <p>
-              You closed the semester with a general weighted average of{" "}
+              You closed the semester with a GWA of{" "}
               <Counter className="standing__key" value={s.gwa} format={(n) => n.toFixed(s.gwaDecimals)} delay={1.0} />.
             </p>
           )}

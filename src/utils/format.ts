@@ -44,6 +44,16 @@ export const slugify = (s: string): string =>
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/^-+|-+$/g, "") || "slide";
 
+/**
+ * Splits a fun fact's answer for the stat layout: the big part, an optional unit
+ * after a leading number ("7 days"), and an optional closing "(aside)".
+ */
+export function splitFact(text: string): { value: string; unit?: string; note?: string } {
+  const [, main, note] = /^(.+?)\s*\(([^()]+)\)$/s.exec(text.trim()) ?? [undefined, text.trim(), undefined];
+  const [, value, unit] = /^([<>~]?\s*-?\d[\d.,:]*[+%]?)\s+(.+)$/s.exec(main) ?? [undefined, main, undefined];
+  return { value: /^\d+$/.test(value) ? formatNumber(Number(value)) : value, unit, note };
+}
+
 /** True when text opens with a quotation mark, so it can hang in the margin (see .hang). */
 export function startsWithQuote(text: string): boolean {
   return /^["'“‘«]/.test(text.trim());

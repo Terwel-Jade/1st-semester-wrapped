@@ -1,0 +1,40 @@
+{
+  "slug": "crushq-maganda",
+  "year": 2026,
+  "semester": "1st Semester, AY 2026–2027",
+  "theme": {
+    "primary": "#D9A066",
+    "secondary": "#FFE0A8",
+    "accent": "#B8F45C",
+    "background": "#0E0E0E",
+    "text": "#F5F1E8"
+  },
+  "achiever": {
+    "nickname": "Crushq Maganda",
+    "surname": "Talaga",
+    "batch": "2024",
+    "college": "CAFS",
+    "degreeProgram": "BS Agriculture"
+  },
+  "standing": {
+    "type": "college-scholar",
+    "gwa": 1.71,
+    "quote": "Ang hirap kapag magkasakit, lalo na kung trangkorni"
+  },
+  "achievements": [
+    {
+      "title": "Alpha Kurimaw Nominee"
+    }
+  ],
+  "funFacts": [
+    {
+      "title": "Number of Topnotched Exams",
+      "text": "0"
+    },
+    {
+      "title": "Wrapped personality",
+      "text": "Time Machine Rewinder: The Chill Guy (basta pasado kaya nostalgic music ang hanap)"
+    }
+  ],
+  "semesterItem": "item-3"
+}
