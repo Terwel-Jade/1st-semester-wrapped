@@ -17,9 +17,19 @@ export function StandingSlide({ slide }: SlideProps) {
         <h2 className="mega standing__label" style={fitStyle(longestWord(s.label), 1)}>
           <Words text={s.label} delay={0.1} />
         </h2>
-        <Reveal delay={0.3} className="standing__imgwrap">
-          <SafeImage src={s.photo} alt={`Photo of ${nick}`} seed={nick} className="standing__img" />
-        </Reveal>
+        <div className="standing__imgwrap">
+          {/* The same photo again, small and filtered, scattered behind the main one. */}
+          <div aria-hidden="true">
+            {["mono", "sepia", "vivid", "cool"].map((look, i) => (
+              <Reveal key={look} delay={0.5 + i * 0.1} className={`standing__echo standing__echo--${look}`}>
+                <SafeImage src={s.photo} alt="" seed={nick} className="standing__img" />
+              </Reveal>
+            ))}
+          </div>
+          <Reveal delay={0.3} className="standing__img">
+            <SafeImage src={s.photo} alt={`Photo of ${nick}`} seed={nick} className="standing__img" />
+          </Reveal>
+        </div>
         <Reveal delay={0.9} className="standing__text">
           {s.gwa !== undefined && (
             <p>

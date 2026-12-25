@@ -1132,6 +1132,42 @@ html:has(.app) body {
   inset: 0;
 }
 
+/* Main photo only: a soft glow in the slide's ink, which follows the student's theme. */
+.standing__imgwrap > .standing__img {
+  box-shadow: 0 0 6cqmin color-mix(in srgb, var(--w-ink) 55%, transparent);
+}
+
+/* Small filtered copies peeking out from behind the photo; the outer two run off the slide. */
+.standing__echo {
+  position: absolute;
+  width: 38%;
+  aspect-ratio: 1;
+}
+
+.standing__echo--mono {
+  left: -30%;
+  top: -11%;
+  filter: grayscale(1) contrast(1.35);
+}
+
+.standing__echo--sepia {
+  left: -52%;
+  top: 45%;
+  filter: sepia(0.9) saturate(1.6) brightness(0.9);
+}
+
+.standing__echo--vivid {
+  right: -52%;
+  top: 6%;
+  filter: saturate(1.6) contrast(1.15) brightness(1.1);
+}
+
+.standing__echo--cool {
+  right: -28%;
+  top: 38%;
+  filter: grayscale(1) sepia(1) hue-rotate(185deg) saturate(3);
+}
+
 .standing__text {
   display: flex;
   flex-direction: column;
