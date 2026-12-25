@@ -19,7 +19,8 @@
   "standing": {
     "type": "college-scholar",
     "gwa": 1.5,
-    "quote": "when olivia rodrigo said \"wala na tayong magagawa, nangyari na\", i felt that"
+    "quote": "when olivia rodrigo said \"wala na tayong magagawa, nangyari na\", i felt that",
+    "photo": "images/achievers/khei.webp"
   },
   "funFacts": [
     {
@@ -39,5 +40,23 @@
       "text": "Time Machine Rewinder: The Chill Guy (basta pasado kaya nostalgic music ang hanap)"
     }
   ],
-  "semesterItem": "item-3"
+  "moments": [
+    {
+      "image": "images/moments/khei-1.webp"
+    },
+    {
+      "image": "images/moments/khei-2.webp"
+    },
+    {
+      "image": "images/moments/khei-3.webp"
+    }
+  ],
+  "semesterItem": "item-3",
+  "song": {
+    "title": "Sinusubukan",
+    "artist": "Mojofly",
+    "image": "images/songs/khei-song.webp",
+    "audio": "audio/songs/khei-song.mp3",
+    "start": 81
+  }
 }

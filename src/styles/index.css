@@ -1568,6 +1568,8 @@ html:has(.app) body {
 
 /* Two turns with a wobble, landing on the back (540deg). */
 .tc-flip.spin {
+  /* Or Safari runs the tap-flip transition over the start of the spin. */
+  transition: none;
   animation: tc-spin 2.3s linear both;
 }
 
@@ -1636,11 +1638,57 @@ html:has(.app) body {
   backface-visibility: hidden;
   -webkit-backface-visibility: hidden;
   color: var(--accent);
-  transition: color 800ms linear;
+  /* 46ms: when the 450ms .tc-flip transition is edge-on. */
+  transition: color 800ms linear, visibility 0s 46ms;
 }
 
 .tc-face.back {
   transform: rotateY(180deg);
+}
+
+/* Safari can show a turned-away face despite backface-visibility, so hide it outright. */
+.tc-flip:not(.turned) .tc-face.back,
+.tc-flip.turned .tc-face.front {
+  visibility: hidden;
+}
+
+.tc-flip.spin .tc-face {
+  transition: color 800ms linear;
+}
+
+.tc-flip.spin .tc-face.front {
+  animation: tc-spin-front 2.3s step-end both;
+}
+
+.tc-flip.spin .tc-face.back {
+  animation: tc-spin-back 2.3s step-end both;
+}
+
+/* Swap faces where tc-spin is edge-on (90, 270 and 450deg); retime with it. */
+@keyframes tc-spin-front {
+  0%,
+  8.97% {
+    visibility: visible;
+  }
+
+  2.66%,
+  73.5%,
+  100% {
+    visibility: hidden;
+  }
+}
+
+@keyframes tc-spin-back {
+  0%,
+  8.97% {
+    visibility: hidden;
+  }
+
+  2.66%,
+  73.5%,
+  100% {
+    visibility: visible;
+  }
 }
 
 /* Images on a turned face get their own layer; without it Chrome's software
@@ -1909,7 +1957,8 @@ html:has(.app) body {
   top: 382px;
   margin: 0;
   display: grid;
-  grid-template-columns: 172px auto;
+  /* Batch is held to the width Fit sizes it for (ClosingSlide.tsx), so long values wrap clear of the tab. */
+  grid-template-columns: 172px 80px;
 }
 
 .tc-stats dt,

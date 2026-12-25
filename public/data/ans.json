@@ -19,7 +19,8 @@
   "standing": {
     "type": "college-scholar",
     "gwa": 1.63,
-    "quote": "Hi. I'm Ans from Las Vegas. Meowdels.  Were hiring new promohtional mowdels to work en Las Vegas, Yuwezay. Are you etin to tweynty one yirs old? Do you have gewd english iskillz? A plesing fersonality and desar for an exciting new life? Ep so, dees offurtunity mee bee for you.  If dis sounds intereseting, please emel us so we can errends a personal enterview.  Tenkssss."
+    "quote": "Hi. I'm Ans from Las Vegas. Meowdels.  Were hiring new promohtional mowdels to work en Las Vegas, Yuwezay. Are you etin to tweynty one yirs old? Do you have gewd english iskillz? A plesing fersonality and desar for an exciting new life? Ep so, dees offurtunity mee bee for you.  If dis sounds intereseting, please emel us so we can errends a personal enterview.  Tenkssss.",
+    "photo": "images/achievers/ans.webp"
   },
   "funFacts": [
     {
@@ -39,5 +40,12 @@
       "text": "No Listening Place Match: Mr./Ms. Mystery (lowkey lng, hirap hulaan ang vibe)"
     }
   ],
-  "semesterItem": "item-4"
+  "semesterItem": "item-4",
+  "song": {
+    "title": "Sleeping Child",
+    "artist": "Michael Learns To Rock",
+    "image": "images/songs/ans-song.webp",
+    "audio": "audio/songs/ans-song.mp3",
+    "start": 57
+  }
 }

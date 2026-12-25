@@ -18,7 +18,8 @@
   },
   "standing": {
     "type": "college-scholar",
-    "quote": "sinagad ko ulti agad"
+    "quote": "sinagad ko ulti agad",
+    "photo": "images/achievers/hanna.webp"
   },
   "achievements": [
     {
@@ -43,5 +44,20 @@
       "text": "Time Machine Rewinder: The Chill Guy (basta pasado kaya nostalgic music ang hanap)"
     }
   ],
-  "semesterItem": "item-3"
+  "moments": [
+    {
+      "image": "images/moments/hanna-1.webp"
+    },
+    {
+      "image": "images/moments/hanna-2.webp"
+    }
+  ],
+  "semesterItem": "item-3",
+  "song": {
+    "title": "MATIKAS",
+    "artist": "Gat Putch",
+    "image": "images/songs/hanna-song.webp",
+    "audio": "audio/songs/hanna-song.mp3",
+    "start": 28
+  }
 }

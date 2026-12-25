@@ -18,7 +18,8 @@
   },
   "standing": {
     "type": "college-scholar",
-    "quote": "bone-dry bitter and hollow"
+    "quote": "bone-dry bitter and hollow",
+    "photo": "images/achievers/jl.webp"
   },
   "funFacts": [
     {
@@ -38,5 +39,12 @@
       "text": "Sound Status: Kakayanin pa! (bawi next sem...)"
     }
   ],
-  "semesterItem": "item-5"
+  "semesterItem": "item-5",
+  "song": {
+    "title": "Chasing Cars",
+    "artist": "Snow Patrol",
+    "image": "images/songs/jl-song.webp",
+    "audio": "audio/songs/jl-song.mp3",
+    "start": 168
+  }
 }

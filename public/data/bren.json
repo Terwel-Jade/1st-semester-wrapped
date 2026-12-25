@@ -19,7 +19,8 @@
   "standing": {
     "type": "semester-survivor",
     "award": "Semester Survivor",
-    "quote": "Katapusan ko na 😆"
+    "quote": "Katapusan ko na 😆",
+    "photo": "images/achievers/bren.webp"
   },
   "funFacts": [
     {
@@ -39,5 +40,12 @@
       "text": "No Listening Place Match: Mr./Ms. Mystery (lowkey lng, hirap hulaan ang vibe)"
     }
   ],
-  "semesterItem": "item-4"
+  "semesterItem": "item-4",
+  "song": {
+    "title": "Di Na Akin",
+    "artist": "Amiel Sol",
+    "image": "images/songs/bren-song.webp",
+    "audio": "audio/songs/bren-song.mp3",
+    "start": 32
+  }
 }

@@ -18,7 +18,8 @@
   },
   "standing": {
     "type": "college-scholar",
-    "quote": "CBI UPLB - Continue Being Inspired Under Pressuring Life Burdens"
+    "quote": "CBI UPLB - Continue Being Inspired Under Pressuring Life Burdens",
+    "photo": "images/achievers/carl.webp"
   },
   "funFacts": [
     {
@@ -38,5 +39,16 @@
       "text": "Top 0.001% Listener: The Feed Flooder (laging naka-loop ang top song)"
     }
   ],
-  "semesterItem": "item-6"
+  "moments": [
+    {
+      "image": "images/moments/carl-1.webp"
+    }
+  ],
+  "semesterItem": "item-6",
+  "song": {
+    "title": "Stayin' Alive",
+    "artist": "Bee Gees",
+    "image": "images/songs/carl-song.webp",
+    "audio": "audio/songs/carl-song.mp3"
+  }
 }

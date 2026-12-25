@@ -19,7 +19,8 @@
   "standing": {
     "type": "university-scholar",
     "gwa": 1.24,
-    "quote": "Don't follow your dreams, follow my TikTok."
+    "quote": "Don't follow your dreams, follow my TikTok.",
+    "photo": "images/achievers/robee.webp"
   },
   "achievements": [
     {
@@ -44,5 +45,12 @@
       "text": "Sound Status: Kakayanin pa! (bawi next sem...)"
     }
   ],
-  "semesterItem": "item-5"
+  "semesterItem": "item-5",
+  "song": {
+    "title": "Need You Now",
+    "artist": "Lady A",
+    "image": "images/songs/robee-song.webp",
+    "audio": "audio/songs/robee-song.mp3",
+    "start": 66
+  }
 }

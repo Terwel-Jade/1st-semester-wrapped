@@ -19,7 +19,8 @@
   "standing": {
     "type": "college-scholar",
     "gwa": 1.6,
-    "quote": "Sidequestmaxxing"
+    "quote": "Sidequestmaxxing",
+    "photo": "images/achievers/jeia.webp"
   },
   "funFacts": [
     {
@@ -39,5 +40,12 @@
       "text": "No Listening Place Match: Mr./Ms. Mystery (lowkey lng, hirap hulaan ang vibe)"
     }
   ],
-  "semesterItem": "item-4"
+  "semesterItem": "item-2",
+  "song": {
+    "title": "Chip on My Shoulder",
+    "artist": "Christian Borie",
+    "image": "images/songs/jeia-song.webp",
+    "audio": "audio/songs/jeia.mp3",
+    "start": 497
+  }
 }

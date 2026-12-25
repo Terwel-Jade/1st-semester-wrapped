@@ -86,6 +86,14 @@ export interface SemesterSong {
   start?: number;
 }
 
+/** Extra background music for the slides before the song slide. */
+export interface SlideSong {
+  /** Audio file, e.g. "audio/songs/maria-2.mp3". */
+  audio: string;
+  /** Where playback starts, in seconds. Default 0. */
+  start?: number;
+}
+
 /** A photo for the "Best Moments with CeeBee" slide. */
 export interface Moment {
   image: string;
@@ -115,6 +123,8 @@ export interface WrappedData {
   /** Id of the gift-box item (see src/utils/semesterItems.ts), e.g. "item-3". */
   semesterItem?: string;
   song?: SemesterSong;
+  /** The student's other songs, any number, spread over every slide except song and closing. Empty: the shared SLIDE_MUSIC plays. */
+  slideSongs: SlideSong[];
   hiddenSlides: SlideKey[];
 }
 

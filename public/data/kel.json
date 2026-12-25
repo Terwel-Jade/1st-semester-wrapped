@@ -18,7 +18,8 @@
   },
   "standing": {
     "type": "university-scholar",
-    "quote": "Tama kana, Chem 18"
+    "quote": "Tama kana, Chem 18",
+    "photo": "images/achievers/kel.webp"
   },
   "funFacts": [
     {
@@ -38,5 +39,12 @@
       "text": "Listening Age: 19: The Forever Freshie (laging updated sa mga hits)"
     }
   ],
-  "semesterItem": "item-2"
+  "semesterItem": "item-2",
+  "song": {
+    "title": "XXL",
+    "artist": "Lany",
+    "image": "images/songs/kel-song.webp",
+    "audio": "audio/songs/kel-song.mp3",
+    "start": 32
+  }
 }

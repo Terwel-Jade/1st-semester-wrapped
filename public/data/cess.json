@@ -18,7 +18,8 @@
   },
   "standing": {
     "type": "college-scholar",
-    "quote": "Life finds a way"
+    "quote": "Life finds a way",
+    "photo": "images/achievers/cess.webp"
   },
   "funFacts": [
     {
@@ -38,5 +39,12 @@
       "text": "Sound Status: Kakayanin pa! (bawi next sem...)"
     }
   ],
-  "semesterItem": "item-5"
+  "semesterItem": "item-5",
+  "song": {
+    "title": "Pahina",
+    "artist": "Cup of Joe",
+    "image": "images/songs/cess-song.webp",
+    "audio": "audio/songs/cess-song.mp3",
+    "start": 62
+  }
 }

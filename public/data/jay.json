@@ -18,7 +18,8 @@
   },
   "standing": {
     "type": "university-scholar",
-    "quote": "Puwede na"
+    "quote": "Puwede na",
+    "photo": "images/achievers/jay.webp"
   },
   "achievements": [
     {
@@ -46,5 +47,12 @@
       "text": "Top 0.001% Listener: The Feed Flooder (laging naka-loop ang top song)"
     }
   ],
-  "semesterItem": "item-6"
+  "semesterItem": "item-6",
+  "song": {
+    "title": "Na Para Bang",
+    "artist": "Mariah Deborah",
+    "image": "images/songs/jay-song.webp",
+    "audio": "audio/songs/jay-song.mp3",
+    "start": 70
+  }
 }

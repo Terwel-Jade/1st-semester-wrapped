@@ -19,7 +19,8 @@
   "standing": {
     "type": "college-scholar",
     "gwa": 1.5,
-    "quote": "#firstseminuplb 🤗 #lastseminuplb 😞"
+    "quote": "#firstseminuplb 🤗 #lastseminuplb 😞",
+    "photo": "images/achievers/amedee.webp"
   },
   "funFacts": [
     {
@@ -39,5 +40,12 @@
       "text": "No Listening Place Match: Mr./Ms. Mystery (lowkey lng, hirap hulaan ang vibe)"
     }
   ],
-  "semesterItem": "item-4"
+  "semesterItem": "item-4",
+  "song": {
+    "title": "Nakauwi Na",
+    "artist": "Ang Bandang Shirley",
+    "image": "images/songs/amedee-song.webp",
+    "audio": "audio/songs/amedee-song.mp3",
+    "start": 96
+  }
 }

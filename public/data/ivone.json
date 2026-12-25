@@ -19,7 +19,8 @@
   "standing": {
     "type": "college-scholar",
     "gwa": 1.5,
-    "quote": "peanut is not a nut"
+    "quote": "peanut is not a nut",
+    "photo": "images/achievers/ivone.webp"
   },
   "funFacts": [
     {
@@ -39,5 +40,12 @@
       "text": "Sound Status: Kakayanin pa! (bawi next sem...)"
     }
   ],
-  "semesterItem": "item-5"
+  "semesterItem": "item-5",
+  "song": {
+    "title": "tindahan ng mga alaala",
+    "artist": "Ian Quiruz",
+    "image": "images/songs/ivone-song.webp",
+    "audio": "audio/songs/ivone-song.mp3",
+    "start": 4
+  }
 }

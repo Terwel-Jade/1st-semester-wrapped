@@ -19,7 +19,8 @@
   "standing": {
     "type": "college-scholar",
     "gwa": 1.63,
-    "quote": "Make the most of what God blessed you with."
+    "quote": "Make the most of what God blessed you with.",
+    "photo": "images/achievers/rian.webp"
   },
   "funFacts": [
     {
@@ -39,5 +40,17 @@
       "text": "No Listening Place Match: Mr./Ms. Mystery (lowkey lng, hirap hulaan ang vibe)"
     }
   ],
-  "semesterItem": "item-4"
+  "moments": [
+    {
+      "image": "images/moments/rian-1.webp"
+    }
+  ],
+  "semesterItem": "item-4",
+  "song": {
+    "title": "Shape of My Heart",
+    "artist": "Backstreet Boys",
+    "image": "images/songs/rian-song.webp",
+    "audio": "audio/songs/rian-song.mp3",
+    "start": 57
+  }
 }

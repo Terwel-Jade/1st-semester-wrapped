@@ -19,7 +19,8 @@
   "standing": {
     "type": "university-scholar",
     "gwa": 1.3,
-    "quote": "hell yea"
+    "quote": "hell yea",
+    "photo": "images/achievers/angel.webp"
   },
   "funFacts": [
     {
@@ -39,5 +40,12 @@
       "text": "No Listening Place Match: Mr./Ms. Mystery (lowkey lng, hirap hulaan ang vibe)"
     }
   ],
-  "semesterItem": "item-4"
+  "semesterItem": "item-5",
+  "song": {
+    "title": "Waltz of Four Left Feet",
+    "artist": "Shirebound and Busking",
+    "image": "images/songs/angel-song.webp",
+    "audio": "audio/songs/angel-song.mp3",
+    "start": 32
+  }
 }

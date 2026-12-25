@@ -403,7 +403,7 @@ export function ClosingSlide({ slide, onReplay, onShareWrapped }: SlideProps) {
               <div className="finale__glow" aria-hidden="true" style={palette} />
               <div className="tc-launch">
                 <div
-                  className={`tc-flip${phase === "reveal" ? " spin" : ""}`}
+                  className={`tc-flip${phase === "reveal" ? " spin" : ""}${turn % 360 === 180 ? " turned" : ""}`}
                   style={{ transform: isStatic ? "none" : `rotateY(${turn}deg)` }}
                   data-ui
                   role="button"

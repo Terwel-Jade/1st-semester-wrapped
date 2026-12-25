@@ -21,6 +21,15 @@ export interface SlideDef {
 }
 
 /**
+ * Spreads `songs` in order over `count` slides, as evenly as possible: each song
+ * covers one unbroken run of slides. With more songs than slides, the last ones are left out.
+ */
+export function spreadSongs<T>(songs: readonly T[], count: number): T[] {
+  const used = Math.min(songs.length, count);
+  return used ? Array.from({ length: count }, (_, i) => songs[Math.floor((i * used) / count)]) : [];
+}
+
+/**
  * Builds the slide sequence from whatever data exists.
  * Slides without data are skipped; the opening, standing and closing always appear.
  * Tones are chosen so neighbouring slides never look alike.

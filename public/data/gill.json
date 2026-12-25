@@ -18,7 +18,8 @@
   },
   "standing": {
     "type": "college-scholar",
-    "quote": "ecoNoMore"
+    "quote": "ecoNoMore",
+    "photo": "images/achievers/gill.webp"
   },
   "funFacts": [
     {
@@ -38,5 +39,12 @@
       "text": "Sound Status: Kakayanin pa! (bawi next sem...)"
     }
   ],
-  "semesterItem": "item-5"
+  "semesterItem": "item-5",
+  "song": {
+    "title": "Aura",
+    "artist": "IV OF SPADES",
+    "image": "images/songs/gill-song.webp",
+    "audio": "audio/songs/gill-song.mp3",
+    "start": 81
+  }
 }

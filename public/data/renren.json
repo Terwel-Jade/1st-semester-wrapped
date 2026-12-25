@@ -18,7 +18,8 @@
   },
   "standing": {
     "type": "college-scholar",
-    "quote": "Tatagos ba yan erp?"
+    "quote": "Tatagos ba yan erp?",
+    "photo": "images/achievers/renren.webp"
   },
   "funFacts": [
     {
@@ -38,5 +39,23 @@
       "text": "Time Machine Rewinder: The Chill Guy (basta pasado kaya nostalgic music ang hanap)"
     }
   ],
-  "semesterItem": "item-3"
+  "moments": [
+    {
+      "image": "images/moments/rnren-1.webp"
+    },
+    {
+      "image": "images/moments/renren-2.webp"
+    },
+    {
+      "image": "images/moments/renren-3.webp"
+    }
+  ],
+  "semesterItem": "item-3",
+  "song": {
+    "title": "Who Knows",
+    "artist": "Daniel Caesar",
+    "image": "images/songs/renren-song.webp",
+    "audio": "audio/songs/renren-song.mp3",
+    "start": 0
+  }
 }

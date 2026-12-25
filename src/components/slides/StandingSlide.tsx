@@ -29,10 +29,10 @@ export function StandingSlide({ slide }: SlideProps) {
           )}
           {s.award && (
             <p>
-              Your title award: <span className="standing__key">“{s.award}”</span>
+              <span className="standing__key">“{s.award}”</span>
             </p>
           )}
-          {s.gwa === undefined && !s.award && <p>Your academic standing this semester.</p>}
+          {s.gwa === undefined && !s.award && <p>Let's Goooooo!</p>}
         </Reveal>
       </div>
     </SlideFrame>

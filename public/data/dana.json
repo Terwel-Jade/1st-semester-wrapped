@@ -19,7 +19,8 @@
   "standing": {
     "type": "honor-roll",
     "gwa": 1.79,
-    "quote": "Kumbaga, bahala na."
+    "quote": "Kumbaga, bahala na.",
+    "photo": "images/achievers/dana.webp"
   },
   "funFacts": [
     {
@@ -39,5 +40,12 @@
       "text": "Top 0.001% Listener: The Feed Flooder (laging naka-loop ang top song)"
     }
   ],
-  "semesterItem": "item-6"
+  "semesterItem": "item-6",
+  "song": {
+    "title": "I'm Still Standing",
+    "artist": "Elton John",
+    "image": "images/songs/dana-song.webp",
+    "audio": "audio/songs/dana-song.mp3",
+    "start": 38
+  }
 }

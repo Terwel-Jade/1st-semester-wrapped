@@ -17,7 +17,7 @@ import { ActionBar } from "../components/sharing/ActionBar";
 import { ShareSheet } from "../components/sharing/ShareSheet";
 import { Toast, type ToastMessage } from "../components/common/Toast";
 import { canCopyImage, copyImage, copyText, downloadBlob, shareImageFile, shareLink } from "../services/share";
-import { buildSlides } from "../utils/buildSlides";
+import { buildSlides, spreadSongs } from "../utils/buildSlides";
 import { INK, buildTones, themeStyle } from "../utils/theme";
 import { slugify } from "../utils/format";
 import { homeUrl, personShareUrl } from "../utils/url";
@@ -71,16 +71,19 @@ function Experience({ data }: { data: WrappedData }) {
   const reduced = useReducedMotion();
   const slide = slides[nav.index];
 
-  // Background music: a shared track per kind of slide (src/brand.ts), and the
-  // student's own song on the song and closing slides.
+  // Background music: the student's own song on the song and closing slides. The
+  // others share out their slideSongs, or without any, use the track for their kind (src/brand.ts).
   const tracks = useMemo(() => {
     const songUrl = slides.some((s) => s.kind === "song") ? resolveAsset(data.song?.audio) : undefined;
+    const others = slides.filter((s) => s.kind !== "song" && s.kind !== "closing");
+    const spread = spreadSongs(data.slideSongs, others.length);
     return slides.map((s): Track | undefined => {
       if (s.kind === "song" || s.kind === "closing") return songUrl ? { src: songUrl, start: data.song?.start } : undefined;
-      const src = resolveAsset(SLIDE_MUSIC[s.kind]);
-      return src ? { src } : undefined;
+      const own = spread[others.indexOf(s)];
+      const src = resolveAsset(own ? own.audio : SLIDE_MUSIC[s.kind]);
+      return src ? { src, start: own?.start } : undefined;
     });
-  }, [slides, data.song]);
+  }, [slides, data.song, data.slideSongs]);
   const music = useSlideMusic(tracks[nav.index], tracks[nav.index + 1], tracks[nav.index - 1]);
   const musicControl = music.available ? { muted: music.muted, onToggle: music.toggleMute } : undefined;
   const peekSlide = drag.peek ? slides[nav.index + drag.peek] : undefined;

@@ -19,7 +19,8 @@
   "standing": {
     "type": "college-scholar",
     "gwa": 1.59,
-    "quote": "ganito pala ang buhay ng isang lactating mom"
+    "quote": "ganito pala ang buhay ng isang lactating mom",
+    "photo": "images/achievers/yla.webp"
   },
   "funFacts": [
     {
@@ -39,5 +40,38 @@
       "text": "Top 0.001% Listener: The Feed Flooder (laging naka-loop ang top song)"
     }
   ],
-  "semesterItem": "item-6"
+  "moments": [
+    {
+      "image": "images/moments/yla-1.webp"
+    },
+    {
+      "image": "images/moments/yla-2.webp"
+    },
+    {
+      "image": "images/moments/yla-3.webp"
+    },
+    {
+      "image": "images/moments/yla-4.webp"
+    },
+    {
+      "image": "images/moments/yla-5.webp"
+    },
+    {
+      "image": "images/moments/yla-6.webp"
+    },
+    {
+      "image": "images/moments/yla-7.webp"
+    },
+    {
+      "image": "images/moments/khei-2.webp"
+    }
+  ],
+  "semesterItem": "item-6",
+  "song": {
+    "title": "Spark",
+    "artist": "beabadoobee",
+    "image": "images/songs/yla-song.webp",
+    "audio": "audio/songs/yla-song.mp3",
+    "start": 112
+  }
 }

@@ -6,6 +6,7 @@ import {
   type FunFact,
   type Moment,
   type PersonEntry,
+  type SlideSong,
   type SemesterSong,
   type SlideKey,
   type StandingType,
@@ -290,6 +291,16 @@ export function validateWrapped(raw: unknown, requestedSlug?: string): Validatio
     if (song && !song.title) song = undefined;
   }
 
+  // Extra songs for the other slides
+  const slideSongs: SlideSong[] = [];
+  list(raw.slideSongs, c, "slideSongs").forEach((item, i) => {
+    const path = `slideSongs[${i}]`;
+    if (!isObj(item)) return c.warn(path, "not an object, skipped");
+    const audio = media(item.audio, c, `${path}.audio`, "skipped");
+    if (!audio) return c.warn(path, 'missing or unusable "audio", skipped');
+    slideSongs.push({ audio, start: seconds(item.start, c, `${path}.start`) });
+  });
+
   // Semester item (gift box slide)
   let semesterItem = text(raw.semesterItem, c, "semesterItem");
   if (semesterItem && !SEMESTER_ITEMS.some((i) => i.id === semesterItem)) {
@@ -318,6 +329,7 @@ export function validateWrapped(raw: unknown, requestedSlug?: string): Validatio
     moments: moments.slice(0, MAX_MOMENTS),
     semesterItem,
     song,
+    slideSongs,
     hiddenSlides,
   };
   return { data, errors: [], warnings: c.warnings };

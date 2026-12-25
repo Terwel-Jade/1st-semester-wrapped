@@ -18,7 +18,8 @@
   },
   "standing": {
     "type": "university-scholar",
-    "quote": "mlb sinasalanta lagi"
+    "quote": "mlb sinasalanta lagi",
+    "photo": "images/achievers/gelo.webp"
   },
   "funFacts": [
     {
@@ -38,5 +39,12 @@
       "text": "Listening Age: 19: The Forever Freshie (laging updated sa mga hits)"
     }
   ],
-  "semesterItem": "item-2"
+  "semesterItem": "item-2",
+  "song": {
+    "title": "ako ang bagyo",
+    "artist": "SHEAN",
+    "image": "images/songs/gelo-song.webp",
+    "audio": "audio/songs/gelo-song.mp3",
+    "start": 55
+  }
 }

@@ -120,6 +120,19 @@
         "start": { "description": "Where the music starts, in seconds.", "type": "number", "minimum": 0 }
       }
     },
+    "slideSongs": {
+      "description": "The person's other songs, any number. Spread in order over every slide except the song and closing slides, replacing the shared slide music.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["audio"],
+        "properties": {
+          "audio": { "description": "MP3, e.g. audio/songs/maria-2.mp3.", "$ref": "#/definitions/path" },
+          "start": { "description": "Where the music starts, in seconds.", "type": "number", "minimum": 0 }
+        }
+      }
+    },
     "hiddenSlides": {
       "type": "array",
       "uniqueItems": true,

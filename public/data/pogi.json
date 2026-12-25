@@ -19,7 +19,8 @@
   "standing": {
     "type": "semester-survivor",
     "award": "Three pointer",
-    "quote": "Battleworld!"
+    "quote": "Battleworld!",
+    "photo": "images/achievers/pogi.webp"
   },
   "funFacts": [
     {
@@ -39,5 +40,23 @@
       "text": "Sound Status: \"CFO Music Enjoyer\": Aktibidad Goer (puro INC Originals ang pinakikinggan<3)"
     }
   ],
-  "semesterItem": "item-1"
+  "moments": [
+    {
+      "image": "images/moments/pogi-1.webp"
+    },
+    {
+      "image": "images/moments/pogi-2.webp"
+    },
+    {
+      "image": "images/moments/hanna-2.webp"
+    }
+  ],
+  "semesterItem": "item-1",
+  "song": {
+    "title": "Otso Otso",
+    "artist": "Bayani Agbayani",
+    "image": "images/songs/pogi-song.webp",
+    "audio": "audio/songs/pogi-song.mp3",
+    "start": 2
+  }
 }

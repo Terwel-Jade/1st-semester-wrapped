@@ -76,5 +76,14 @@
     "audio": "audio/songs/bea-song.mp3",
     "start": 30
   },
+  "slideSongs": [
+    {
+      "audio": "audio/songs/khei-2.mp3",
+      "start": 45
+    },
+    {
+      "audio": "audio/songs/khei-3.mp3"
+    }
+  ],
   "hiddenSlides": []
 }

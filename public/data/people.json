@@ -5,6 +5,162 @@
       "nickname": "Psyd",
       "tagline": "Honor Roll, BS Forestry",
       "image": "images/achievers/psyd.webp"
+    },
+    {
+      "slug": "jeia-lance-kendall",
+      "nickname": "Jeia Lance Kendall",
+      "tagline": "College Scholar, BS Food Science and Technology",
+      "image": "images/achievers/jeia.webp"
+    },
+    {
+      "slug": "cess",
+      "nickname": "Cess",
+      "tagline": "College Scholar, BS Nutrition",
+      "image": "images/achievers/cess.webp"
+    },
+    {
+      "slug": "crushq-maganda",
+      "nickname": "Crushq Maganda",
+      "tagline": "College Scholar, BS Agriculture",
+      "image": "images/achievers/migs.webp"
+    },
+    {
+      "slug": "jay",
+      "nickname": "Jay",
+      "tagline": "University Scholar, BS Human Ecology",
+      "image": "images/achievers/jay.webp"
+    },
+    {
+      "slug": "dana",
+      "nickname": "Dana",
+      "tagline": "Honor Roll, BS Chemical Engineering",
+      "image": "images/achievers/dana.webp"
+    },
+    {
+      "slug": "jill",
+      "nickname": "Jill",
+      "tagline": "Semester Survivor, Home Buddy",
+      "image": "images/achievers/jill.webp"
+    },
+    {
+      "slug": "gill",
+      "nickname": "Gill",
+      "tagline": "College Scholar, BS Economics",
+      "image": "images/achievers/gill.webp"
+    },
+    {
+      "slug": "gelo",
+      "nickname": "Gelo",
+      "tagline": "University Scholar, BS Computer Science",
+      "image": "images/achievers/gelo.webp"
+    },
+    {
+      "slug": "khei",
+      "nickname": "Khei",
+      "tagline": "College Scholar, BA Communication Arts",
+      "image": "images/achievers/khei.webp"
+    },
+    {
+      "slug": "bren",
+      "nickname": "Bren",
+      "tagline": "Semester Survivor, BS Nutrition",
+      "image": "images/achievers/bren.webp"
+    },
+    {
+      "slug": "kel",
+      "nickname": "Kel",
+      "tagline": "University Scholar, BS Mathematics and Science Teaching",
+      "image": "images/achievers/kel.webp"
+    },
+    {
+      "slug": "jl",
+      "nickname": "JL",
+      "tagline": "College Scholar, BS Chemistry",
+      "image": "images/achievers/jl.webp"
+    },
+    {
+      "slug": "amedee",
+      "nickname": "Amedee",
+      "tagline": "College Scholar, Doctor of Veterinary Medicine",
+      "image": "images/achievers/amedee.webp"
+    },
+    {
+      "slug": "ivone",
+      "nickname": "Ivone",
+      "tagline": "College Scholar, BS Forestry",
+      "image": "images/achievers/ivone.webp"
+    },
+    {
+      "slug": "ans",
+      "nickname": "Ans",
+      "tagline": "College Scholar, BS Biology",
+      "image": "images/achievers/ans.webp"
+    },
+    {
+      "slug": "rian",
+      "nickname": "Rian",
+      "tagline": "College Scholar, BA Philosophy",
+      "image": "images/achievers/rian.webp"
+    },
+    {
+      "slug": "carl",
+      "nickname": "Carl",
+      "tagline": "College Scholar, BS Civil Engineering",
+      "image": "images/achievers/carl.webp"
+    },
+    {
+      "slug": "hanna",
+      "nickname": "Hanna",
+      "tagline": "College Scholar, BS Human Ecology",
+      "image": "images/achievers/hanna.webp"
+    },
+    {
+      "slug": "pogi",
+      "nickname": "Pogi",
+      "tagline": "Semester Survivor, Three pointer",
+      "image": "images/achievers/pogi.webp"
+    },
+    {
+      "slug": "yla",
+      "nickname": "Yla",
+      "tagline": "College Scholar, Doctor of Veterinary Medicine",
+      "image": "images/achievers/yla.webp"
+    },
+    {
+      "slug": "sam",
+      "nickname": "Sam",
+      "tagline": "Honor Roll, BS Agriculture",
+      "image": "images/achievers/sam.webp"
+    },
+    {
+      "slug": "angel",
+      "nickname": "Angel",
+      "tagline": "University Scholar, BS Human Ecology",
+      "image": "images/achievers/angel.webp"
+    },
+    {
+      "slug": "renren",
+      "nickname": "Renren",
+      "tagline": "College Scholar, BS Economics",
+      "image": "images/achievers/renren.webp"
+    },
+    {
+      "slug": "robin",
+      "nickname": "Robin",
+      "tagline": "Honor Roll, BS Agriculture",
+      "image": "images/achievers/robin.webp"
+    },
+    {
+      "slug": "robee",
+      "nickname": "Robee",
+      "tagline": "University Scholar, BS Chemical Engineering",
+      "image": "images/achievers/robee.webp"
+    },
+    {
+      "slug": "feb",
+      "nickname": "Feb",
+      "tagline": "University Scholar, BS Nutrition",
+      "image": "images/achievers/feb.webp"
     }
   ]
 }

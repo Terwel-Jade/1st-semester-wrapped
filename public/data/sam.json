@@ -18,7 +18,8 @@
   },
   "standing": {
     "type": "honor-roll",
-    "quote": "Ok na toh"
+    "quote": "Ok na toh",
+    "photo": "images/achievers/sam.webp"
   },
   "funFacts": [
     {
@@ -38,5 +39,32 @@
       "text": "No Listening Place Match: Mr./Ms. Mystery (lowkey lng, hirap hulaan ang vibe)"
     }
   ],
-  "semesterItem": "item-4"
+  "moments": [
+    {
+      "image": "images/moments/sam-1.webp"
+    },
+    {
+      "image": "images/moments/sam-2.webp"
+    },
+    {
+      "image": "images/moments/sam-3.webp"
+    },
+    {
+      "image": "images/moments/sam-4.webp"
+    },
+    {
+      "image": "images/moments/sam-5.webp"
+    },
+    {
+      "image": "images/moments/sam-6.webp"
+    }
+  ],
+  "semesterItem": "item-4",
+  "song": {
+    "title": "Graceland Too",
+    "artist": "Phoebe Bridgers",
+    "image": "images/songs/sam-song.webp",
+    "audio": "audio/songs/sam-song.mp3",
+    "start": 150
+  }
 }
