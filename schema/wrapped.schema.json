@@ -46,7 +46,7 @@
       "additionalProperties": false,
       "required": ["type"],
       "properties": {
-        "type": { "enum": ["university-scholar", "college-scholar", "honor-roll", "semester-survivor"] },
+        "type": { "enum": ["university-scholar", "college-scholar", "honor-roll", "semester-survivor", "1-sem-done"] },
         "gwa": {
           "description": "For honorific standings. A number (1.4375), or text (\"1.10\") to keep trailing zeros.",
           "oneOf": [
@@ -54,7 +54,7 @@
             { "type": "string", "pattern": "^[1-5]([.,][0-9]{1,4})?$" }
           ]
         },
-        "award": { "description": "For semester survivors: the title award they chose.", "type": "string", "minLength": 1 },
+        "award": { "description": "For semester survivors and 1 Sem Done: the title award they chose.", "type": "string", "minLength": 1 },
         "quote": { "description": "Yap of the semester: motto, quote, joke or pun.", "type": "string", "minLength": 1 },
         "photo": { "$ref": "#/definitions/path" }
       }

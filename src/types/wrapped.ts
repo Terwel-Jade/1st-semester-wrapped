@@ -24,13 +24,14 @@ export interface Achiever {
   degreeProgram?: string;
 }
 
-export type StandingType = "university-scholar" | "college-scholar" | "honor-roll" | "semester-survivor";
+export type StandingType = "university-scholar" | "college-scholar" | "honor-roll" | "semester-survivor" | "1-sem-done";
 
 export const STANDING_TYPES: readonly StandingType[] = [
   "university-scholar",
   "college-scholar",
   "honor-roll",
   "semester-survivor",
+  "1-sem-done",
 ];
 
 export const STANDING_LABELS: Record<StandingType, string> = {
@@ -38,6 +39,7 @@ export const STANDING_LABELS: Record<StandingType, string> = {
   "college-scholar": "College Scholar",
   "honor-roll": "Honor Roll",
   "semester-survivor": "Semester Survivor",
+  "1-sem-done": "One Sem Done",
 };
 
 export interface Standing {
@@ -50,7 +52,7 @@ export interface Standing {
   gwa?: number;
   /** How many decimals to show (follows what was typed in the JSON, minimum 2). */
   gwaDecimals: number;
-  /** Semester survivors: the title award the student chose for themselves. */
+  /** Semester survivors and 1 Sem Done: the title award the student chose for themselves. */
   award?: string;
   /** "Yap mo": motto, quote, joke or pun about the semester. */
   quote?: string;
@@ -118,7 +120,7 @@ export interface WrappedData {
   standing: Standing;
   achievements: Achievement[];
   funFacts: FunFact[];
-  /** Photos for the swipeable "Best Moments with CeeBee" slide. */
+  /** Photos for the "Best Moments with CeeBee" photo wall. */
   moments: Moment[];
   /** Id of the gift-box item (see src/utils/semesterItems.ts), e.g. "item-3". */
   semesterItem?: string;

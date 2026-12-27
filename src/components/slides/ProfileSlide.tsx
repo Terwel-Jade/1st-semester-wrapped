@@ -15,7 +15,7 @@ export function ProfileSlide({ slide }: SlideProps) {
   ].filter((r): r is { label: string; value: string } => Boolean(r.value));
 
   return (
-    <SlideFrame tone={slide.tone} ink={slide.ink} color={slide.color} background={<SlideBands kind={slide.kind} ink={slide.ink} />}>
+    <SlideFrame background={<SlideBands kind={slide.kind} />}>
       <div className="who">
         <div className="who__top">
           <Reveal className="kicker">Meet the </Reveal>

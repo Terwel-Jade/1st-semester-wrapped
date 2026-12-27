@@ -2,9 +2,10 @@
  * Comet streaks flying out of a vanishing point, ported from W26.Streaks in
  * github.com/Dhaiwat10/spotify-wrapped-design-language (project/components/bundle.js).
  * Each streak has a rounded head at its outer end and tapers toward the centre,
- * with nested bands of the ink's colourway from edge to core.
+ * with nested bands of the person's colours from edge to core.
  */
-import { COLOURWAY, GROUND, type Ink } from "./inks";
+import { GROUND, bandRamp } from "./inks";
+import type { Palette } from "./theme";
 
 const W = 440,
   H = 956; // the story's pt size, same as bands.ts
@@ -17,13 +18,13 @@ const WARP = 0.8,
 
 const clamp01 = (v: number) => Math.min(1, Math.max(0, v));
 
-/** Draws the streaks on `cv` and keeps them flying; `still` paints one frame and stops. Returns a function that stops it. */
-export function mountStreaks(cv: HTMLCanvasElement, ink: Ink, still = false): () => void {
+/** Draws the streaks on `cv` and keeps them flying, surging on the music's `beat` (0–1); `still` paints one frame and stops. Returns a function that stops it. */
+export function mountStreaks(cv: HTMLCanvasElement, palette: Palette, still = false, beat = () => 0): () => void {
   cv.width = W;
   cv.height = H;
   const ctx = cv.getContext("2d");
   if (!ctx) return () => {};
-  const ramp = COLOURWAY[ink];
+  const ramp = bandRamp(palette);
   const cols = [ramp[0], ramp[1], ramp[2], ramp[4], ramp[6]];
   // The reference's edge glow: the outer colour gathers at the frame, the middle stays ground.
   const glow = ctx.createRadialGradient(W / 2, H / 2, 260, W / 2, H / 2, 560);
@@ -55,7 +56,8 @@ export function mountStreaks(cv: HTMLCanvasElement, ink: Ink, still = false): ()
   };
 
   const paint = (t: number, dt: number) => {
-    const speed = CRUISE + (WARP - CRUISE) * Math.pow(1 - clamp01(t / BRAKE_S), 2);
+    const pulse = beat();
+    const speed = CRUISE + (WARP - CRUISE) * Math.pow(1 - clamp01(t / BRAKE_S), 2) + 0.07 * pulse;
     ctx.globalAlpha = 1;
     ctx.fillStyle = glow;
     ctx.fillRect(0, 0, W, H);
@@ -65,7 +67,7 @@ export function mountStreaks(cv: HTMLCanvasElement, ink: Ink, still = false): ()
         p.r = 14 + Math.random() * 30;
         p.a = Math.random() * TAU;
       }
-      const half = p.r * 0.0375 * p.w,
+      const half = p.r * 0.0375 * p.w * (1 + 0.05 * pulse),
         len = p.r * 0.5;
       ctx.globalAlpha = clamp01((p.r - 170) / 170); // the middle stays ground, behind the words and photo
       if (ctx.globalAlpha === 0) continue;

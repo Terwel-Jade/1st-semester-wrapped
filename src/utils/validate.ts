@@ -23,6 +23,7 @@ export const DEFAULT_THEMES: Record<StandingType, Theme> = {
   "college-scholar": { primary: "#B8F45C", secondary: "#9C95FF", accent: "#FF807B", background: "#0E0E0E", text: "#F5F1E8" },
   "honor-roll": { primary: "#9C95FF", secondary: "#5DD8FF", accent: "#B8F45C", background: "#0E0E0E", text: "#F5F1E8" },
   "semester-survivor": { primary: "#5DD8FF", secondary: "#FF807B", accent: "#9C95FF", background: "#0E0E0E", text: "#F5F1E8" },
+  "1-sem-done": { primary: "#FFE55B", secondary: "#5DD8FF", accent: "#FF807B", background: "#0E0E0E", text: "#F5F1E8" },
 };
 
 /** Neutral palette for pages outside a profile (landing page). */
@@ -136,6 +137,7 @@ export function parseStandingType(raw: unknown): StandingType | undefined {
     "honors-roll": "honor-roll",
     "semester-survivor": "semester-survivor",
     survivor: "semester-survivor",
+    "1-sem-done": "1-sem-done",
   };
   return aliases[k];
 }
@@ -190,7 +192,7 @@ export function validateWrapped(raw: unknown, requestedSlug?: string): Validatio
 
   if (c.errors.length || !type || !nickname) return { errors: c.errors, warnings: c.warnings };
 
-  const honorific = type !== "semester-survivor";
+  const honorific = type !== "semester-survivor" && type !== "1-sem-done";
   const gwa = parseGwa(s.gwa, c, "standing.gwa");
   const award = text(s.award, c, "standing.award");
   if (honorific && !gwa) c.warn("standing.gwa", "no GWA given; the standing slide will show the honor only");

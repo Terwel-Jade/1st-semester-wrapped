@@ -6,6 +6,7 @@ import { useMotionOk } from "../common/motion";
 import { SafeImage } from "../common/SafeImage";
 import { StaticContext, useWrapped } from "../common/context";
 import { pad2 } from "../../utils/format";
+import { shade } from "../../utils/inks";
 import type { SlideProps } from "./types";
 
 /*
@@ -223,6 +224,7 @@ const Mark = () => (
 
 /** A four-point chrome star: concave sides, taller than wide. */
 function Star({ x, y, w, delay }: { x: number; y: number; w: number; delay: number }) {
+  const [p, s, a] = useWrapped().palette;
   const id = `st${Math.round(x)}-${Math.round(y)}`;
   return (
     <svg
@@ -235,19 +237,19 @@ function Star({ x, y, w, delay }: { x: number; y: number; w: number; delay: numb
     >
       <defs>
         <linearGradient id={id} x1="0" y1="0" x2="1" y2="0">
-          <stop offset="0" stopColor="#E8803A" />
-          <stop offset=".2" stopColor="#0E4FD0" />
-          <stop offset=".4" stopColor="#46C0D7" />
+          <stop offset="0" stopColor={a} />
+          <stop offset=".2" stopColor={shade(p, 0.45)} />
+          <stop offset=".4" stopColor={s} />
           <stop offset=".5" stopColor="#F4EEDC" />
-          <stop offset=".62" stopColor="#1E6FE0" />
-          <stop offset=".85" stopColor="#0E4FD0" />
-          <stop offset="1" stopColor="#E8803A" />
+          <stop offset=".62" stopColor={p} />
+          <stop offset=".85" stopColor={shade(p, 0.45)} />
+          <stop offset="1" stopColor={a} />
         </linearGradient>
         <linearGradient id={`${id}v`} x1="0" y1="0" x2="0" y2="1">
           <stop offset="0" stopColor="#F4EEDC" stopOpacity=".95" />
           <stop offset=".35" stopColor="#F4EEDC" stopOpacity="0" />
-          <stop offset=".65" stopColor="#E8803A" stopOpacity="0" />
-          <stop offset="1" stopColor="#E8803A" stopOpacity=".9" />
+          <stop offset=".65" stopColor={a} stopOpacity="0" />
+          <stop offset="1" stopColor={a} stopOpacity=".9" />
         </linearGradient>
       </defs>
       <path d="M0-48C2.4-12 7-3.6 29 0 7 3.6 2.4 12 0 48-2.4 12-7 3.6-29 0-7-3.6-2.4-12 0-48Z" fill={`url(#${id})`} stroke="#2B2B2B" strokeWidth=".8" />
@@ -297,14 +299,14 @@ function Tab({ year, line, score }: { year: number; line: string; score: string 
 }
 
 export function ClosingSlide({ slide, onReplay, onShareWrapped }: SlideProps) {
-  const { data, tones } = useWrapped();
+  const { data, palette } = useWrapped();
   const isStatic = useContext(StaticContext);
   const motionOk = useMotionOk();
   const { achiever: a, standing: s, achievements, funFacts, moments } = data;
   const closing = data.closingMessage ?? "See you next semester.";
   // The card wears the student's own colours, the three every slide uses
   // (theme primary, secondary, accent): tab, foil, glow and dust.
-  const palette = { "--c1": tones.ink.hl, "--c2": tones.ink.alt, "--c3": tones.ink.alt2 } as CSSProperties;
+  const cardColors = { "--c1": palette[0], "--c2": palette[1], "--c3": palette[2] } as CSSProperties;
 
   // Exports show the summary side, already holographic.
   const [phase, setPhase] = useState<Phase>(isStatic ? "done" : "sealed");
@@ -388,7 +390,7 @@ export function ClosingSlide({ slide, onReplay, onShareWrapped }: SlideProps) {
   const hint = phase === "sealed" ? "Tap the card to reveal your semester" : phase === "done" ? "Tap to flip" : " ";
 
   return (
-    <SlideFrame tone={slide.tone} ink={slide.ink} color={slide.color} background={<SlideBands kind={slide.kind} ink={slide.ink} />}>
+    <SlideFrame background={<SlideBands kind={slide.kind} />}>
       <div className={`finale ph-${phase}`}>
         <div className="finale__head">
           <h2 key={phase === "done" ? "done" : "sealed"} className="finale__title">
@@ -400,7 +402,7 @@ export function ClosingSlide({ slide, onReplay, onShareWrapped }: SlideProps) {
         <div className="finale__fit" ref={fit}>
           <div className="finale__box" style={{ width: CARD_W * scale, height: CARD_H * scale }}>
             <div className="finale__scale" style={{ transform: `scale(${scale})` }}>
-              <div className="finale__glow" aria-hidden="true" style={palette} />
+              <div className="finale__glow" aria-hidden="true" style={cardColors} />
               <div className="tc-launch">
                 <div
                   className={`tc-flip${phase === "reveal" ? " spin" : ""}${turn % 360 === 180 ? " turned" : ""}`}
@@ -414,7 +416,7 @@ export function ClosingSlide({ slide, onReplay, onShareWrapped }: SlideProps) {
                   onPointerMove={foil.onPointerMove}
                   onPointerLeave={foil.onPointerLeave}
                 >
-                  <div ref={card} className={`tc${holo ? " holo" : ""}${isStatic ? " flat" : ""}`} style={palette}>
+                  <div ref={card} className={`tc${holo ? " holo" : ""}${isStatic ? " flat" : ""}`} style={cardColors}>
                     {/* Front: like the reference card. Exports leave it out: the PNG renderer
                         ignores 3D flips, so only the summary side is drawn, flat. */}
                     {!isStatic && (

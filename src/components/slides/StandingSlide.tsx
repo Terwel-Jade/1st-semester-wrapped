@@ -12,15 +12,15 @@ export function StandingSlide({ slide }: SlideProps) {
   const nick = data.achiever.nickname;
 
   return (
-    <SlideFrame tone={slide.tone} ink={slide.ink} color={slide.color} background={<SlideBands kind={slide.kind} ink={slide.ink} />}>
+    <SlideFrame background={<SlideBands kind={slide.kind} />}>
       <div className="standing">
         <h2 className="mega standing__label" style={fitStyle(longestWord(s.label), 1)}>
           <Words text={s.label} delay={0.1} />
         </h2>
         <div className="standing__imgwrap">
-          {/* The same photo again, small and filtered, scattered behind the main one. */}
+          {/* The same photo again, small and tinted in the person's colours, scattered behind the main one. */}
           <div aria-hidden="true">
-            {["mono", "sepia", "vivid", "cool"].map((look, i) => (
+            {["mono", "primary", "secondary", "accent"].map((look, i) => (
               <Reveal key={look} delay={0.5 + i * 0.1} className={`standing__echo standing__echo--${look}`}>
                 <SafeImage src={s.photo} alt="" seed={nick} className="standing__img" />
               </Reveal>

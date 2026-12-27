@@ -1,19 +1,7 @@
 import type { Theme } from "../types/wrapped";
-import { INK_HEX, type Ink } from "./inks";
 
-export type Tone = "ink" | "primary" | "secondary" | "accent";
-
-export interface ToneColors {
-  /** Always ink: acid colours need darkness to look luminous. */
-  bg: string;
-  fg: string;
-  /** Dominant acid colour: stickers, outlines, emphasis, the biggest glow. */
-  hl: string;
-  /** Supporting acid colour. */
-  alt: string;
-  /** Sharp accent acid colour. */
-  alt2: string;
-}
+/** A profile's three colours: primary (all text), secondary and accent. Every slide shares them. */
+export type Palette = [primary: string, secondary: string, accent: string];
 
 /* Foundation and acid spectrum (see the design guide). Keep in sync with :root in index.css. */
 export const INK = "#0E0E0E";
@@ -31,6 +19,12 @@ function parseHex(hex: string): [number, number, number] {
   if (h.length === 3) h = h.split("").map((x) => x + x).join("");
   const n = parseInt(h, 16);
   return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+}
+
+/** `amount` (0–1) of colour `b` mixed into `a`, as #rrggbb. */
+export function mix(a: string, b: string, amount: number): string {
+  const to = parseHex(b);
+  return "#" + parseHex(a).map((v, i) => Math.round(v + (to[i] - v) * amount).toString(16).padStart(2, "0")).join("");
 }
 
 function luminance(hex: string): number {
@@ -75,7 +69,7 @@ const MIN_GLOW_CONTRAST = 7;
  * The profile's primary, secondary and accent as three distinct acid colours,
  * in that order: dominant, support, accent.
  */
-export function acidPalette(theme: Theme): [string, string, string] {
+export function acidPalette(theme: Theme): Palette {
   const used = new Set<string>();
   const out = [theme.primary, theme.secondary, theme.accent].map((c) => {
     const key = c.toLowerCase();
@@ -91,46 +85,7 @@ export function acidPalette(theme: Theme): [string, string, string] {
     used.add(pick.c.toLowerCase());
     return pick.c;
   });
-  return out as [string, string, string];
-}
-
-/** The band colourway nearest in hue to each palette colour, distinct where possible. */
-export function paletteInks(palette: string[]): Ink[] {
-  const used = new Set<Ink>();
-  return palette.map((c) => {
-    const h = hueSat(c).h;
-    const dist = (k: Ink) => hueDistance(hueSat(INK_HEX[k]).h, h);
-    const ranked = (Object.keys(INK_HEX) as Ink[]).sort((a, b) => dist(a) - dist(b));
-    const pick = ranked.find((k) => !used.has(k)) ?? ranked[0];
-    used.add(pick);
-    return pick;
-  });
-}
-
-/**
- * Four tones derived from a profile's theme. Every slide sits on ink with
- * paper text; a tone decides which acid colour dominates, which supports
- * and which is the sharp accent, so neighbouring slides still feel distinct.
- */
-export function buildTones(theme: Theme): Record<Tone, ToneColors> {
-  const [p, s, a] = acidPalette(theme);
-  const make = (hl: string, alt: string, alt2: string): ToneColors => ({ bg: INK, fg: PAPER, hl, alt, alt2 });
-  return {
-    ink: make(p, s, a),
-    primary: make(p, a, s),
-    secondary: make(s, p, a),
-    accent: make(a, p, s),
-  };
-}
-
-export function toneStyle(t: ToneColors): Record<string, string> {
-  return {
-    "--bg": t.bg,
-    "--fg": t.fg,
-    "--hl": t.hl,
-    "--alt": t.alt,
-    "--alt2": t.alt2,
-  };
+  return out as Palette;
 }
 
 /** Page-level colours (chrome, fallback art, landing page) for a theme. */

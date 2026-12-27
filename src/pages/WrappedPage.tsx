@@ -6,7 +6,9 @@ import { useSlideNavigation } from "../hooks/useSlideNavigation";
 import { useSlideDrag } from "../hooks/useSlideDrag";
 import { useSlideMusic, type Track } from "../hooks/useSlideMusic";
 import { SLIDE_MUSIC } from "../brand";
+import BEATS from "../beats.json";
 import { resolveAsset } from "../utils/assets";
+import { thumbnails } from "../utils/thumbnail";
 import { IntroScrubContext, WrappedContext } from "../components/common/context";
 import { SlideRenderer } from "../components/slides/SlideRenderer";
 import { BrandLayer } from "../components/common/SlideFrame";
@@ -18,7 +20,7 @@ import { ShareSheet } from "../components/sharing/ShareSheet";
 import { Toast, type ToastMessage } from "../components/common/Toast";
 import { canCopyImage, copyImage, copyText, downloadBlob, shareImageFile, shareLink } from "../services/share";
 import { buildSlides, spreadSongs } from "../utils/buildSlides";
-import { INK, buildTones, themeStyle } from "../utils/theme";
+import { INK, acidPalette, themeStyle } from "../utils/theme";
 import { slugify } from "../utils/format";
 import { homeUrl, personShareUrl } from "../utils/url";
 import type { WrappedData } from "../types/wrapped";
@@ -48,7 +50,7 @@ export function WrappedPage({ slug }: { slug: string }) {
 }
 
 function Experience({ data }: { data: WrappedData }) {
-  const tones = useMemo(() => buildTones(data.theme), [data.theme]);
+  const palette = useMemo(() => acidPalette(data.theme), [data.theme]);
   const slides = useMemo(() => buildSlides(data), [data]);
   const [busy, setBusy] = useState<"share" | "save" | null>(null);
   const [toast, setToast] = useState<ToastMessage | null>(null);
@@ -80,8 +82,10 @@ function Experience({ data }: { data: WrappedData }) {
     return slides.map((s): Track | undefined => {
       if (s.kind === "song" || s.kind === "closing") return songUrl ? { src: songUrl, start: data.song?.start } : undefined;
       const own = spread[others.indexOf(s)];
-      const src = resolveAsset(own ? own.audio : SLIDE_MUSIC[s.kind]);
-      return src ? { src, start: own?.start } : undefined;
+      const path = own ? own.audio : SLIDE_MUSIC[s.kind];
+      const src = resolveAsset(path);
+      // Only these slides move to the beat; song and closing have their own animation.
+      return src ? { src, start: own?.start, beats: (BEATS as Record<string, { beats: number[] }>)[path ?? ""]?.beats } : undefined;
     });
   }, [slides, data.song, data.slideSongs]);
   const music = useSlideMusic(tracks[nav.index], tracks[nav.index + 1], tracks[nav.index - 1]);
@@ -122,6 +126,12 @@ function Experience({ data }: { data: WrappedData }) {
     setToast({ id: toastId.current, text, action });
   }, []);
   const dismissToast = useCallback(() => setToast(null), []);
+
+  // Get the moments photos ready a couple of slides early, so the wall is there on arrival.
+  const nearMoments = slides.slice(nav.index, nav.index + 3).some((s) => s.kind === "moments");
+  useEffect(() => {
+    if (nearMoments) void thumbnails(data.moments.map((m) => resolveAsset(m.image) ?? ""));
+  }, [nearMoments, data.moments]);
 
   // Page title + browser theme colour follow the profile.
   useEffect(() => {
@@ -221,7 +231,7 @@ function Experience({ data }: { data: WrappedData }) {
   const travel: Travel = { d: nav.direction, dragged };
 
   return (
-    <WrappedContext.Provider value={{ data, tones, muted: music.muted }}>
+    <WrappedContext.Provider value={{ data, palette, muted: music.muted, beat: music.beat }}>
       <div className="app" style={themeStyle(data.theme)}>
         <div className="viewport" aria-live="polite" style={{ "--travel": nav.direction } as CSSProperties} {...viewportHandlers}>
           {/* The track follows a drag; the neighbouring slide peeks in beside the current one. */}
@@ -259,7 +269,7 @@ function Experience({ data }: { data: WrappedData }) {
           </motion.div>
         </div>
 
-        <BrandLayer tone={slide.tone} href={homeUrl()} />
+        <BrandLayer href={homeUrl()} />
         <ProgressBar count={slides.length} index={nav.index} labels={slides.map((s) => s.label)} onSelect={nav.go} />
         <ActionBar busy={busy} onShareSlide={() => void shareSlide()} onSaveSlide={() => void saveSlide()} music={musicControl} />
         {/* Nudge after 6s on a slide (CSS delay; keyed so it re-arms on every slide). Not on the

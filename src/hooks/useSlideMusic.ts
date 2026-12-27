@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import { beatPulse } from "../utils/beat";
 
 const VOLUME = 0.6;
 const FADE_IN_MS = 1000;
@@ -8,6 +9,8 @@ export interface Track {
   src: string;
   /** Where playback starts the first time, in seconds. */
   start?: number;
+  /** When its beats land, in seconds (src/beats.json). */
+  beats?: readonly number[];
 }
 
 /** Gestures browsers count as permission to start audio. */
@@ -195,6 +198,15 @@ export function useSlideMusic(current: Track | undefined, next: Track | undefine
     };
   }, []);
 
+  const beats = useRef<Track["beats"]>(undefined);
+  beats.current = target?.beats;
+  /** Strength (0–1) of the beat being heard right now; 0 when nothing plays or the track's beats aren't known. */
+  const beat = useCallback(() => {
+    const el = targetSrc.current && players.current.get(targetSrc.current);
+    if (!el || el.paused || !beats.current) return 0;
+    return beatPulse(beats.current, el.currentTime) * Math.min(1, el.volume / VOLUME); // fades in with the music
+  }, []);
+
   const toggleMute = useCallback(() => setMuted((m) => !m), []);
-  return { available: Boolean(current && !failed.has(current.src)), muted, toggleMute };
+  return { available: Boolean(current && !failed.has(current.src)), muted, toggleMute, beat };
 }

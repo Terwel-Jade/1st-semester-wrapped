@@ -18,7 +18,7 @@ export function FunFactSlide({ slide }: SlideProps) {
   const charEm = num ? 0.85 : 1.1; // letters run wider than digits in this face
 
   return (
-    <SlideFrame tone={slide.tone} ink={slide.ink} color={slide.color} background={<SlideBands kind={slide.kind} ink={slide.ink} form={(slide.index ?? 0) % 2 ? "diagonal" : "glows"} />}>
+    <SlideFrame background={<SlideBands kind={slide.kind} form={(slide.index ?? 0) % 2 ? "diagonal" : "glows"} />}>
       <div className="fact">
         {fact.title && (
           <div className="fact__label">

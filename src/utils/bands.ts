@@ -1,11 +1,12 @@
 /**
  * Contour bands, ported from the wrapped-2026-design skill (assets/bands.js):
  * a smooth greyscale height field drawn on a small canvas and coloured through
- * the ink's colourway, so equal heights share a colour and read as nested
+ * the person's own colours (bandRamp), so equal heights share a colour and read as nested
  * contours. CSS blurs the upscaled canvas so no band has a hard edge.
  * Field coordinates are pt on a 440 × 956 story, centred on the middle.
  */
-import { COLOURWAY, GROUND, SOFT_RAMP, type Ink } from "./inks";
+import { GROUND, bandRamp, softRamp } from "./inks";
+import type { Palette } from "./theme";
 
 const smooth = (a: number, b: number, x: number) => {
   const t = Math.min(1, Math.max(0, (x - a) / (b - a)));
@@ -18,11 +19,11 @@ const hex = (h: string) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16))
 // third of its segment, which is what makes a band stack instead of a plain gradient.
 // Soft forms instead blend each stop fully into the next: a smooth glow, no contours.
 const lutCache = new Map<string, Uint8ClampedArray>();
-function lut(ink: Ink, soft: boolean): Uint8ClampedArray {
-  const key = `${ink}:${soft}`;
+function lut(palette: Palette, soft: boolean): Uint8ClampedArray {
+  const key = `${palette}:${soft}`;
   const hit = lutCache.get(key);
   if (hit) return hit;
-  const stops = [GROUND, ...(soft ? SOFT_RAMP : COLOURWAY)[ink]].map(hex);
+  const stops = [GROUND, ...(soft ? softRamp : bandRamp)(palette)].map(hex);
   const out = new Uint8ClampedArray(256 * 3);
   for (let i = 0; i < 256; i++) {
     const p = (i / 255) * (stops.length - 1);
@@ -137,7 +138,7 @@ const sweep: Field = (dx, dy, t) => {
 
 export const FORMS = { arcs, diagonal, glows, rings, corners, haze, spot, sweep };
 export type BandForm = keyof typeof FORMS;
-/** Forms drawn as one smooth, heavily blurred glow instead of contour bands (see SOFT_RAMP). */
+/** Forms drawn as one smooth, heavily blurred glow instead of contour bands (see softRamp). */
 export const SOFT_FORMS: ReadonlySet<BandForm> = new Set<BandForm>(["haze", "spot", "sweep"]);
 
 // 0.4 scale: the CSS blur hides the difference, and the field costs far less per frame.
@@ -151,23 +152,32 @@ const STILL_T = 2.5;
  * Draws a band field on `cv` and keeps it moving (about 24 fps). With
  * `still`, paints one settled frame synchronously and stops, so exports have
  * it on the first pass. `y` moves the art down (pt, negative is up), e.g. to
- * sit a spot behind a photo. Returns a function that stops it.
+ * sit a spot behind a photo. `beat` gives the music's beat (0–1): the art
+ * swells and brightens a little with it, and the arcs ripple outward on it. Returns a function that stops it.
  */
-export function mountBands(cv: HTMLCanvasElement, form: BandForm, ink: Ink, still = false, y = 0): () => void {
+export function mountBands(cv: HTMLCanvasElement, form: BandForm, palette: Palette, still = false, y = 0, beat = () => 0): () => void {
   cv.width = W;
   cv.height = H;
   const ctx = cv.getContext("2d");
   if (!ctx) return () => {};
   const field = FORMS[form];
-  const table = lut(ink, SOFT_FORMS.has(form));
+  // Arcs flow with the beat instead of swelling; corner light grows inward, as outward would push it off the slide.
+  const swell = form === "arcs" ? 0 : form === "corners" ? -0.025 : 0.015;
+  let flow = 0; // extra seconds the beats have pushed the ripple along
+  let painted = 0;
+  const table = lut(palette, SOFT_FORMS.has(form));
   const img = ctx.createImageData(W, H);
   const paint = (t: number) => {
-    const breathe = 1 + 0.04 * Math.sin(t * 1.9); // a slow swell, never a beat
+    const pulse = beat();
+    if (form === "arcs") flow += pulse * Math.min(0.1, t - painted);
+    painted = t;
+    const breathe = 1 + 0.04 * Math.sin(t * 1.9) + 0.075 * pulse;
+    const scale = K / (1 + swell * pulse);
     const d = img.data;
     for (let row = 0, i = 0; row < H; row++) {
-      const dy = (row - H / 2) * K - y;
+      const dy = (row - H / 2) * scale - y;
       for (let x = 0; x < W; x++, i += 4) {
-        const v = field((x - W / 2) * K, dy, t) * breathe;
+        const v = field((x - W / 2) * scale, dy, t + flow) * breathe;
         const k = (v <= 0 ? 0 : v >= 1 ? 255 : (v * 255) | 0) * 3;
         d[i] = table[k];
         d[i + 1] = table[k + 1];

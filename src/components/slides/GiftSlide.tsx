@@ -9,6 +9,8 @@ import { Highlighted } from "./MomentsSlide";
 import { longestWord } from "../../utils/format";
 import { playGiftSound } from "../../utils/giftSound";
 import { SEMESTER_ITEMS, type PlaceholderShape } from "../../utils/semesterItems";
+import { shade } from "../../utils/inks";
+import type { Palette } from "../../utils/theme";
 import type { SlideProps } from "./types";
 
 const HEADLINE = "Let's see what helped you through this sem";
@@ -21,32 +23,29 @@ const OPEN_SECONDS = 1.4;
 const LID_LIFT = 130;
 
 /*
- * Chrome stops taken from the reference's heart box: red-orange sides with a
- * dark reflection band and a green glint at the far edge, a teal top running
- * into blue, hot-pink rims and ribbon. The same on every slide, so the box
- * reads as a real lit object rather than tinted by the slide's ink.
+ * Chrome in the person's colours: primary sides with a dark reflection band
+ * and an accent glint at the far edge, a secondary top, accent ribbon and rims.
  * `dir` is the gradient direction: "v" top to bottom, "h" left to right, else diagonal.
  */
 type Stops = [number, string][];
-const CHROME: Record<string, { stops: Stops; dir?: "v" | "h" }> = {
-  left: { stops: [[0, "#FF7A45"], [0.3, "#E8432E"], [0.52, "#4A0E1C"], [0.68, "#D8392C"], [1, "#FF8A4F"]], dir: "v" },
-  right: { stops: [[0, "#E8432E"], [0.4, "#B92A28"], [0.68, "#2A0912"], [0.86, "#3FBF6A"], [1, "#A6E86A"]], dir: "h" },
-  lidTop: { stops: [[0, "#4CCB9E"], [0.5, "#2E9C78"], [0.82, "#2A7FD0"], [1, "#4A5CF0"]] },
-  lidLeft: { stops: [[0, "#FF5A8A"], [1, "#E8432E"]], dir: "h" },
-  lidRight: { stops: [[0, "#E8432E"], [0.6, "#7A1A22"], [1, "#3FBF6A"]], dir: "h" },
-  inside: { stops: [[0, "#FF9AC8"], [0.5, "#D9478E"], [1, "#6A1A4A"]], dir: "v" },
-  ribbon: { stops: [[0, "#FFA0C8"], [0.5, "#E8508A"], [1, "#FF8AB8"]], dir: "v" },
-  ribbonTop: { stops: [[0, "#FFA0C8"], [1, "#D9346F"]] },
-  bow: { stops: [[0, "#FF9AC4"], [0.35, "#D9346F"], [0.55, "#3A0A20"], [0.75, "#E8432E"], [1, "#FF9A5A"]], dir: "h" },
-};
+const chrome = ([p, s, a]: Palette): Record<string, { stops: Stops; dir?: "v" | "h" }> => ({
+  left: { stops: [[0, shade(p, 0.9)], [0.3, shade(p, 0.7)], [0.52, shade(p, 0.2)], [0.68, shade(p, 0.62)], [1, shade(p, 0.9)]], dir: "v" },
+  right: { stops: [[0, shade(p, 0.7)], [0.4, shade(p, 0.5)], [0.68, shade(p, 0.1)], [0.86, shade(a, 0.6)], [1, a]], dir: "h" },
+  lidTop: { stops: [[0, shade(s, 0.85)], [0.5, shade(s, 0.6)], [0.82, shade(s, 0.75)], [1, s]] },
+  lidLeft: { stops: [[0, p], [1, shade(p, 0.7)]], dir: "h" },
+  lidRight: { stops: [[0, shade(p, 0.7)], [0.6, shade(p, 0.3)], [1, shade(a, 0.65)]], dir: "h" },
+  inside: { stops: [[0, a], [0.5, shade(a, 0.7)], [1, shade(a, 0.3)]], dir: "v" },
+  ribbon: { stops: [[0, a], [0.5, shade(a, 0.75)], [1, a]], dir: "v" },
+  ribbonTop: { stops: [[0, a], [1, shade(a, 0.7)]] },
+  bow: { stops: [[0, a], [0.35, shade(a, 0.7)], [0.55, shade(a, 0.15)], [0.75, shade(a, 0.65)], [1, a]], dir: "h" },
+});
 
-const RIM = "#FF6FA0";
-
-/** Defines every CHROME gradient once per SVG, under ids `${prefix}-${name}`. */
+/** Defines every chrome gradient once per SVG, under ids `${prefix}-${name}`. */
 function ChromeDefs({ prefix }: { prefix: string }) {
+  const { palette } = useWrapped();
   return (
     <>
-      {Object.entries(CHROME).map(([name, { stops, dir }]) => (
+      {Object.entries(chrome(palette)).map(([name, { stops, dir }]) => (
         <linearGradient key={name} id={`${prefix}-${name}`} x1="0" y1="0" x2={dir === "v" ? 0 : 1} y2={dir === "h" ? 0 : 1}>
           {stops.map(([o, c]) => (
             <stop key={o} offset={o} stopColor={c} />
@@ -64,6 +63,7 @@ function ChromeDefs({ prefix }: { prefix: string }) {
  */
 function GiftBox({ phase, onOpened }: { phase: Phase; onOpened: () => void }) {
   const p = useId().replace(/:/g, "");
+  const [primary, , rim] = useWrapped().palette;
   const g = (name: string) => `url(#${p}-${name})`;
   const opening = phase === "opening";
   const shut = phase === "closed";
@@ -76,19 +76,19 @@ function GiftBox({ phase, onOpened }: { phase: Phase; onOpened: () => void }) {
       </defs>
 
       <g transform="translate(0 14)">
-        {/* Body: left and right faces, ribbons, the reference's thin grooves, a pink front edge. */}
+        {/* Body: left and right faces, ribbons, the reference's thin grooves, an accent front edge. */}
         <polygon points="44,104 120,130 120,216 44,190" fill={g("left")} />
         <polygon points="120,130 196,104 196,190 120,216" fill={g("right")} />
         <polygon points="73,114 91,120.2 91,206.2 73,200" fill={g("ribbon")} />
         <polygon points="149,120.2 167,114 167,200 149,206.2" fill={g("ribbon")} />
-        <g fill="none" stroke={RIM} strokeOpacity="0.7" strokeWidth="1.4">
+        <g fill="none" stroke={rim} strokeOpacity="0.7" strokeWidth="1.4">
           <polyline points="44,168 120,194 196,168" />
           <polyline points="44,175 120,201 196,175" />
         </g>
-        <line x1="120" y1="131" x2="120" y2="215" stroke={RIM} strokeOpacity="0.8" strokeWidth="1.6" />
+        <line x1="120" y1="131" x2="120" y2="215" stroke={rim} strokeOpacity="0.8" strokeWidth="1.6" />
 
-        {/* Inside of the box: dark, then lit pink as it opens. */}
-        <polygon points="44,104 120,78 196,104 120,130" fill="#2A0A1E" />
+        {/* Inside of the box: dark, then lit as it opens. */}
+        <polygon points="44,104 120,78 196,104 120,130" fill={shade(primary, 0.08)} />
         <motion.polygon
           points="44,104 120,78 196,104 120,130"
           fill={g("inside")}
@@ -111,8 +111,8 @@ function GiftBox({ phase, onOpened }: { phase: Phase; onOpened: () => void }) {
           <polygon points="148,99.8 168,92.4 168,114.4 148,121.8" fill={g("ribbon")} />
           <polygon points="72,92.4 92,99.8 168,67.6 148,60.2" fill={g("ribbonTop")} />
           <polygon points="148,99.8 168,92.4 92,60.2 72,67.6" fill={g("ribbonTop")} />
-          <polyline points="38,80 120,110 202,80" fill="none" stroke={RIM} strokeWidth="1.8" strokeLinejoin="round" />
-          <polyline points="38,80 120,50 202,80" fill="none" stroke={RIM} strokeOpacity="0.6" strokeWidth="1.2" strokeLinejoin="round" />
+          <polyline points="38,80 120,110 202,80" fill="none" stroke={rim} strokeWidth="1.8" strokeLinejoin="round" />
+          <polyline points="38,80 120,50 202,80" fill="none" stroke={rim} strokeOpacity="0.6" strokeWidth="1.2" strokeLinejoin="round" />
           <g fill="none" stroke={g("bow")} strokeWidth="11" strokeLinecap="round" strokeLinejoin="round">
             <path d="M118 78 C 98 40, 58 38, 64 64 C 68 82, 100 82, 118 78" />
             <path d="M122 78 C 142 40, 182 38, 176 64 C 172 82, 140 82, 122 78" />
@@ -141,10 +141,11 @@ const SHAPES: Record<PlaceholderShape, JSX.Element> = {
 
 /**
  * Shown when the item's image (utils/semesterItems.ts) is missing or fails to load.
- * Same chrome as the box: a dark extruded side, a banded face, a pink rim.
+ * Same chrome as the box: a dark extruded side, a banded face, an accent rim.
  */
 function PlaceholderItem({ shape }: { shape: PlaceholderShape }) {
   const p = useId().replace(/:/g, "");
+  const [primary, , rim] = useWrapped().palette;
   const round = { strokeWidth: 12, strokeLinejoin: "round" as const };
   return (
     <svg viewBox="0 0 200 200" className="gift__svg" aria-hidden="true">
@@ -152,10 +153,10 @@ function PlaceholderItem({ shape }: { shape: PlaceholderShape }) {
         <ChromeDefs prefix={p} />
         <clipPath id={`${p}-face`}>{SHAPES[shape]}</clipPath>
       </defs>
-      <g transform="translate(7 9)" fill="#2A0912" stroke="#2A0912" {...round}>
+      <g transform="translate(7 9)" fill={shade(primary, 0.08)} stroke={shade(primary, 0.08)} {...round}>
         {SHAPES[shape]}
       </g>
-      <g fill={`url(#${p}-left)`} stroke={RIM} {...round}>
+      <g fill={`url(#${p}-left)`} stroke={rim} {...round}>
         {SHAPES[shape]}
       </g>
       <g clipPath={`url(#${p}-face)`}>
@@ -192,7 +193,7 @@ export function GiftSlide({ slide }: SlideProps) {
   };
 
   return (
-    <SlideFrame tone={slide.tone} ink={slide.ink} color={slide.color} background={<SlideBands kind={slide.kind} ink={slide.ink} />}>
+    <SlideFrame background={<SlideBands kind={slide.kind} />}>
       <div className="gift">
         <div className="gift__head" aria-live="polite">
           {phase === "open" ? (

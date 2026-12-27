@@ -1,14 +1,16 @@
 import { createContext, useContext } from "react";
 import type { MotionValue } from "framer-motion";
 import type { WrappedData } from "../../types/wrapped";
-import type { Tone, ToneColors } from "../../utils/theme";
+import type { Palette } from "../../utils/theme";
 
-/** Profile data + derived tone colours for the slides. */
+/** Profile data + the colour scheme all their slides share. */
 export interface WrappedContextValue {
   data: WrappedData;
-  tones: Record<Tone, ToneColors>;
+  palette: Palette;
   /** The visitor muted the Wrapped: slides must not play sound effects. */
   muted?: boolean;
+  /** Strength (0–1) of the music's beat right now, for the background art. */
+  beat?: () => number;
 }
 
 export const WrappedContext = createContext<WrappedContextValue | null>(null);

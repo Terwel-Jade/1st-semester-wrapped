@@ -1,0 +1,50 @@
+{
+  "slug": "karl",
+  "year": 2026,
+  "semester": "1st Semester, AY 2026–2027",
+  "theme": {
+    "primary": "#E8D3B0",
+    "secondary": "#FFF4DC",
+    "accent": "#D9A066",
+    "background": "#0E0E0E",
+    "text": "#F5F1E8"
+  },
+  "achiever": {
+    "nickname": "Karl",
+    "surname": "Generoso",
+    "batch": "2024",
+    "college": "CEAT",
+    "degreeProgram": "BS Civil Engineering"
+  },
+  "standing": {
+    "type": "honor-roll",
+    "quote": "\"syempre ikaw lang\"",
+    "photo": "images/achievers/karl.webp"
+  },
+  "funFacts": [
+    {
+      "title": "Forestry trips (walk/run)",
+      "text": "twice weekly"
+    },
+    {
+      "title": "No. of sleep vs. review",
+      "text": "Always"
+    },
+    {
+      "title": "Number of Red Flag Profs taken",
+      "text": "1"
+    },
+    {
+      "title": "Wrapped personality",
+      "text": "Listening Age: 19: The Forever Freshie (laging updated sa mga hits)"
+    }
+  ],
+  "semesterItem": "item-6",
+  "song": {
+    "title": "Mahal Magmahal",
+    "artist": "Esremborak",
+    "image": "images/songs/karl-song.webp",
+    "audio": "audio/songs/karl-song.mp3",
+    "start": 60
+  }
+}

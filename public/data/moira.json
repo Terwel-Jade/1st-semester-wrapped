@@ -1,0 +1,65 @@
+{
+  "slug": "moira",
+  "year": 2026,
+  "semester": "1st Semester, AY 2026–2027",
+  "theme": {
+    "primary": "#FFF4DC",
+    "secondary": "#FF8A8A",
+    "accent": "#FFD0C2",
+    "background": "#0E0E0E",
+    "text": "#F5F1E8"
+  },
+  "achiever": {
+    "nickname": "Moira",
+    "surname": "Victoria",
+    "batch": "2024",
+    "college": "CAS",
+    "degreeProgram": "BA Communication Arts"
+  },
+  "standing": {
+    "type": "university-scholar",
+    "gwa": 1.29,
+    "quote": "home is where the heart is ♥️",
+    "photo": "images/achievers/moira.webp"
+  },
+  "funFacts": [
+    {
+      "title": "Longest Library Sleeping Time (in minutes)",
+      "text": "321 mins"
+    },
+    {
+      "title": "Times Doomscrolled > Doing Assignment",
+      "text": "1 😍"
+    },
+    {
+      "title": "Number of Topnotched Exams",
+      "text": "2"
+    },
+    {
+      "title": "Wrapped personality",
+      "text": "No Listening Place Match: Mr./Ms. Mystery (lowkey lng, hirap hulaan ang vibe)"
+    }
+  ],
+  "semesterItem": "item-4",
+  "song": {
+    "title": "Bewitched",
+    "artist": "Laufey",
+    "image": "images/songs/moira-song.webp",
+    "audio": "audio/songs/moira-song.mp3",
+    "start": 46
+  },
+  "slideSongs": [
+    {
+      "audio": "audio/songs/moira-song-1.mp3",
+      "start": 45
+    },
+    {
+      "audio": "audio/songs/moira-song-2.mp3",
+      "start": 45
+    },
+    {
+      "audio": "audio/songs/moira-song-3.mp3",
+      "start": 105
+    }
+  ]
+}

@@ -1,0 +1,41 @@
+{
+    "slug": "ters",
+    "year": 2026,
+    "semester": "1st Semester, AY 2026–2027",
+    "theme": {
+        "primary": "#30AFFF",
+        "secondary": "#92EEFF",
+        "accent": "#D8FFC5",
+        "background": "#C4F7CA",
+        "text": "#F5F1E8"
+    },
+    "achiever": {
+        "nickname": "Ters",
+        "batch": "2023",
+        "college": "CAS",
+        "degreeProgram": "BS Computer Science"
+    },
+    "standing": {
+        "type": "1-sem-done",
+        "quote": "tupad lang nang tupad",
+        "photo": "images/achievers/ters.webp"
+    },
+    "semesterItem": "item-5",
+    "song": {
+        "title": "Parang Panaginip",
+        "artist": "Nicole",
+        "image": "images/songs/ters-song.webp",
+        "audio": "audio/story/2-wrap.mp3",
+        "start": 70
+    },
+    "slideSongs": [
+        {
+            "audio": "audio/story/5-you.mp3",
+            "start": 1
+        },
+        {
+            "audio": "audio/story/6-cta.mp3",
+            "start": 55
+        }
+    ]
+}

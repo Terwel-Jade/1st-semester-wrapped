@@ -25,7 +25,7 @@ npm run dev
 Open the printed address, then try:
 
 - `http://localhost:5173/` for the landing page
-- `http://localhost:5173/?person=migs` (University Scholar) and `?person=jana` (Semester Survivor)
+- `http://localhost:5173/?person=migs` (University Scholar) and `?person=kiko` (Semester Survivor)
 - `http://localhost:5173/?person=sample` for the smallest possible profile
 
 ## 3. Build
@@ -149,16 +149,16 @@ The smallest valid file is [`public/data/sample.json`](public/data/sample.json):
 
 | Field | Notes |
 | --- | --- |
-| `standing.type` | `university-scholar`, `college-scholar`, `honor-roll` or `semester-survivor`, written exactly like that. |
+| `standing.type` | `university-scholar`, `college-scholar`, `honor-roll`, `semester-survivor` or `1-sem-done` (shown as "1 Sem Done"), written exactly like that. |
 | `standing.gwa` | For honorific standings, between 1 and 5. Shown with at least 2 decimals and as many as you type, up to 4 (`1.4375`). A number drops trailing zeros (`1.100` is read as `1.1`), so write the GWA as text (`"1.100"`) to show them. |
-| `standing.award` | For **semester survivors**: the title award the student chose for themselves. |
+| `standing.award` | For **semester survivors** and **1 Sem Done**: the title award the student chose for themselves. |
 | `standing.quote` | The yap, motto, quote, joke or pun about the semester. |
 | `standing.photo` | Shown on the standing slide and as the main image on the closing slide. |
 | `funFacts` | Up to 4 are shown. `title` is optional. |
-| `moments` | Photos for the swipeable **Best Moments with CeeBee** slide. Each entry is `{ "image", "caption" }`, and `caption` is optional. Up to 10 are shown; the slide is skipped if there are none. Put the files in `public/images/moments/`. Exported images show the first photo. |
+| `moments` | Photos for the **Best Moments with CeeBee** slide: a wall of small tiles (photos repeat to fill it) where tapping one opens it full size with its caption. Each entry is `{ "image", "caption" }`, and `caption` is optional. Up to 10 are shown; the slide is skipped if there are none. Put the files in `public/images/moments/`. Exported images show the wall with the first photo in the middle. |
 | `song` | Only `title` is needed; the slide is skipped if there's no song. `song.image` (the cover) fills the song slide, so use a large one (about 1080 px or more on its shorter side). `song.video` (optional) is an MP4 that plays there instead, muted and looping; put it in `public/videos/songs/` and keep `song.image` too, since exported images, reduced motion and the closing slide use the cover. The cover is also the label of the record beside the photo on the closing slide. `song.audio` (optional) is an MP3 that plays in the background from the song slide to the end; `song.start` is where it starts, in seconds (e.g. the chorus). See [Song music](#song-music). |
 | `slideSongs` | Optional. The student's other songs, as many as you like, for the slides before the song slide. Each entry is `{ "audio", "start" }`, and `start` (seconds) is optional. See [Song music](#song-music). |
-| `theme` | Optional. Slides always sit on near-black ink with paper text; `primary`, `secondary` and `accent` become the acid glow colours (dominant, support, accent). A colour too dark to glow on black is swapped for the nearest acid colour by hue (e.g. maroon becomes coral). `background` and `text` are accepted but no longer change the slides. Each standing has its own default acid pairing (coral/yellow for University Scholar, lime/violet for College Scholar, violet/blue for Honor Roll, blue/coral for Semester Survivor). |
+| `theme` | Optional. Slides always sit on near-black ink with paper text; `primary`, `secondary` and `accent` are the one colour scheme every slide shares: all text is set in `primary`, and the background art, gift box and closing card use shades of the three. A colour too dark to glow on black is swapped for the nearest acid colour by hue (e.g. maroon becomes coral). `background` and `text` are accepted but no longer change the slides. Each standing has its own default acid pairing (coral/yellow for University Scholar, lime/violet for College Scholar, violet/blue for Honor Roll, blue/coral for Semester Survivor, yellow/blue for 1 Sem Done). |
 | `hiddenSlides` | Any of `profile`, `standing`, `quote`, `achievements`, `funFacts`, `moments`, `song`. |
 
 Slide order: opening, meet the achiever, academic standing, yap of the semester, extra credit, fun facts (one slide each), best moments with CeeBee, song, closing summary.
@@ -198,6 +198,16 @@ Each track loops while its slide shows and crossfades into the next slide's trac
 The song and closing slides play the student's own song instead. Put the song's MP3 in `public/audio/songs/` and set `song.audio` to its path (for example `"audio/songs/umbrella.mp3"`). It crossfades in on the song slide and keeps looping through the closing slide. Starting from a specific point, such as the chorus, is `song.start` in seconds. Without `song.audio`, or if the file is missing, those two slides are silent.
 
 If the student gave more songs, list them in `slideSongs`. They replace the shared slide music for that student and are spread evenly, in order, over every slide except the song and closing ones. For example, 3 songs over 9 slides play for 3 slides each. If there are more songs than slides, the last ones are not used. Without `slideSongs`, the shared slide music plays.
+
+### Moving to the beat
+
+The background art of every slide except the song and closing ones pulses to the beat of its music. After adding or replacing a track in `slides/` or a student's `slideSongs`, run:
+
+```bash
+npm run beats
+```
+
+It finds the beats of new or changed tracks and saves them to `src/beats.json`; commit that file with the track. It needs [ffmpeg](https://ffmpeg.org/) (from WSL, a Windows install works too). `npm run build` runs it as well, and without ffmpeg it warns and builds anyway: that track's slides then drift without the pulse.
 
 While any music can play, the ⋮ menu has a **Mute music / Play music** toggle, which covers all slides. Only use music you have the rights to publish.
 
@@ -245,7 +255,7 @@ Data (`public/data`), presentation (`components`, `styles`) and application logi
 ## Design system in brief
 
 - **Type:** Anybody (extra-wide) for headlines and card labels, Inter for supporting text, DM Mono for page labels, and Archivo on the semester card: condensed for names and values, normal width for sentences (loaded from Google Fonts in `index.html`; to self-host, drop font files in `public/fonts/` and add `@font-face` rules).
-- **Colour:** a profile supplies five colours; four "tones" (ink / primary / secondary / accent) are derived, each with a computed readable text colour.
+- **Colour:** one scheme per person, the same on every slide: text in the profile's `primary`, art in shades of `primary`, `secondary` and `accent` (`utils/inks.ts`).
 - **Layout:** slides size themselves from their container (`cqmin`, `cqw`, `cqh`), so the same markup serves phones, desktops and the 1080×1350 export. Landscape screens switch to side-by-side compositions via a container query.
 - **Motion:** one easing curve, text rising out of masks, counters, wipe transitions, drifting shapes.
 

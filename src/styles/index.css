@@ -325,7 +325,7 @@ code {
 }
 
 .btn--primary:hover {
-  background: var(--acid-lime);
+  background: var(--c-primary);
 }
 
 .btn__well {
@@ -1137,35 +1137,42 @@ html:has(.app) body {
   box-shadow: 0 0 6cqmin color-mix(in srgb, var(--w-ink) 55%, transparent);
 }
 
-/* Small filtered copies peeking out from behind the photo; the outer two run off the slide. */
+/* Small copies peeking out from behind the photo, one plain and one tinted in each of the
+   person's colours: a grey photo multiplied over the colour. The outer two run off the slide. */
 .standing__echo {
   position: absolute;
   width: 38%;
   aspect-ratio: 1;
+  isolation: isolate;
+}
+
+.standing__echo > .standing__img {
+  filter: grayscale(1) contrast(1.2) brightness(1.15);
+  mix-blend-mode: multiply;
 }
 
 .standing__echo--mono {
   left: -30%;
   top: -11%;
-  filter: grayscale(1) contrast(1.35);
+  background: #fff;
 }
 
-.standing__echo--sepia {
+.standing__echo--primary {
   left: -52%;
   top: 45%;
-  filter: sepia(0.9) saturate(1.6) brightness(0.9);
+  background: var(--c-primary);
 }
 
-.standing__echo--vivid {
+.standing__echo--secondary {
   right: -52%;
   top: 6%;
-  filter: saturate(1.6) contrast(1.15) brightness(1.1);
+  background: var(--c-secondary);
 }
 
-.standing__echo--cool {
+.standing__echo--accent {
   right: -28%;
   top: 38%;
-  filter: grayscale(1) sepia(1) hue-rotate(185deg) saturate(3);
+  background: var(--c-accent);
 }
 
 .standing__text {
@@ -2214,7 +2221,7 @@ html:has(.app) body {
   position: absolute;
   z-index: 5;
   pointer-events: none;
-  filter: drop-shadow(0 0 6px rgba(70, 150, 255, 0.35));
+  filter: drop-shadow(0 0 6px color-mix(in srgb, var(--c-primary) 35%, transparent));
   animation: tc-starpop 420ms cubic-bezier(0.3, 1.7, 0.5, 1) both;
 }
 
@@ -2236,39 +2243,17 @@ html:has(.app) body {
   }
 }
 
-/* ---------- Slide: Best moments (photo carousel) ---------- */
+/* ---------- Slide: Best moments (photo wall) ---------- */
 
+/* Title and hint sit over the wall and let taps through to it. */
 .moments {
-  /* One ink for every word on the slide; numbers go full strength. */
-  --m-ink: var(--w-ink);
-  --m-ink-soft: var(--w-soft);
+  position: relative;
   flex: 1;
   display: flex;
   flex-direction: column;
-  gap: var(--sp-4);
-  color: var(--m-ink);
-}
-
-.moments__head {
-  display: flex;
-  flex-direction: column;
-  gap: var(--sp-1);
-  text-align: center;
-}
-
-/* Small "#1" rank above the title; it changes with the photo on show. */
-.moments__rank {
-  font-family: "Anybody", sans-serif;
-  font-stretch: 150%;
-  font-weight: 800;
-  font-size: max(14px, 4.4cqw);
-  line-height: 1;
-  letter-spacing: 0.01em;
-}
-
-.moments__rank-num {
-  display: inline-block;
-  animation: moments-rise 0.6s cubic-bezier(0.16, 1, 0.3, 1) both;
+  align-items: center;
+  justify-content: space-between;
+  pointer-events: none;
 }
 
 /* Extra-wide heavy title, like the reference's track name. */
@@ -2281,145 +2266,122 @@ html:has(.app) body {
   line-height: 0.95;
   letter-spacing: -0.01em;
   text-transform: none;
-  color: var(--m-ink);
+  color: var(--w-ink);
 }
 
-.moments__sub {
-  font-size: max(12px, 3.4cqw);
-  font-weight: 500;
-  color: var(--m-ink-soft);
-}
-
-@keyframes moments-rise {
-  from {
-    opacity: 0;
-    transform: translateY(0.6em);
-  }
-}
-
-/* The photo takes whatever height is left, at a 4:5 portrait ratio. */
-.moments__frame {
-  flex: 1 1 0;
-  min-height: 0;
-  display: flex;
-  justify-content: center;
-}
-
-.moments__card {
-  position: relative;
-  height: 100%;
-  max-width: 100%;
-  aspect-ratio: 1;
-  /* Crisp square artwork: no border, shadow or rounding. */
-  border-radius: 0;
-  box-shadow: none;
-}
-
-.moments__track {
-  display: flex;
-  width: 100%;
-  height: 100%;
-  overflow-x: auto;
-  overflow-y: hidden;
-  scroll-snap-type: x mandatory;
-  overscroll-behavior-x: contain;
-  scrollbar-width: none;
-  cursor: grab;
-  touch-action: pan-x;
-  background: var(--ink-raised);
-}
-
-.moments__track::-webkit-scrollbar {
-  display: none;
-}
-
-.moments__track.is-dragging {
-  cursor: grabbing;
-  scroll-snap-type: none;
-  user-select: none;
-}
-
-.moments__item {
-  flex: 0 0 100%;
-  height: 100%;
-  scroll-snap-align: start;
-  scroll-snap-stop: always;
-}
-
-.moments__photo {
-  width: 100%;
-  height: 100%;
-}
-
-.moments__foot {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--sp-3);
-  min-height: 0;
-}
-
-.moments__caption {
-  max-width: 82cqw;
-  text-align: center;
-}
-
-.moments__caption p {
+.moments__hint {
   margin: 0;
   font-size: max(13px, 3.8cqw);
   font-weight: 500;
-  line-height: 1.35;
-  text-wrap: balance;
-  color: var(--m-ink-soft);
-  animation: moments-rise 0.6s cubic-bezier(0.16, 1, 0.3, 1) both;
+  color: var(--w-soft);
 }
 
-/* The numbers in the sentence: full-strength ink, one weight heavier. */
+/* The numbers in a sentence: full-strength ink, one weight heavier. */
 .moments__num {
   font-weight: 800;
-  color: var(--m-ink);
+  color: var(--w-ink);
 }
 
-.moments__dots {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: flex-end;
-  flex: none;
-  max-width: 45%;
+.moments-wall,
+.moments-wall__grid {
+  position: absolute;
+  inset: 0;
 }
 
-/* Small visible dot inside a 28px hit area. */
-.moments__dot {
-  width: 28px;
-  height: 28px;
+/* The whole 82 pt cell takes the tap, however small its photo is right now. */
+.moments-wall__tile {
+  position: absolute;
+  width: 20.4cqw;
+  aspect-ratio: 1;
   padding: 0;
   border: 0;
   background: none;
+  transform: translate(-50%, -50%);
   cursor: pointer;
+}
+
+.moments-wall__tile:focus-visible {
+  outline: 2px solid var(--w-ink);
+  outline-offset: -2px;
+}
+
+.moments-wall__lens,
+.moments-wall__photo {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.moments-wall__lens {
+  will-change: transform, opacity;
+}
+
+/* Shown once every photo is ready, so they never pop in one by one. */
+.moments-wall__grid {
+  opacity: 0;
+  transition: opacity 0.6s var(--ease);
+}
+
+.moments-wall__grid.is-ready {
+  opacity: 1;
+}
+
+.moments-view {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
   display: grid;
   place-items: center;
+  outline: none;
+  cursor: zoom-out;
 }
 
-.moments__dot::before {
-  content: "";
-  width: 8px;
-  height: 8px;
-  border-radius: 99px;
-  background: color-mix(in srgb, var(--w-ink) 35%, transparent);
-  transition: width 0.25s var(--ease), background 0.25s;
+.moments-view__shade {
+  position: absolute;
+  inset: 0;
+  background: rgb(12 12 12 / 0.88);
 }
 
-.moments__dot.is-active::before {
-  width: 20px;
-  background: var(--w-ink);
+.moments-view__figure {
+  position: relative;
+  margin: 0;
+}
+
+/* The box takes the photo's own shape, so nothing is cropped. MomentsSlide
+   repeats this width to size the flight from the tile. */
+.moments-view__photo {
+  width: min(88cqw, 64cqh * var(--aspect));
+  aspect-ratio: var(--aspect);
+  background-size: cover;
+  will-change: transform;
+}
+
+.moments-view__full {
+  width: 100%;
+  height: 100%;
+  background: none;
+}
+
+/* Hangs below the photo, which stays centred. */
+.moments-view__caption {
+  position: absolute;
+  top: calc(100% + var(--sp-3));
+  left: 50%;
+  width: 82cqw;
+  margin-left: -41cqw;
+  font-size: max(14px, 4.2cqw);
+  font-weight: 500;
+  line-height: 1.35;
+  text-wrap: balance;
+  color: var(--w-soft);
 }
 
 /* ---------- Slides: Wrapped type pass ----------
    Every slide sets its words in one ink. Key content (names, titles, the
    grade, the quote, the fact, the song) is extra-wide heavy type at full
    ink; labels and supporting lines are the normal-width face in the same
-   ink at 88% (--w-soft). The ink is set per slide by SlideFrame (see
-   utils/inks.ts), and the slide's art takes the paired colourway. */
+   ink at 88% (--w-soft). The ink is the person's primary, the same on every
+   slide (see utils/inks.ts), and the art is drawn in shades of their palette. */
 
 .stage .open,
 .stage .who,
@@ -2735,7 +2697,7 @@ html:has(.app) body {
 
 .action-menu__item:hover:not(:disabled) .action-menu__icon,
 .action-menu__item:focus-visible .action-menu__icon {
-  background: var(--acid-lime);
+  background: var(--c-primary);
   color: var(--ink);
   transform: scale(1.06);
 }
@@ -2864,7 +2826,7 @@ html:has(.app) body {
 .toast__action {
   border: 0;
   background: none;
-  color: var(--acid-lime);
+  color: var(--c-primary);
   font-weight: 800;
   text-decoration: underline;
   cursor: pointer;
@@ -3036,8 +2998,7 @@ html:has(.app) body {
 .who__name,
 .achv__head,
 .fact,
-.message,
-.moments__head {
+.message {
   align-items: center;
 }
 
@@ -3066,17 +3027,6 @@ html:has(.app) body {
   grid-template-columns: minmax(0, 1fr);
   justify-items: center;
   gap: var(--sp-1);
-}
-
-/* Moments: caption above centred dots. */
-.moments__foot {
-  flex-direction: column;
-  justify-content: center;
-}
-
-.moments__dots {
-  justify-content: center;
-  max-width: none;
 }
 
 /* ---------- Landing page (music-app layout) ----------
@@ -4705,8 +4655,6 @@ html:has(.app) body {
   .action-menu,
   .action-menu__item,
   .toast,
-  .moments__rank-num,
-  .moments__caption p,
   .finale__title,
   .finale__hint,
   .tc-launch,
@@ -4715,10 +4663,6 @@ html:has(.app) body {
   .tc-star,
   .sheet {
     animation: none !important;
-  }
-
-  .moments__dot::before {
-    transition: none;
   }
 
   .btn,

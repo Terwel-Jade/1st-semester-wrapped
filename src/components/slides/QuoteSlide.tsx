@@ -12,7 +12,7 @@ export function QuoteSlide({ slide }: SlideProps) {
   if (!quote) return null;
 
   return (
-    <SlideFrame tone={slide.tone} ink={slide.ink} color={slide.color} background={<SlideBands kind={slide.kind} ink={slide.ink} />}>
+    <SlideFrame background={<SlideBands kind={slide.kind} />}>
       <div className="message">
         <Pop as="div" delay={0.1} rotate={0} className="message__mark mega">
           “

@@ -4,9 +4,10 @@ import { toBlob } from "html-to-image";
 import { ImageMapContext, StaticContext, WrappedContext } from "../common/context";
 import { SlideRenderer } from "../slides/SlideRenderer";
 import { resolveAsset } from "../../utils/assets";
+import { thumbnail } from "../../utils/thumbnail";
 import { BRAND_LOGO } from "../../brand";
 import { SEMESTER_ITEMS } from "../../utils/semesterItems";
-import { INK, buildTones, themeStyle } from "../../utils/theme";
+import { INK, acidPalette, themeStyle } from "../../utils/theme";
 import type { SlideDef } from "../../utils/buildSlides";
 import type { WrappedData } from "../../types/wrapped";
 
@@ -18,9 +19,11 @@ const imageMapCache = new Map<string, Map<string, string | null>>();
 
 function imageUrls(data: WrappedData): string[] {
   const item = SEMESTER_ITEMS.find((i) => i.id === data.semesterItem);
-  const all = [data.standing.photo, data.song?.image, item?.image, ...data.moments.map((m) => m.image), BRAND_LOGO];
-  return [...new Set(all.map((p) => resolveAsset(p)).filter((u): u is string => Boolean(u)))];
+  const all = [data.standing.photo, data.song?.image, item?.image, BRAND_LOGO];
+  return resolveAll(all);
 }
+
+const resolveAll = (paths: (string | undefined)[]) => [...new Set(paths.map((p) => resolveAsset(p)).filter((u): u is string => Boolean(u)))];
 
 function blobToDataUrl(blob: Blob): Promise<string | null> {
   return new Promise((resolve) => {
@@ -53,8 +56,15 @@ async function getImageMap(data: WrappedData): Promise<Map<string, string | null
   const cached = imageMapCache.get(data.slug);
   if (cached) return cached;
   const urls = imageUrls(data);
+  // The moments wall repeats its photos dozens of times, so it gets small copies.
+  const small = await Promise.all(
+    resolveAll(data.moments.map((m) => m.image)).map(async (u) => {
+      const t = await thumbnail(u);
+      return [u, t.startsWith("data:") ? t : null] as const;
+    }),
+  );
   const entries = await Promise.all(urls.map(async (u) => [u, await toDataUrl(u)] as const));
-  const map = new Map(entries);
+  const map = new Map([...small, ...entries]); // full size wins if a photo is used elsewhere too
   imageMapCache.set(data.slug, map);
   return map;
 }
@@ -132,7 +142,7 @@ interface TreeProps {
 }
 
 function ExportTree({ data, slide, images, onReady }: TreeProps) {
-  const tones = useMemo(() => buildTones(data.theme), [data.theme]);
+  const palette = useMemo(() => acidPalette(data.theme), [data.theme]);
   const ref = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -160,7 +170,7 @@ function ExportTree({ data, slide, images, onReady }: TreeProps) {
       className="export-root"
       style={{ ...themeStyle(data.theme), width: EXPORT_WIDTH, height: EXPORT_HEIGHT }}
     >
-      <WrappedContext.Provider value={{ data, tones }}>
+      <WrappedContext.Provider value={{ data, palette }}>
         <StaticContext.Provider value={true}>
           <ImageMapContext.Provider value={images}>
             <SlideRenderer slide={slide} />

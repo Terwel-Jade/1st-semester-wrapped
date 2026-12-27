@@ -5,10 +5,11 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "npm run validate && tsc --noEmit && vite build",
+    "build": "npm run validate && npm run beats && tsc --noEmit && vite build",
     "preview": "vite preview",
     "typecheck": "tsc --noEmit",
     "validate": "tsx scripts/validate-data.ts",
+    "beats": "tsx scripts/beats.ts",
     "cards": "tsx scripts/export-cards.ts"
   },
   "dependencies": {

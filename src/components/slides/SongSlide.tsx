@@ -22,7 +22,7 @@ export function SongSlide({ slide }: SlideProps) {
         alt={`${song.title} cover`}
         seed={song.title}
         className="song__bg"
-        fallback={<SlideBands kind={slide.kind} ink={slide.ink} />}
+        fallback={<SlideBands kind={slide.kind} />}
       />
       {/* Over the cover, which shows until the video plays, if it fails, and in exports. Muted: the song has its own player. */}
       {ok && song.video && <video className="song__bg" src={resolveAsset(song.video)} autoPlay muted loop playsInline aria-hidden="true" />}
@@ -31,7 +31,7 @@ export function SongSlide({ slide }: SlideProps) {
   );
 
   return (
-    <SlideFrame tone={slide.tone} ink={slide.ink} color={slide.color} className="stage--photo" background={background}>
+    <SlideFrame className="stage--photo" background={background}>
       <div className="song">
         <div className="kicker">
           <FadeLines text="Your song of the semester" />

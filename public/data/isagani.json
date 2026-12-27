@@ -1,0 +1,58 @@
+{
+  "slug": "isagani",
+  "year": 2026,
+  "semester": "1st Semester, AY 2026–2027",
+  "theme": {
+    "primary": "#FF7A7A",
+    "secondary": "#C4A0FF",
+    "accent": "#F5F1E8",
+    "background": "#0E0E0E",
+    "text": "#F5F1E8"
+  },
+  "achiever": {
+    "nickname": "Isagani",
+    "surname": "Victoria",
+    "batch": "2023",
+    "college": "CEAT",
+    "degreeProgram": "BS Materials Engineering"
+  },
+  "standing": {
+    "type": "college-scholar",
+    "quote": "\"Two in harmony surpasses one in perfection\"",
+    "photo": "images/achievers/isagani.webp"
+  },
+  "funFacts": [
+    {
+      "title": "Most Consecutive Days Surviving on No Food",
+      "text": "14"
+    },
+    {
+      "title": "Longest Library Sleeping Time (in minutes)",
+      "text": "300 minutes"
+    },
+    {
+      "title": "Number of Topnotched Exams",
+      "text": "1"
+    },
+    {
+      "title": "Wrapped personality",
+      "text": "LoFi Morning Mix Enjoyer: The Coffee Person (tambay sa kapehan tas bukas Discord for LoFi)"
+    }
+  ],
+  "moments": [
+    {
+      "image": "images/moments/isagani-1.webp"
+    },
+    {
+      "image": "images/moments/isagani-2.webp"
+    }
+  ],
+  "semesterItem": "item-3",
+  "song": {
+    "title": "Obsessica",
+    "artist": "Malcolm Todd",
+    "image": "images/songs/isagani-song.webp",
+    "audio": "audio/songs/claire-song-2.mp3",
+    "start": 30
+  }
+}

@@ -1,6 +1,6 @@
 import { useLayoutEffect, useRef } from "react";
+import { useWrapped } from "./context";
 import { useMotionOk } from "./motion";
-import type { Ink } from "../../utils/inks";
 import type { SlideKind } from "../../utils/buildSlides";
 import { SOFT_FORMS, mountBands, type BandForm } from "../../utils/bands";
 import { mountStreaks } from "../../utils/streaks";
@@ -26,28 +26,27 @@ const SLIDE_ART: Record<SlideKind, { form: BandForm | "streaks"; y?: number }> =
 
 interface Props {
   kind: SlideKind;
-  /** The slide's ink; the bands use the colourway paired with it (utils/inks.ts). */
-  ink: Ink;
   /** Overrides the kind's form, e.g. to vary consecutive slides of one kind. */
   form?: BandForm;
 }
 
 /**
- * Full-bleed contour-band art behind a slide's content. Grows in and drifts
- * while motion is on; one settled frame for reduced motion and PNG exports.
+ * Full-bleed contour-band art behind a slide's content. Grows in, drifts and
+ * pulses to the music's beat while motion is on; one settled frame for reduced motion and PNG exports.
  */
-export function SlideBands({ kind, ink, form }: Props) {
+export function SlideBands({ kind, form }: Props) {
   const ok = useMotionOk();
+  const { beat, palette } = useWrapped();
   const cv = useRef<HTMLCanvasElement>(null);
   const art = form ? { form } : SLIDE_ART[kind];
   // Layout effect: the still frame is painted before the export captures the slide.
   useLayoutEffect(
     () => {
       if (!cv.current) return;
-      if (art.form === "streaks") return mountStreaks(cv.current, ink, !ok);
-      return mountBands(cv.current, art.form, ink, !ok, art.y);
+      if (art.form === "streaks") return mountStreaks(cv.current, palette, !ok, beat);
+      return mountBands(cv.current, art.form, palette, !ok, art.y, beat);
     },
-    [art.form, art.y, ink, ok],
+    [art.form, art.y, palette, ok, beat],
   );
 
   const look = art.form === "streaks" ? " slide-bands--sharp" : SOFT_FORMS.has(art.form) ? " slide-bands--soft" : "";

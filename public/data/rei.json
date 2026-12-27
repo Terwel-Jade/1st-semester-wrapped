@@ -1,0 +1,68 @@
+{
+  "slug": "rei",
+  "year": 2026,
+  "semester": "1st Semester, AY 2026–2027",
+  "theme": {
+    "primary": "#FF7D8E",
+    "secondary": "#FFB0B8",
+    "accent": "#FFD9A0",
+    "background": "#0E0E0E",
+    "text": "#F5F1E8"
+  },
+  "achiever": {
+    "nickname": "Rei",
+    "surname": "Dumale",
+    "batch": "2026",
+    "college": "CVM",
+    "degreeProgram": "Doctor of Veterinary Medicine"
+  },
+  "standing": {
+    "type": "college-scholar",
+    "gwa": 1.53,
+    "quote": "In this bloodbath and bludgeoning, I will be bloodied but unbowed.",
+    "photo": "images/achievers/rei.webp"
+  },
+  "funFacts": [
+    {
+      "title": "Longest Library Sleeping Time (in minutes)",
+      "text": "120 minutes"
+    },
+    {
+      "title": "Assignments Turned In at 11:59 PM",
+      "text": "Lahat #clutch"
+    },
+    {
+      "title": "Number of Red Flag Profs taken",
+      "text": "Wala (kasi ako yung red flag)"
+    },
+    {
+      "title": "Wrapped personality",
+      "text": "No Listening Place Match: Mr./Ms. Mystery (lowkey lng, hirap hulaan ang vibe)"
+    }
+  ],
+  "moments": [
+    {
+      "image": "images/moments/rei-1.webp"
+    },
+    {
+      "image": "images/moments/rei-2.webp"
+    },
+    {
+      "image": "images/moments/rei-3.webp"
+    },
+    {
+      "image": "images/moments/rei-4.webp"
+    },
+    {
+      "image": "images/moments/rei-5.webp"
+    }
+  ],
+  "semesterItem": "item-3",
+  "song": {
+    "title": "Reyna ng Quezon City",
+    "artist": "Juana",
+    "image": "images/songs/rei-song.webp",
+    "audio": "audio/songs/rei-song.mp3",
+    "start": 44
+  }
+}

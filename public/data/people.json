@@ -161,6 +161,78 @@
       "nickname": "Feb",
       "tagline": "University Scholar, BS Nutrition",
       "image": "images/achievers/feb.webp"
+    },
+    {
+      "slug": "grise",
+      "nickname": "Grise",
+      "tagline": "College Scholar, Doctor of Veterinary Medicine",
+      "image": "images/achievers/grise.webp"
+    },
+    {
+      "slug": "welch",
+      "nickname": "Welch",
+      "tagline": "College Scholar, BS Development Communication",
+      "image": "images/achievers/welch.webp"
+    },
+    {
+      "slug": "jan",
+      "nickname": "Jan",
+      "tagline": "Honor Roll, BS Computer Science",
+      "image": "images/achievers/jan.webp"
+    },
+    {
+      "slug": "andres",
+      "nickname": "Andres",
+      "tagline": "Semester Survivor, Iskolar ni Mamaaaaa",
+      "image": "images/achievers/andres.webp"
+    },
+    {
+      "slug": "jana",
+      "nickname": "Jana",
+      "tagline": "University Scholar, BS Biology",
+      "image": "images/achievers/jana.webp"
+    },
+    {
+      "slug": "rei",
+      "nickname": "Rei",
+      "tagline": "College Scholar, Doctor of Veterinary Medicine",
+      "image": "images/achievers/rei.webp"
+    },
+    {
+      "slug": "moira",
+      "nickname": "Moira",
+      "tagline": "University Scholar, BA Communication Arts",
+      "image": "images/achievers/moira.webp"
+    },
+    {
+      "slug": "claire",
+      "nickname": "Claire",
+      "tagline": "Honor Roll, BS Computer Science",
+      "image": "images/achievers/claire.webp"
+    },
+    {
+      "slug": "karl",
+      "nickname": "Karl",
+      "tagline": "Honor Roll, BS Civil Engineering",
+      "image": "images/achievers/karl.webp"
+    },
+    {
+      "slug": "yumi",
+      "nickname": "Yumi",
+      "tagline": "University Scholar, BS Biology",
+      "image": "images/achievers/yumi.webp"
+    },
+    {
+      "slug": "isagani",
+      "nickname": "Isagani",
+      "tagline": "College Scholar, BS Materials Engineering",
+      "image": "images/achievers/isagani.webp"
+    },
+    {
+      "slug": "ters",
+      "nickname": "Ters",
+      "tagline": "BS Computer Science",
+      "image": "images/achievers/ters.webp"
     }
   ]
 }
