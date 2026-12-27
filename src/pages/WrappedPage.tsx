@@ -23,6 +23,7 @@ import { buildSlides, spreadSongs } from "../utils/buildSlides";
 import { INK, acidPalette, themeStyle } from "../utils/theme";
 import { slugify } from "../utils/format";
 import { homeUrl, personShareUrl } from "../utils/url";
+import type { SlideProps } from "../components/slides/types";
 import type { WrappedData } from "../types/wrapped";
 import { NotFoundPage } from "./NotFoundPage";
 
@@ -155,12 +156,12 @@ function Experience({ data }: { data: WrappedData }) {
     else if (result === "failed") say(`Copy this link: ${shareUrl}`);
   }, [shareUrl, data, say]);
 
-  const exportCurrent = useCallback(async () => {
+  const exportCurrent = useCallback(async (cardSide?: SlideProps["cardSide"]) => {
     try {
       // The PNG exporter (and html-to-image) loads on first use, not with the page.
       const { renderSlidePng } = await import("../components/sharing/exportSlide");
-      const blob = await renderSlidePng(data, slide);
-      const filename = `${data.slug}-semester-wrapped-${String(nav.index + 1).padStart(2, "0")}-${slugify(slide.label)}.png`;
+      const blob = await renderSlidePng(data, slide, cardSide);
+      const filename = `${data.slug}-semester-wrapped-${String(nav.index + 1).padStart(2, "0")}-${slugify(slide.label)}${cardSide ? `-${cardSide}` : ""}.png`;
       return { blob, filename };
     } catch (e) {
       console.error("[wrapped] slide export failed", e);
@@ -192,14 +193,19 @@ function Experience({ data }: { data: WrappedData }) {
     if (busy) return;
     setBusy("save");
     try {
-      const out = await exportCurrent();
-      if (!out) return;
-      downloadBlob(out.blob, out.filename);
-      say("Image saved.");
+      // The closing slide saves both sides of the card. Each downloads as soon as it is
+      // rendered: browsers can drop one of two downloads started at the same moment.
+      const sides = slide.kind === "closing" ? (["front", "back"] as const) : [undefined];
+      for (const side of sides) {
+        const out = await exportCurrent(side);
+        if (!out) return;
+        downloadBlob(out.blob, out.filename);
+      }
+      say(sides.length > 1 ? "Front and back saved." : "Image saved.");
     } finally {
       setBusy(null);
     }
-  }, [busy, exportCurrent, say]);
+  }, [busy, exportCurrent, slide, say]);
 
   const closeSheet = useCallback(() => setSheet(null), []);
 
@@ -288,6 +294,7 @@ function Experience({ data }: { data: WrappedData }) {
             shareUrl={shareUrl}
             canCopyImage={canCopyImage()}
             onDownload={() => {
+              if (slide.kind === "closing") return void saveSlide(); // both sides of the card
               downloadBlob(sheet.blob, sheet.filename);
               say("Image saved.");
             }}

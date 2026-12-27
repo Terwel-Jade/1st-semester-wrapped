@@ -8,6 +8,7 @@ import { thumbnail } from "../../utils/thumbnail";
 import { BRAND_LOGO } from "../../brand";
 import { SEMESTER_ITEMS } from "../../utils/semesterItems";
 import { INK, acidPalette, themeStyle } from "../../utils/theme";
+import type { SlideProps } from "../slides/types";
 import type { SlideDef } from "../../utils/buildSlides";
 import type { WrappedData } from "../../types/wrapped";
 
@@ -138,10 +139,11 @@ interface TreeProps {
   data: WrappedData;
   slide: SlideDef;
   images: Map<string, string | null>;
+  cardSide?: SlideProps["cardSide"];
   onReady: () => void;
 }
 
-function ExportTree({ data, slide, images, onReady }: TreeProps) {
+function ExportTree({ data, slide, images, cardSide, onReady }: TreeProps) {
   const palette = useMemo(() => acidPalette(data.theme), [data.theme]);
   const ref = useRef<HTMLDivElement>(null);
 
@@ -173,7 +175,7 @@ function ExportTree({ data, slide, images, onReady }: TreeProps) {
       <WrappedContext.Provider value={{ data, palette }}>
         <StaticContext.Provider value={true}>
           <ImageMapContext.Provider value={images}>
-            <SlideRenderer slide={slide} />
+            <SlideRenderer slide={slide} cardSide={cardSide} />
           </ImageMapContext.Provider>
         </StaticContext.Provider>
       </WrappedContext.Provider>
@@ -188,7 +190,7 @@ const isSafari = () => /^((?!chrome|android|crios|fxios).)*safari/i.test(navigat
  * and returns it as a PNG. The on-screen controls are never part of the capture because
  * the slide is rendered in its own detached tree.
  */
-export async function renderSlidePng(data: WrappedData, slide: SlideDef): Promise<Blob> {
+export async function renderSlidePng(data: WrappedData, slide: SlideDef, cardSide?: SlideProps["cardSide"]): Promise<Blob> {
   const [images, fontEmbedCSS] = await Promise.all([getImageMap(data), getFontEmbedCSS()]);
 
   const host = document.createElement("div");
@@ -204,7 +206,7 @@ export async function renderSlidePng(data: WrappedData, slide: SlideDef): Promis
         timer = window.setTimeout(() => reject(new Error("Timed out preparing the slide image.")), READY_TIMEOUT_MS);
         root.render(
           <ExportBoundary onError={reject}>
-            <ExportTree data={data} slide={slide} images={images} onReady={resolve} />
+            <ExportTree data={data} slide={slide} images={images} cardSide={cardSide} onReady={resolve} />
           </ExportBoundary>,
         );
       });

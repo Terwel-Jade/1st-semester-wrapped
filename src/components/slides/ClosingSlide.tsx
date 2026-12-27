@@ -298,7 +298,7 @@ function Tab({ year, line, score }: { year: number; line: string; score: string 
   );
 }
 
-export function ClosingSlide({ slide, onReplay, onShareWrapped }: SlideProps) {
+export function ClosingSlide({ slide, onReplay, onShareWrapped, cardSide = "back" }: SlideProps) {
   const { data, palette } = useWrapped();
   const isStatic = useContext(StaticContext);
   const motionOk = useMotionOk();
@@ -308,10 +308,10 @@ export function ClosingSlide({ slide, onReplay, onShareWrapped }: SlideProps) {
   // (theme primary, secondary, accent): tab, foil, glow and dust.
   const cardColors = { "--c1": palette[0], "--c2": palette[1], "--c3": palette[2] } as CSSProperties;
 
-  // Exports show the summary side, already holographic.
+  // Exports show one side (cardSide), already holographic.
   const [phase, setPhase] = useState<Phase>(isStatic ? "done" : "sealed");
   const [holo, setHolo] = useState(isStatic);
-  const [turn, setTurn] = useState(isStatic ? 180 : 0);
+  const [turn, setTurn] = useState(isStatic && cardSide === "back" ? 180 : 0);
   const [scale, setScale] = useState(0.7);
   const fit = useRef<HTMLDivElement>(null);
   const card = useRef<HTMLDivElement>(null);
@@ -417,9 +417,9 @@ export function ClosingSlide({ slide, onReplay, onShareWrapped }: SlideProps) {
                   onPointerLeave={foil.onPointerLeave}
                 >
                   <div ref={card} className={`tc${holo ? " holo" : ""}${isStatic ? " flat" : ""}`} style={cardColors}>
-                    {/* Front: like the reference card. Exports leave it out: the PNG renderer
-                        ignores 3D flips, so only the summary side is drawn, flat. */}
-                    {!isStatic && (
+                    {/* Front: like the reference card. The PNG renderer ignores 3D flips, so
+                        exports draw only the side they ask for, flat. */}
+                    {(!isStatic || cardSide === "front") && (
                       <div className="tc-face front">
                         <Shapes />
                         <Dust count={46} seed={3} />
@@ -441,49 +441,51 @@ export function ClosingSlide({ slide, onReplay, onShareWrapped }: SlideProps) {
                     )}
 
                     {/* Back: standing, GWA or award, quote, the fourth fun fact and the song. */}
-                    <div className="tc-face back">
-                      <Shapes />
-                      <Dust count={18} seed={11} />
-                      <Fit as="div" className="tc-name" text={a.nickname} width={256} max={58} wrap={false} />
-                      <div className="tc-rule" />
-                      <div className="tc-body">
-                        <dl className={`tc-stats${result && !stacked ? " tc-stats--pair" : ""}`}>
-                          <div>
-                            <dt>Standing</dt>
-                            <Fit as="dd" text={s.label} width={result && !stacked ? 170 : 262} max={30} />
-                          </div>
-                          {result && (
+                    {(!isStatic || cardSide === "back") && (
+                      <div className="tc-face back">
+                        <Shapes />
+                        <Dust count={18} seed={11} />
+                        <Fit as="div" className="tc-name" text={a.nickname} width={256} max={58} wrap={false} />
+                        <div className="tc-rule" />
+                        <div className="tc-body">
+                          <dl className={`tc-stats${result && !stacked ? " tc-stats--pair" : ""}`}>
                             <div>
-                              <dt>{result.label}</dt>
-                              <Fit as="dd" text={result.value} width={stacked ? 262 : 82} max={30} />
+                              <dt>Standing</dt>
+                              <Fit as="dd" text={s.label} width={result && !stacked ? 170 : 262} max={30} />
+                            </div>
+                            {result && (
+                              <div>
+                                <dt>{result.label}</dt>
+                                <Fit as="dd" text={result.value} width={stacked ? 262 : 82} max={30} />
+                              </div>
+                            )}
+                          </dl>
+                          {quote && (
+                            <dl>
+                              <dt>Quote</dt>
+                              <FitBlock text={`“${quote}”`} height={stacked ? 48 : 72} max={17} />
+                            </dl>
+                          )}
+                          {fact && (
+                            <dl>
+                              <dt>{fact.title ?? "Fun fact"}</dt>
+                              <FitBlock text={fact.text} height={stacked ? 48 : 72} max={17} />
+                            </dl>
+                          )}
+                          {song && (
+                            <div className="tc-song">
+                              <SafeImage src={song.image} alt="" seed={song.album ?? song.title} className="tc-song__img" />
+                              <dl>
+                                <dt>Song of the semester</dt>
+                                <Fit as="dd" text={song.title} width={200} max={24} wrap={false} />
+                                {song.artist && <dd className="tc-song__artist">{song.artist}</dd>}
+                              </dl>
                             </div>
                           )}
-                        </dl>
-                        {quote && (
-                          <dl>
-                            <dt>Quote</dt>
-                            <FitBlock text={`“${quote}”`} height={stacked ? 48 : 72} max={17} />
-                          </dl>
-                        )}
-                        {fact && (
-                          <dl>
-                            <dt>{fact.title ?? "Fun fact"}</dt>
-                            <FitBlock text={fact.text} height={stacked ? 48 : 72} max={17} />
-                          </dl>
-                        )}
-                        {song && (
-                          <div className="tc-song">
-                            <SafeImage src={song.image} alt="" seed={song.album ?? song.title} className="tc-song__img" />
-                            <dl>
-                              <dt>Song of the semester</dt>
-                              <Fit as="dd" text={song.title} width={200} max={24} wrap={false} />
-                              {song.artist && <dd className="tc-song__artist">{song.artist}</dd>}
-                            </dl>
-                          </div>
-                        )}
+                        </div>
+                        <Tab year={data.year} line={line} score={score} />
                       </div>
-                      <Tab year={data.year} line={line} score={score} />
-                    </div>
+                    )}
                   </div>
                 </div>
               </div>

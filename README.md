@@ -217,7 +217,7 @@ While any music can play, the ⋮ menu has a **Mute music / Play music** toggle,
 
 - **Share URL:** `https://<username>.github.io/<repo-name>/?person=<slug>`. It's built from the address you're actually on, so it is always correct.
 - **Share slide:** each slide has a Share button (top right). It renders that slide off-screen as a **1080 × 1350 PNG** without any controls and opens the native share sheet with the image attached. Where file sharing isn't supported, a dialog offers Download, Copy image and Copy link. If rendering fails, a message offers to share the link instead.
-- **Download slide:** the download button saves the same PNG directly.
+- **Download slide:** the download button saves the same PNG directly. On the closing slide it saves two PNGs: the card's front and its back.
 - **Share Wrapped:** shares the person's URL with the Web Share API, falling back to copying it to the clipboard.
 
 ## 9. Navigation

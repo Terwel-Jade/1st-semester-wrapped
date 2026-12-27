@@ -8,4 +8,6 @@ export interface SlideProps {
   onReplay?: () => void;
   /** Share the person's Wrapped URL (closing slide button). Omitted in exports. */
   onShareWrapped?: () => void;
+  /** Side of the closing card to draw. Exports only; defaults to the back. */
+  cardSide?: "front" | "back";
 }

@@ -1740,8 +1740,8 @@ html:has(.app) body {
   transform: translateZ(0.5px);
 }
 
-/* Exports: the PNG renderer ignores 3D, so the card is drawn flat, summary
-   side only (the front face is not rendered at all). */
+/* Exports: the PNG renderer ignores 3D, so the card is drawn flat, one
+   side at a time (the other face is not rendered at all). */
 .tc.flat,
 .tc.flat .tc-face.back,
 .tc.flat .tc-face .art {
