@@ -39,6 +39,17 @@
       "text": "Sound Status: Kakayanin pa! (bawi next sem...)"
     }
   ],
+  "moments": [
+    {
+      "image": "images/moments/cess-1.webp"
+    },
+    {
+      "image": "images/moments/cess-2.webp"
+    },
+    {
+      "image": "images/moments/cess-3.webp"
+    }
+  ],
   "semesterItem": "item-5",
   "song": {
     "title": "Pahina",

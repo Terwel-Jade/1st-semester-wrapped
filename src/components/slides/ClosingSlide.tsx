@@ -14,7 +14,7 @@ import type { SlideProps } from "./types";
  * reference card (black plate, gold tab, photo in a silver ring, name in
  * tall condensed type, degree program and batch). Tapping it spins it twice;
  * it turns holographic and lands on its back: standing, GWA or title award,
- * quote, the fourth fun fact and the song. After that a tap flips it, and the foil follows the
+ * quote, the last fun fact and the song. After that a tap flips it, and the foil follows the
  * pointer.
  *
  * Inside the card everything is laid out in card points on a 349 x 489
@@ -378,7 +378,7 @@ export function ClosingSlide({ slide, onReplay, onShareWrapped, cardSide = "back
   // Survivors get their title award where honorific scholars get their GWA.
   const result: Stat | undefined = gwa ? { label: "GWA", value: gwa } : s.award ? { label: "Title award", value: s.award } : undefined;
   const quote = data.hiddenSlides.includes("quote") ? undefined : s.quote;
-  const fact = data.hiddenSlides.includes("funFacts") ? undefined : funFacts[3];
+  const fact = data.hiddenSlides.includes("funFacts") ? undefined : funFacts.at(-1);
   const song = data.hiddenSlides.includes("song") ? undefined : data.song;
   // A GWA is short and sits beside the standing; a title award needs its own
   // row, which leaves less height for the quote and the fun fact.
@@ -440,7 +440,7 @@ export function ClosingSlide({ slide, onReplay, onShareWrapped, cardSide = "back
                       </div>
                     )}
 
-                    {/* Back: standing, GWA or award, quote, the fourth fun fact and the song. */}
+                    {/* Back: standing, GWA or award, quote, the last fun fact and the song. */}
                     {(!isStatic || cardSide === "back") && (
                       <div className="tc-face back">
                         <Shapes />
