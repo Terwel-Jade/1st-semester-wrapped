@@ -22,10 +22,11 @@
     },
     "semesterItem": "item-5",
     "song": {
-        "title": "Parang Panaginip",
+        "title": "Panaginip",
         "artist": "Nicole",
         "image": "images/songs/ters-song.webp",
         "audio": "audio/story/2-wrap.mp3",
+        "video": "videos/songs/ters-song.mp4",
         "start": 70
     },
     "slideSongs": [

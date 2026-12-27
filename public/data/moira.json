@@ -46,6 +46,7 @@
     "artist": "Laufey",
     "image": "images/songs/moira-song.webp",
     "audio": "audio/songs/moira-song.mp3",
+    "video": "videos/songs/moira-song.mp4",
     "start": 46
   },
   "slideSongs": [

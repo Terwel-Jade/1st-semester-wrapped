@@ -45,11 +45,11 @@
     ],
     "semesterItem": "item-6",
     "song": {
-        "title": "Agora Hills",
-        "artist": "Doja Cat",
+        "title": "All The Stars",
+        "artist": "K. Lamar & SZA",
         "image": "images/songs/psyd-song.webp",
         "audio": "audio/songs/psyd-song.mp3",
-        "start": 13
+        "start": 40
     },
     "hiddenSlides": []
 }
