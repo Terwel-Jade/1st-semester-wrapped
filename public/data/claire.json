@@ -63,6 +63,7 @@
     "artist": "Clairo",
     "image": "images/songs/claire-song.webp",
     "audio": "audio/songs/claire-song.mp3",
+    "video": "videos/songs/claire-song.mp4",
     "start": 46
   },
   "slideSongs": [
